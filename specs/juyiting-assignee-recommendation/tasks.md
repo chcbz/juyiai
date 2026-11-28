@@ -2204,3 +2204,8 @@ Runtime `8d48caa48a005cc226b788a8022dcde41216cddb`、tree `1e543e7e09db2fcf3db0e
 - 当前没有运行中的build/deploy。API仍c138908030、已测试276项；Web未动。生产仍API763856667b，Runtime旧候选，未安装本轮owner，不声称真实注册已有非空profile。
 - Q1后续实际配置仍缺技能quoteSpecs/安装绑定，C1显式local组合producer已实现；Q2/Q3需要真实自有确认范围、授权原件、执行/完整用量、复核、维护登记发布。多轮/材料/替代dispatch仍未覆盖，不伪造0或删成员。Q4是已澄清范围的消费者验证，按tasks明确边界不新增CLARIFY-01/普通自由文本生产者；不能把此上游延期反复当新待开发功能。
 - 新定位Q3维护消费者边界：当前SharedBudgetEnrollment只有import-approved/register-approved/select-approved/export-reviewed/export-scoped-reference，不创建测试任务/确认scope/派发。confirmScope要求真实AgentTaskRequirementConfirmationActor，不能在维护进程mock用户或直接SQL填scope；assignSponsoredForDeliberation目前也只有领域实现，无main消费者。应核实/补足原授权维护调用链，使用实际自有明确测试任务，不再只扩展导出工具。原审批/复核事实不能凭fixture生成。普通入口仍合法1文兜底，不代表算法交付。
+
+
+### 2026-11-29 已确认结果接入边界：需明确调整权限，未擅自开放
+对API `c138908030a2912b36601db96d94c3212e5184be` main源码再次核实：`confirmScope`、`assignSponsoredForDeliberation`仍只有实现，没有生产调用者。现有requirements/current仅GET，requirements/edit写正文和附件；SharedBudgetEnrollment只导入/登记/选择/导出。`AuthenticatedRequirementConfirmationActor`必须验证真实JWT及同一EsContextHolder，不能在维护进程mock用户、直接填scope列或把自由文本当确认。详设§2.3当前明确内部结果命令、不新增公开绕过澄清HTTP；Q4又要求已确认结果真实联合验证，这两个约束之间缺获准接入路径。
+没有擅自扩展为澄清UI或开放新接口；需要确认是否允许增加原登录用户授权的结构化结果确认接口（只消费完整已澄清数据、不推断、不调用模型），否则需指定获准的内部生产者。证据`confirmed-scope-production-entry-audit-20261129.json`。其它已测候选和原生产状态未改，不声称上线完成。本问题不是“没数据”等待用户提供样本，而是实际确认授权/入口边界。
