@@ -1542,3 +1542,623 @@ B86 优先处理真实目录与认证的重复观察：区分会话、所有者�
 ## 未完成效果的处理
 
 原交接中业务/性能未通过的样本继续保留；诊断候选输入、输出和页面链路后才能判定是否修复。安装健康或静态Prompt断言不能关闭模型语义问题。新模型联调/发布按相应实际授权，不因为补齐本文件而启动。
+
+
+## 2026-11-28 用户审阅快照（未完成、未上线）
+
+特性分支：`codex/recommend-budget-review-20261128`。保留历史，不合入develop、不部署。以下范围按11月23日零点前最后祖先划定，包含期间集成的其他改动，不代表本需求独占提交数量。
+
+### api
+
+基线 `e881e87137cf577924515f246cf6f7bede16b076` → HEAD `ee9ff4873cd1081fbed708b4ad6be0e3eacd0c4b`；祖先范围436个提交。
+
+432 files changed, 27130 insertions(+), 2081 deletions(-)
+
+<details><summary>提交列表（含集成历史）</summary>
+
+```text
+b23b55efe0 2026-11-23T22:36:03+08:00 Implement gateway task-feature adapter and candidate rank fusion
+ecbdd48ccd 2026-11-23T22:40:23+08:00 Prepare scoped task retrieval text and coalesce bounded query vectors
+0e4c65bb72 2026-11-23T22:43:33+08:00 Batch authorized recommendation installation observations in skill owner module
+4fd5bee6e9 2026-11-23T22:47:18+08:00 Bind skill citations to authorized installation and current capability facts
+99ba4bdeb4 2026-11-23T22:53:58+08:00 Add independent content-addressed capability documents and authorized PIT search
+41209fa3ad 2026-11-23T22:56:15+08:00 Use canonical ES sort and filter forms verified on the wire
+c80522cbf5 2026-11-23T23:06:02+08:00 切换承办推荐为授权检索并退役生成式判断
+d62a99ac9f 2026-11-23T23:17:11+08:00 核对能力事实而非临时编号，复用单次观察的确切资料元信息
+0717110c0c 2026-11-23T23:25:52+08:00 逐页投影授权候选公开状态，绑定不匹配时不披露运行信息
+0f48257e1d 2026-11-23T23:31:44+08:00 按批读取自有承办能力，复用身份和审计别名校验
+326c006572 2026-11-23T23:37:43+08:00 Observe authorized executor readiness in one session scan per candidate page
+c1ff19a99c 2026-11-24T00:23:00+08:00 Persist scoped metered evidence, submissions and immutable ACKs in Economy
+7bd6b18417 2026-11-24T00:25:39+08:00 Validate six metered source record shapes and verify canonical evidence against shared fixtures
+6e5011e62a 2026-11-24T00:31:36+08:00 Freeze metering protocol on original execution admission and reject legacy turn totals
+1e6750d185 2026-11-24T00:43:01+08:00 Register authenticated capture evidence under the original fence; replay immutable ACKs and invalidate linked samples
+1e2424cac4 2026-11-24T00:48:41+08:00 Reject evidence rebinding across disjoint capture revisions
+3b31ed1a89 2026-11-24T00:53:41+08:00 C15 bind provider response identity to original capture before ledger application
+a9621d4b2b 2026-11-24T00:58:23+08:00 C16 independent cost ledger commit with durable response ACK and CAS recovery
+a313be90af 2026-11-24T01:04:30+08:00 C17 linked response revisions, immutable source history and original-run record readback
+f5780af059 2026-11-24T01:09:37+08:00 C18 preserve nonzero reconciled ledger price on evidence supplements and isolate conflicting quantities
+77f5bcce57 2026-11-24T01:13:08+08:00 C19 verify immutable revision read/append distinction and real nonzero supplement recovery
+71ca02e046 2026-11-24T01:29:43+08:00 C22 incremental bounded source lineage association before response settlement and complete quantity consistency
+d7b599b086 2026-11-24T01:38:24+08:00 恢复原收件来源关联及独立账本投递
+62b528787d 2026-11-24T01:40:37+08:00 显式依赖Task调度API，验证定向恢复
+b89b77f2fd 2026-11-24T01:48:37+08:00 自有本领按原事实增量编码与分区分页修复，保留授权边界
+f4d806c7cb 2026-11-24T01:57:59+08:00 按会话节点异步修复技能用途，复用权威可引用事实
+15158a16d9 2026-11-24T02:00:50+08:00 修正准入调用并验证隔离MySQL安装/禁用后技能索引用途
+ad316d9aac 2026-11-24T02:13:55+08:00 C25 verify Responses counter partitions before association and freeze closed source count
+5190d29637 2026-11-24T02:19:32+08:00 C26 associate ordered metadata revisions and recover missing dependencies without mutating delivery ACKs
+bb6c44b8e1 2026-11-24T02:26:21+08:00 C27 project exact capture closures from scoped paged heads with transactional invalidation and compare-and-set
+c1ab40d985 2026-11-24T02:31:30+08:00 C28 skip evidence paging until the associated final exists and verify concurrent projection CAS on isolated MySQL
+9ff1f6cfb5 2026-11-24T02:34:23+08:00 C29 run the concurrent capture and atomic wakeup tests on the existing owned MySQL fixture
+669782f135 2026-11-24T02:41:46+08:00 B15 compile isolated Elasticsearch candidate recall regression; standalone cluster run remains separate
+e16c6277b9 2026-11-24T02:47:01+08:00 D01 measure per-operation whole-task reference prices without aggregate tiering or inferred tool counts
+d8c3d5e481 2026-11-24T03:05:37+08:00 Register formal native runs under task root before dispatch; fence closed membership
+850fb2b5b3 2026-11-24T03:09:29+08:00 Exercise immutable native-run membership rollback and duplicate protection on owned MySQL
+fbbfc3e712 2026-11-24T03:14:52+08:00 Freeze task execution set commitment and durable pending fact in terminal root transaction
+ac95d7636f 2026-11-24T03:25:29+08:00 Deliver closed task membership in resumable verified pages without calling Economy during acceptance
+7e8b601f4c 2026-11-24T03:27:19+08:00 Use explicit Task scheduler API types for membership discovery and delivery; verify exact dependency boundary
+bb96e5fc75 2026-11-24T03:33:46+08:00 Persist scope-bound immutable quote intents under original task lock; replay before preparation
+c767c2f654 2026-11-24T03:41:38+08:00 Authorize and replay quote intent before shared feature preparation
+922b6f0097 2026-11-24T03:46:24+08:00 Reprice selected whole tasks under one reference and normalize weights before exact wen ceiling
+7272fb71ea 2026-11-24T03:53:07+08:00 Persist measured fixed quotes and seed waiting samples only on atomic reservation
+8c6f67726a 2026-11-24T03:58:20+08:00 Attach confirmed sample membership in bounded pages and exclude cancelled outcomes
+345bda6ca2 2026-11-24T04:05:37+08:00 Validate immutable Runtime dispatch configuration commitments separately from per-run binding
+2dcd81bc20 2026-11-24T04:14:18+08:00 Persist typed dispatch facts atomically with the capture revision without granting coverage
+023a369527 2026-11-24T04:20:52+08:00 Compare confirmed configuration against every current capture in the verified task membership
+b560f0673c 2026-11-24T04:26:39+08:00 Read complete whole-task measured response lines from immutable evidence without duplicating raw usage
+c3b345a26c 2026-11-24T04:33:00+08:00 CAS publish whole-task sample revisions and invalidate old selections when coverage changes
+c192338845 2026-11-24T04:38:57+08:00 接入既有Task调度按索引恢复整事项证据投影，不触发资金或业务状态修改
+4aa35b6924 2026-11-24T04:41:37+08:00 修正Task公开契约的精确导入，复验整事项恢复及架构分层
+4e54391bb6 2026-11-24T04:47:36+08:00 实现Economy按归属、配置和特征代次选择当前READY样本，原事务锁定所选修订
+ee9f6db6e5 2026-11-24T04:52:20+08:00 在后台样本修订固化逐操作实测量，报价只读取选中的预汇总事实
+0f8ddad0bb 2026-11-24T04:59:12+08:00 开发验证（非交付包）：同组流式近邻、冻结参考价重算及留出隔离判据；保留正式打包待后续候选
+5ee7a87c8d 2026-11-24T05:04:40+08:00 验证训练尺度/校准集选参/留出一次评估，防止按留出结果换参，不注册生产分组
+80072486da 2026-11-24T05:09:11+08:00 验证私有校准凭据、候选局部失败和锁内再验版本；不激活任何生产配置
+e7f8ee0048 2026-11-24T05:15:12+08:00 按选定ID批量读取报价授权绑定与策略修订，在幂等赢家确定后重验需求/资料/授权
+3e513ae472 2026-11-24T05:18:36+08:00 实现独立报价HTTP与原子批次组装；无可信事前配置如实不可用
+928643a14b 2026-11-24T05:49:43+08:00 Deduplicate equivalent budget preparations per intent and observe cache/encoder stages without private labels
+ebf17cb38c 2026-11-24T05:55:56+08:00 D28 区分材料关系撤权和服务故障，验证推荐及独立报价的私有错误信封
+24ee831a03 2026-11-24T06:05:13+08:00 D29 工作区只按owner及显式关联版本读取元数据，不扫描版本历史或加载存储地址
+ee702b7999 2026-11-24T06:09:01+08:00 D30 自有MySQL验证工作区材料观察读取量不随未选历史增长
+720b2f898d 2026-11-24T06:40:10+08:00 Exercise fixed Runtime sender against Java native authentication and original-run MySQL ledger
+073590d66a 2026-11-24T06:46:33+08:00 Distinguish pending from closed incomplete member coverage; verify recovery and sample decisions on owned MySQL
+6187ea6090 2026-11-24T07:06:22+08:00 Bind Runtime PLAN to original Agent admission snapshot and verify source namespace before usage coverage
+fe7c892f77 2026-11-24T07:33:00+08:00 Verify closed capture against an independently frozen original task profile
+f9861e8151 2026-11-24T07:39:47+08:00 Exclude contradictory native request and response usage from complete task samples
+9ebb60d6c2 2026-11-24T07:46:55+08:00 Verify isolated artifact turn across original API fence, MySQL settlement and coverage projection
+88f4af4c33 2026-11-24T07:53:17+08:00 Verify accepted task repricing and exclusion of unobserved rework using real native capture
+debfc0a34f 2026-11-24T08:00:07+08:00 Apply pinned, mode-specific suitability calibration to authorized candidate evidence
+37dfef3e96 2026-11-24T08:01:58+08:00 Bind calibrated score floors to the concrete index serving the cited hits
+b3c0a784a9 2026-11-24T08:06:34+08:00 Index validated calibration strata at startup and reject ambiguous policy JSON
+5565215a6d 2026-11-24T08:10:42+08:00 Model the physical ES index in service test hits
+8ce16f5af9 2026-11-24T08:15:56+08:00 Project verified recommendation evidence outside the task root lock
+373d1f8eb7 2026-11-24T08:22:30+08:00 Measure authorized candidate retrieval under load on an explicitly owned ES fixture
+782cfa82a8 2026-11-24T08:27:06+08:00 Use only the authoritative same-version requirement when preparing recommendation input
+1e2bff0c5e 2026-11-24T08:34:12+08:00 Reuse the exact locked task root for authoritative quote observations
+73415f7b8f 2026-11-24T08:38:40+08:00 Exercise authenticated hot and cold quotes from a ready whole-task history through MySQL
+713a8fe649 2026-11-24T08:43:55+08:00 Use the already authorized task root for final recommendation requirement verification
+79ccd742bd 2026-11-24T08:51:35+08:00 Measure signed recommendation through SQL candidate authority and isolated Elasticsearch
+d64307fb0f 2026-11-24T08:57:27+08:00 Distinguish inaccessible task from broken candidate facts and measure isolated SQL work
+e54adb2f0e 2026-11-24T09:03:00+08:00 Trace high row examination to SQL digest and access paths in isolated recommendation fixture
+600f7e9258 2026-11-24T09:07:15+08:00 Bind recommendation page plans to observed server digests without reparsing parameter markers
+cbb0e56c5a 2026-11-24T09:12:48+08:00 Measure mixed 108-candidate historical quote batches and replay without duplicating charges
+0446925bef 2026-11-24T09:17:17+08:00 Compare candidate-page indexed lookup expressions with exact result parity on MySQL
+4922711b53 2026-11-24T09:21:43+08:00 Use the indexed runtime ID lookup without changing byte-exact candidate authority
+e89518967c 2026-11-24T09:26:13+08:00 Make the coarse runtime lookup collation explicit while preserving byte-exact authority
+b10010544c 2026-11-24T09:32:13+08:00 Measure quote preparation versus immutable snapshot writes in the isolated mixed batch
+1edf7bcd9b 2026-11-24T09:38:24+08:00 Persist independent measured quotes in bounded atomic writes with local preparation reuse
+4e9d248c55 2026-11-24T09:55:38+08:00 Verify the real resumed Runtime peer against scoped Java MySQL ledger and lost ACK recovery
+ee7656ecd2 2026-11-24T10:15:19+08:00 Batch exact owner-scoped selected metadata across linked files
+515971d359 2026-11-24T10:23:13+08:00 Measure the real quote authority catalogue and exercise concurrent file revocation
+9b28dbceb8 2026-11-24T10:27:18+08:00 Read only selected version metadata after unchanged grant child locks
+e60d02c6c5 2026-11-24T10:33:53+08:00 Verify signed independent quotes against real scoped materials and candidate authority without a dispatch configuration
+c42ce3e1da 2026-11-24T10:37:58+08:00 Resolve only referenced published skill labels and approved installed versions in bounded reads
+dcdeb6a6b5 2026-11-24T10:46:31+08:00 Exercise signed multi-document recommendation against current SQL materials and withdrawn declarations
+45102f0c9c 2026-11-24T10:54:20+08:00 Verify signed recommendations against live scoped skill installation rows and withdrawn public labels
+54d98dd92e 2026-11-24T10:59:34+08:00 Batch current paid relationships for observed installed purposes without caching authority
+eaee242415 2026-11-24T11:04:19+08:00 Verify paid retained skills and persistent session fences under signed recommendation load
+730166ca39 2026-11-24T11:11:20+08:00 Revalidate the exact registered channel once per observation and profile physical proof reads
+fed4ac5de1 2026-11-24T11:17:29+08:00 Exercise current execution routes for offline evidence without admitting retired endpoints
+31f1fb32d5 2026-11-24T11:22:00+08:00 Batch scoped read-only registered runtime proof observations in their authority layer
+7cbfd56415 2026-11-24T11:27:05+08:00 Exercise the Chat-owned live catalog through the existing test dependency and native current-binding predicate
+b33a65248d 2026-11-24T11:33:14+08:00 Do not hold the Chat catalog monitor across native authority reads; fence by exact subject snapshot
+4aaf31f29c 2026-11-24T11:39:34+08:00 Scope native recommendation channel observations to a synchronous exact-binding read
+d846d6c989 2026-11-24T11:45:26+08:00 Reuse the exact native channel observation only for synchronous recommendation catalog reads
+9c7ebf6b35 2026-11-24T11:50:17+08:00 Keep native binding verification in transport adapter behind Agent API observation port
+17c7dc9721 2026-11-24T11:55:26+08:00 Serialize writers but not concurrent independent recommendation readers on the same task
+590f307b5d 2026-11-24T12:01:14+08:00 Report held-out whole-task budget uncertainty by template family without changing quote admission
+f5bc283ad2 2026-11-24T12:08:10+08:00 Read exact owner-scoped whole-task calibration observations without backdating revised truths
+fb725c6f43 2026-11-24T12:15:53+08:00 Cross-check physical inventory reads and digest observations in signed concurrent recommendation test
+0a98363fab 2026-11-24T12:21:00+08:00 Bind private calibration data and receipts to exact owner partition as well as technical group
+932ca98726 2026-11-24T12:27:56+08:00 Freeze and replay revision-bound private Economy calibration observations without rereading current facts
+d7b76963ca 2026-11-24T12:33:13+08:00 Verify both shared task root observations for each signed HTTP request independently of the database digest
+a31d06f821 2026-11-24T12:39:49+08:00 Replay complete private calibration studies from pinned roster, dataset, policy and actual reference prices
+e60584949e 2026-11-24T12:46:41+08:00 Enroll explicitly preapproved benchmark cases in the existing whole-task sample projection without quotes or dispatch
+b3b1165776 2026-11-24T12:50:52+08:00 Keep benchmark approvals read-only and verify enrollment on an independent fresh task root
+a1782cf6a1 2026-11-24T12:58:41+08:00 Reconcile admitted benchmark membership from the verified terminal inbox in bounded durable pages
+0274c4fcb6 2026-11-24T13:05:13+08:00 Require independent benchmark review and measure the complete current member set with the shared evidence reader
+dfa0c9e47d 2026-11-24T13:12:14+08:00 Freeze reviewed benchmark observations at one revision and bind their provenance to offline study assignments
+489f487de6 2026-11-24T13:18:36+08:00 Pin benchmark approval before outcomes and exercise complete benchmark-only and mixed-source study replay
+bb9ab75bca 2026-11-24T13:26:35+08:00 Commit replay-verified private training benchmark membership in calibration receipts
+e90124c55a 2026-11-24T13:36:06+08:00 Materialize receipt-bound benchmark quantities only under an independent scoped use grant
+c4d67de6f7 2026-11-24T13:44:20+08:00 Merge licensed benchmark candidates into measured estimates and serialize revocation against fixed quote checks
+c2dc9ff0d3 2026-11-24T13:52:34+08:00 Fence terminal benchmark approvals and exercise mixed pages, revised usage and both fixed-quote lock orders
+f3103f4f93 2026-11-24T14:01:09+08:00 Freeze explicit local-native initial task intent under existing dispatch authorities and share command output shape
+f4df40cf68 2026-11-24T14:06:50+08:00 Install execution tables in isolated task preparation fixture for no-dispatch assertion
+2f6e5f0a3d 2026-11-24T14:25:11+08:00 Bind prepared configuration measurements to a single authenticated runtime session
+9d6fe21147 2026-11-24T14:34:51+08:00 Read only current authorized initial task decisions in bounded SQL batches
+475044c75c 2026-11-24T14:42:57+08:00 Resolve authenticated prepared configurations against owner-scoped reference contracts
+c16cd58081 2026-11-24T14:50:36+08:00 Fence background configuration measurements with durable superseding comparison tickets
+bb85a1d00a 2026-11-24T14:59:58+08:00 Guard prepared task observations against concurrent replacement and persisted session rotation
+19dab55178 2026-11-24T15:10:19+08:00 Fence recorded estimates against monotonic authenticated runtime profile observations
+0469f487f3 2026-11-24T15:17:56+08:00 Expire prepared observations from reservation and retire disconnected runtime epochs
+74d25da1f5 2026-11-24T15:24:39+08:00 Distinguish exact per-request shared reads from concurrent digest telemetry
+deb71779b6 2026-11-24T15:31:36+08:00 Read and compare scoped prepared evidence for independent quotes
+13d39e7258 2026-11-24T15:38:51+08:00 Verify signed mixed-candidate quotes against real prepared inputs and retired epoch
+efd8ac455c 2026-11-24T15:47:00+08:00 Bind each available quote to its immutable initial action and read only the selected charge
+9b6fe8d378 2026-11-24T15:55:40+08:00 Enforce quoted native initial decision once in the original task execution admission transaction
+6a5d28c2eb 2026-11-24T16:04:22+08:00 Freeze an explicitly selected owner task deliverable against current authorized inputs
+ec47250481 2026-11-24T16:11:47+08:00 Persist principal-scoped initial choice receipts and exercise signed HTTP replay
+20d2ca9874 2026-11-24T16:19:32+08:00 Project the held initial deliverable inside the authorized native output capability
+871be2b9fd 2026-11-24T16:28:38+08:00 Recover only expired exact task comparisons on newly authorized quote reads
+a93c0b95ab 2026-11-24T16:29:01+08:00 Recover only expired exact task comparisons on newly authorized quote reads
+dc660297fa 2026-11-24T16:51:27+08:00 Separate observed configuration from pricing and exercise committed selection and escrow
+185a95bf4e 2026-11-24T16:54:02+08:00 Keep one transaction boundary on the background comparison
+da44e96d63 2026-11-24T17:09:42+08:00 Capture the real signed-selection probe for isolated Runtime contract verification
+228b2de2f9 2026-11-24T17:12:00+08:00 Scope websocket dependency to the signed selection test peer
+28dbf18f73 2026-11-24T17:23:55+08:00 Confirm signed history quote and bind first action under the actual grant
+4cdb859305 2026-11-24T17:39:16+08:00 Verify held quote through native creation, rejection and committed member replay
+71df16a9f9 2026-11-24T17:43:44+08:00 Initialize real native schema and enable isolated first-action fixture
+3426004088 2026-11-24T17:52:06+08:00 Poll and claim the confirmed quote through registered native authentication and MVC
+abd9815d09 2026-11-24T18:00:37+08:00 Verify isolated native reply commits on the original quoted execution and lease
+12add2934a 2026-11-24T18:05:56+08:00 Compare complete result envelopes canonically on MySQL replay; verify changed answer conflicts
+1b887b2bfe 2026-11-24T18:16:15+08:00 Verify signed quoted assignment emits its exact scoped discussion claim
+ee0027b3c5 2026-11-24T18:21:10+08:00 Consume historical fixture discussion in FIFO order before claiming newly quoted assignment
+c7ddf27533 2026-11-24T18:27:08+08:00 Bind quoted execution to its real scoped Chat discussion and enforce conversation ACL
+f8018d0e4c 2026-11-24T18:33:36+08:00 Verify quoted point enters real typed Chat admission and durable grant-bound dispatch once
+48c8f2d848 2026-11-24T18:39:10+08:00 Register grant-bound discussion work before dispatch without inventing per-call coverage
+c64a68b2fa 2026-11-24T18:44:46+08:00 Verify unmetered discussion excludes complete native work from whole-task budget truth
+62852fcd91 2026-11-24T18:53:53+08:00 Prevent grant-bound CHAT fanout across ambiguous Runtime channels
+14b9615545 2026-11-24T18:54:35+08:00 Use the canonical chat wire constant for the channel regression
+99f0ea2a29 2026-11-24T18:57:59+08:00 Verify original grant and context are frozen on the actual quoted discussion claim
+98b1f8c3f9 2026-11-24T19:03:53+08:00 Freeze original CHAT transport provenance before send under its durable outbox lease
+9865334f5f 2026-11-24T19:07:39+08:00 Isolate discussion origin fixture assertions from the context service
+8643e59463 2026-11-24T19:11:57+08:00 Exercise frozen quoted CHAT through Runtime disk acceptance, deduplication and original dispatch ACK
+f74a3600b1 2026-11-24T19:22:18+08:00 Validate quoted discussion action against original grant and Runtime contract
+61c9db573d 2026-11-24T19:29:51+08:00 Drive quoted action through durable Fast CHAT final and original action event transaction
+5afc7cb465 2026-11-24T19:37:08+08:00 Consume quoted action under its original grant and enqueue exactly the priced execution
+85affe222c 2026-11-24T19:45:44+08:00 Bind discussion configuration observation to the same quoted native task and executable
+03a6d9aaf1 2026-11-24T19:54:53+08:00 Bind preliminary CHAT source attribution to original grant, immutable dispatch and authenticated device fence
+e32680380b 2026-11-24T19:55:52+08:00 Keep origin store in Chat attribution owner and cover legacy observation consumer
+e02d3fa1f9 2026-11-24T19:57:52+08:00 Keep device scope mapping in service, pass only storage identity to Chat mapper
+79bd4041a9 2026-11-24T20:05:35+08:00 Verify absent executor authority before seeding original offline binding in Chat fixture
+52345f713b 2026-11-24T20:07:44+08:00 Require explicit singleton bounty membership for task dispatch origin observations
+84ca813af1 2026-11-24T20:19:49+08:00 Distinguish observed discussion transport from a final bound to the original dispatch and device
+7f93d9d005 2026-11-24T20:43:12+08:00 Freeze optional supported text discussion capture in the original member and dispatch transaction
+f45cfd81ae 2026-11-24T20:49:25+08:00 Restrict discussion enrollment to first request and verify the frozen API frame at Runtime intake
+286f466087 2026-11-24T21:29:28+08:00 Resolve exact frozen discussion member capture inside owner transaction
+1ff2de978c 2026-11-24T21:38:10+08:00 Bind discussion journal access to delivered snapshot original member and authenticated device
+bdfa2608fd 2026-11-24T21:47:48+08:00 Receive discussion evidence through shared fenced V2 HTTP intake and journal readback
+de5733dda8 2026-11-24T21:51:02+08:00 Route cross-domain capture intake through Agent public service contract with local HTTP views
+71eb8b4822 2026-11-24T22:18:05+08:00 Verify committed discussion response loss on the original device and member without workspace execution
+6d80f0623f 2026-11-24T22:25:37+08:00 Test exact device generation fence during committed discussion receipt loss
+55736e316a 2026-11-24T22:49:55+08:00 Measure exact within-batch preparation duplication without mixing quote bindings or logging private payloads
+1ff6f3b413 2026-11-24T22:55:42+08:00 Measure original stored UTF8 preparation slices instead of normalized SQL JSON lengths
+a44d557133 2026-11-24T23:03:21+08:00 Resolve immutable batch-owned quote preparation without normalizing price evidence
+6294d8f318 2026-11-24T23:07:09+08:00 Read scoped exact quote evidence throughout confirmation history and calibration
+4a87688bcc 2026-11-24T23:10:51+08:00 Distinguish compact quote envelopes from rule prices without escaped SQL patterns
+a8cb9fb0e1 2026-11-24T23:17:10+08:00 Share exact duplicate preparations only within the original measured quote batch
+e9523aa5d3 2026-11-24T23:29:05+08:00 Verify scoped history page costs and preserve confirmation across compact writer rollback
+e617a67235 2026-11-24T23:35:10+08:00 Attribute actual history page reads separately from connection-only SELECTs
+a1dcb8cae7 2026-11-24T23:51:36+08:00 Pause new task assignee admission after scoped replay without suppressing original receipts
+5552e33d7d 2026-11-25T00:00:35+08:00 Fence new selection warming while retaining reads and original committed decisions
+40d637557d 2026-11-25T00:10:47+08:00 Exercise direct signed assignment with startup pause, replay, conflicts and one financial hold
+aeed06756a 2026-11-25T00:22:17+08:00 Verify one ledger revision across actual Web rollback and restarted Runtime delivery
+80c5fe2b59 2026-11-25T01:26:47+08:00 Resume a committed but unacknowledged receipt through installed candidate after forward repair
+08ece9ce58 2026-11-25T01:33:35+08:00 Serialize heavyweight quote and full Runtime swap rehearsals in the combined fixture only
+60ab77cb04 2026-11-25T01:54:45+08:00 Exercise actual receiver outage across failed forward-only install with a pending receipt
+405c9ed8b2 2026-11-25T02:14:41+08:00 Locate discussion child timeouts without changing the bound or recording business input
+dd7cee0f53 2026-11-25T03:12:57+08:00 Abort unavailable capture projection registration as retryable storage failure
+af142e0cea 2026-11-25T03:23:08+08:00 Preserve structured usage acknowledgments through the standard response sanitizer
+d3b673b238 2026-11-25T03:34:24+08:00 Only positive suitability may set READY or precede other candidate groups
+8a4220f80b 2026-11-25T03:49:07+08:00 Export an opt-in predeclared quote observation window from the signed loopback MySQL fixture
+a0e0196483 2026-11-25T03:54:47+08:00 Bind offline confirmed observations to the exact forecast quote and candidate
+7d6ab72dd0 2026-11-25T03:55:08+08:00 Align frozen study fixtures with the confirmed quote projection
+e2e1ae1984 2026-11-25T04:01:22+08:00 Reprice exact confirmed holdout against its pre-outcome reference and published amount
+ec0e696b1e 2026-11-25T04:06:07+08:00 Freeze full evaluation contract offline and reject drift against actual quoted contribution rates
+7b0b2e3c36 2026-11-25T04:10:47+08:00 Skip embedding and search for authoritative empty evidence without dropping eligible candidates
+dba0b52386 2026-11-25T04:15:58+08:00 Defer private query embedding until the same PIT proves authorized index coverage
+7c882b9964 2026-11-25T04:20:50+08:00 Measure signed recommendation with real PIT occupancy while concurrent requests join a slow failing encoder
+7b64dd074a 2026-11-25T04:24:32+08:00 Verify lost recommendation snapshot before and after lexical completion
+9b6377caec 2026-11-25T04:28:17+08:00 Bind held-out accepted outcomes to original offers independently of training group eligibility
+5befa3ad7a 2026-11-25T04:29:21+08:00 Distinguish unavailable observed outcomes from repricing failures
+25f2d34766 2026-11-25T04:33:37+08:00 Bind observed signed quote response to its original intent and immutable priced offer before opening outcomes
+b74ac3fd3f 2026-11-25T04:35:27+08:00 Correlate frozen forecast with scoped intent digest without retaining the HTTP idempotency key
+a55dfbf1a9 2026-11-25T04:39:02+08:00 Capture a predeclared priced HTTP roster through cutoff and retain distinct scoped offers and as-of lifecycle
+3acb5ec44b 2026-11-25T04:41:00+08:00 Keep priced study intent labels independent of private retry keys
+ee387e9463 2026-11-25T04:44:45+08:00 Score reconciled observed outcomes once per whole task using verified frozen measured quantities
+f1d69415e4 2026-11-25T04:46:18+08:00 Exercise paired error, empty truth and zero truth without conflating their denominators
+72e8767062 2026-11-25T04:51:16+08:00 Group measured forecast errors and resample predeclared whole task families without redefining coverage
+c55aa04b92 2026-11-25T04:56:18+08:00 Exercise direct assignment across mixed and paused HTTP admission instances
+e27c8f2b02 2026-11-25T04:59:11+08:00 Verify stopped point-and-deliberate listeners preserve recovery and single cancellation refund
+630d15a515 2026-11-25T05:02:06+08:00 Verify independent stopped quote services replay priced snapshots without estimating or charging
+f9b5dab7b7 2026-11-25T05:05:26+08:00 Reject stopped recommendation immediately after the owner-scoped root read
+67a91da65b 2026-11-25T05:07:15+08:00 Check both task roots in recommendation admission negative-effect fixture
+773c72ddd5 2026-11-25T05:10:17+08:00 Drain queued selected comparison on original worker after both selection listeners stop new intents
+b5c6c15226 2026-11-25T05:16:33+08:00 Verify exact sealed discussion revision roster against every durable device and MySQL receipt before generation change
+d6e5c712fe 2026-11-25T05:27:22+08:00 Inventory original task members before comparing sealed device discussion receipts
+07f578b10a 2026-11-25T05:28:59+08:00 Compare Agent and Chat source identities using the indexed Chat collation and an exact requested scope
+c0d645ac93 2026-11-25T05:32:51+08:00 Group fixed task inventories by original device and reject incomplete or changed snapshots
+0519bcdfbf 2026-11-25T05:34:34+08:00 Pin the original export across multi-task multi-installation roster checks
+0b185b764b 2026-11-25T05:39:04+08:00 Measure exact Economy estimator phases and selected revision locks at 1025 histories
+29c328a9cf 2026-11-25T05:41:18+08:00 Measure distinct dense feature cohorts and correlate history cost with MySQL digest timers
+44d29089f2 2026-11-25T05:45:52+08:00 Read verified historical features directly from the bound Economy source instead of rebuilding quote envelopes
+e57f81ae52 2026-11-25T05:48:04+08:00 Verify feature migration against populated MySQL 8.0.21 V1 quotes without invisible columns
+0da2bd372c 2026-11-25T05:51:18+08:00 Resolve history features with invoker views only and preserve exact Economy foundation schema
+b8f0b39062 2026-11-25T05:53:33+08:00 Preserve the legacy setup quote alongside every measured row across the view migration
+5f2ff515ca 2026-11-25T05:56:13+08:00 Retain top-level quote-reference integrity fix without adopting a slower historical read path
+a3e449ab11 2026-11-25T06:00:49+08:00 Reproduce seven-table trigger reinspection failure on an existing compact quote
+fe8b6a0124 2026-11-25T06:02:08+08:00 Recognize only the exact optional Economy quote guard pair during explicit foundation reinspection
+008b4e8ef9 2026-11-25T06:03:31+08:00 Separate mapper fetch from dense vector decode and commitment verification on the exact SQL path
+b74dda0920 2026-11-25T06:06:33+08:00 Prototype database-bound dense history projection in owned synthetic fixture only
+7cb2ac48e3 2026-11-25T06:09:23+08:00 Verify compact page experiment through the real estimator and exact ordered pricing evidence
+869e630d05 2026-11-25T06:11:44+08:00 Own compact feature representation in Economy and verify corrupt projection fallback without changing authoritative prices
+04f95caa45 2026-11-25T06:14:47+08:00 Read verified compact history in Economy catalog with canonical fallback and unchanged benchmark authorization
+d2a2b96adc 2026-11-25T06:17:41+08:00 Seal one Economy feature projection with the existing READY CAS transaction and retire it on exclusion
+4ab1dbe207 2026-11-25T06:21:26+08:00 Measure signed single and batch quotes through actual Economy compact history on 1025 distinct dense sources
+e73c43e9ab 2026-11-25T06:25:17+08:00 Require original inline feature path before accepting compact projection and reject lost scoped source even with damaged representation tags
+394869f5aa 2026-11-25T06:29:23+08:00 Verify per-sample production READY writes and rollback recovery in dense signed quote scenarios
+1c9c06fbb4 2026-11-25T06:33:32+08:00 Observe Economy estimate and compact page outcomes without sample identities, quote content or per-vector instrumentation
+cb9610326d 2026-11-25T06:35:51+08:00 Resolve Economy pricing failure type in estimate observation
+a5ae538d30 2026-11-25T06:40:12+08:00 Measure authorized candidate reads separately from embedding and budget
+b19506d59d 2026-11-25T06:43:17+08:00 Measure actual lexical and vector batches and candidate fusion without observing coverage as retrieval
+bed5c3b5e0 2026-11-25T06:45:45+08:00 Measure Economy quote write work once per persistence attempt, separate from commit and replay
+fdc5e343c3 2026-11-25T06:50:07+08:00 Measure complete signed cold recommendation requests on distinct facts and observe real retrieval stages
+e6a7d48792 2026-11-25T06:54:21+08:00 Measure concurrent full quote intents on dense histories with exact receipt and replay checks
+8ed1e19c90 2026-11-25T07:00:20+08:00 Attribute dense concurrent quotes to exact source SQL, mapper, projection restore and remaining estimate work
+db5f101246 2026-11-25T07:05:28+08:00 Hash the same V1 feature vector in a single canonical 4096-byte block rather than 1024 digest updates
+d251fd685a 2026-11-25T07:11:45+08:00 Keep restored Economy features in isolated immutable packed storage through exact selection and identity checks
+fda1be84c6 2026-11-25T07:16:22+08:00 Bound optional reuse to proven inline structural facts keyed by exact source SHA; revalidate current authority every page
+ec7dc33499 2026-11-25T07:22:09+08:00 Preserve exact neighbors and weights while normalizing the query once and repricing only selected distances
+5eab6bc6ee 2026-11-25T07:28:42+08:00 Exercise heterogeneous task metadata across authoritative and projected dense quote history
+3de154041e 2026-11-25T07:34:22+08:00 Measure compact history restoration stages and verify a file-bearing budget query against canonical history
+e497880470 2026-11-25T07:40:00+08:00 Isolate immutable vector validation from the full V1 quote feature commitment in dense history measurements
+7428d731d2 2026-11-25T07:44:24+08:00 Validate immutable packed V1 vector components directly in canonical network order
+c6ecbcecdf 2026-11-25T07:59:15+08:00 Compare pooled and unpooled signed budget requests and count actual physical connections
+1531e62345 2026-11-25T08:06:23+08:00 Separate SQL page counts from logical borrows and actual physical opens in the history load comparison
+a60821ca41 2026-11-25T08:14:10+08:00 Compare identical bound page SQL and verified canonical SHA controls without changing the quote path
+f87fdb711b 2026-11-25T08:20:43+08:00 Exercise real task-linked file metadata through signed quote preparation, exact neighbor selection and frozen offer
+b980833523 2026-11-25T08:47:09+08:00 Isolate capability index failures from authenticated registration and keep details off the wire
+c1170ce0ac 2026-11-25T09:12:16+08:00 Release estimator read connections before opening the price snapshot transaction
+c73d3894d6 2026-11-25T09:31:19+08:00 Skip cosine only when a verified structural distance already exceeds the calibrated radius
+a667970ee2 2026-11-25T09:39:52+08:00 Read compact history vectors as JDBC bytes rather than materializing Blob handles
+868157e2d0 2026-11-25T09:58:29+08:00 Bulk decode verified vector components into search-local scratch for exact cosine
+ed2d840ab4 2026-11-25T10:31:24+08:00 Bind assignee picker reads to configured process scope without widening policy management
+75005981fe 2026-11-25T11:56:34+08:00 Distribute the complete original device roster entry
+fe1b947991 2026-11-25T11:59:54+08:00 Verify original database inventory directly with configured Runtime CLI
+f3a362ede9 2026-11-25T12:12:09+08:00 Bind capability coverage and ranks to one physical index per PIT
+fbda73e5f9 2026-11-25T12:14:11+08:00 Serialize isolated test mapping before building the ES request
+749b888062 2026-11-25T12:22:23+08:00 Count unpriceable neighbor predictions as abstentions without weakening actual costs
+dad7db1ca6 2026-11-25T12:23:27+08:00 Use admitted nonzero missing-feature penalties in calibration fixture
+c433b5f859 2026-11-25T12:26:34+08:00 Version changed abstention semantics and isolate nonuniform price drift on the same held-out task
+1a606da89a 2026-11-25T12:27:37+08:00 Declare the empty long-context rates map for non-tiered fixture
+7c6119068e 2026-11-25T12:31:41+08:00 Support explicit pair-bound fee-free skill upgrades and multipart publication
+21ac85c6d6 2026-11-25T12:31:43+08:00 Bind new budget forecasts to the complete calibrated tariff snapshot
+48b4198794 2026-11-25T12:47:13+08:00 Merge commit '21ac85c6d67b3710fc44812facbfe55bf77bf9ea' into codex/develop-release-20261125-124421
+c2a6f2e07f 2026-11-25T17:42:50+08:00 test: join quoted native result to same-task cancellation and refund
+db3f187b9f 2026-11-25T17:43:09+08:00 test: scope joined native cancellation case to owned runtime fixture
+d58a838422 2026-11-25T17:45:48+08:00 test: use real discussion cancellation and distinct replay counter
+a14425f79e 2026-11-25T19:29:22+08:00 fix: keep read-only assignee recommendations available during admission pause
+3ccda06a8b 2026-11-25T20:42:40+08:00 fix: distinguish uncalibrated matches from missing capability evidence
+18cc623a9f 2026-11-25T21:10:28+08:00 feat(economy): add explicit benchmark sponsorship transaction primitive
+ff07269857 2026-11-25T21:19:23+08:00 fix(economy): fence retrospective sponsor activation in case lock order
+8dc1267ad9 2026-11-25T21:53:32+08:00 fix(agent): remove admission pause switch and preserve normal business guards
+e39197b6f3 2026-11-26T09:07:29+08:00 Remove assignee ratings and preserve evidence-ranked manual selection
+2d24751814 2026-11-26T09:36:17+08:00 Settle active benchmark funding on task acceptance and cancellation
+9e9bc75b83 2026-11-26T09:47:43+08:00 Bind initial task delivery to the selected installed instruction package
+5bfb4d68cc 2026-11-26T09:54:14+08:00 Offer only disclosed and currently installed skills via task-scoped option references
+802bc7fa78 2026-11-26T10:09:21+08:00 Bind prepared Runtime measurements to the frozen task comparison policy
+9f640a0e31 2026-11-26T10:16:39+08:00 Resolve independent text and image reference tariffs for pinned image actions; expose selected preparation without rollout flags
+965be72c49 2026-11-26T10:47:23+08:00 Retain immutable image provider evidence references in capture finals
+23831df99c 2026-11-26T10:59:37+08:00 Measure the bound image child once from original provider ledger receipts
+e41a2b560f 2026-11-26T11:06:03+08:00 Bind image metering to the winning held quote and its first execution
+56b57a72ad 2026-11-26T11:14:17+08:00 Validate image capture coverage against admitted composite route and child ledger
+bf8c8e49f3 2026-11-26T15:04:24+08:00 Issue a bound one-wen fixed quote when estimation has no price
+c657a08402 2026-11-26T15:08:03+08:00 Verify fixed price issuance once and no new writes on replay
+65aa0f8b81 2026-11-26T16:42:36+08:00 Preserve declared optional wire fields through response redaction and specify metering contract
+12af6074ae 2026-11-27T01:19:24+08:00 Implement canonical shared cost group key and exact whole-task mean in Economy core
+ac3b4989aa 2026-11-27T01:25:23+08:00 Add empty shared budget projections and scoped batched baseline reads with transactional pin checks
+1bdaceb420 2026-11-27T01:27:42+08:00 Persist fixed and mean offers in one chunked transaction and bind confirmed samples to the winning quote
+bc823669b3 2026-11-27T01:29:33+08:00 Cover mixed baseline decisions, stale pins and corrupt published revisions
+58ccaef2b6 2026-11-27T01:30:32+08:00 Match calibrated half-open cost buckets using only observed dimensions
+e2f7042505 2026-11-27T01:32:41+08:00 Exercise 108 mixed offers, exact inline evidence, selected reserve and private sample replay in MySQL
+08b83fd8c7 2026-11-27T01:33:56+08:00 Fence offline cost-baseline claims, retry transitions and publication by epoch and unexpired lease
+179e22acb6 2026-11-27T01:35:45+08:00 Invalidate domain cost baselines atomically when current model or tool prices change
+62d1627608 2026-11-27T01:37:03+08:00 Read and fingerprint one consistent full tariff snapshot per baseline calculation
+ecb67827eb 2026-11-27T01:38:01+08:00 Reprice whole samples under one rate book and atomically publish the audited aggregate
+9972351328 2026-11-27T01:39:10+08:00 Verify stale quote and worker rejection across a real concurrent price withdrawal
+34c7286cbc 2026-11-27T01:43:00+08:00 Separate validated local input facts from encoding and keep quote observations runtime-passive
+11c34fe120 2026-11-27T01:46:09+08:00 Quote ordinary tasks from local snapshot facts and atomically persist all authorized candidate offers
+1a930643cc 2026-11-27T01:47:06+08:00 Account for independently issued HTTP offers in preparation isolation assertion
+dc30cbaca0 2026-11-27T01:49:59+08:00 Prepare distinct shared cost keys and issue mixed per-candidate offers through the task transaction
+11138d4c20 2026-11-27T01:51:42+08:00 Classify attested image operations with immutable policy bytes and verified route components
+15da374a00 2026-11-27T01:58:45+08:00 Bind private runtime pricing projection to authenticated registration and installation epoch
+dfe28c03e4 2026-11-27T02:02:30+08:00 Derive capture for authorized file-only image dispatch and rework without quote-time probes
+f03648db26 2026-11-27T02:06:12+08:00 Withdraw shared baselines in the original benchmark review, case or evidence transaction
+04502ba37f 2026-11-27T02:06:52+08:00 Document authenticated pricing registration, private output variants and deployment dependency
+f0b04aac44 2026-11-27T02:08:04+08:00 Keep publication approvals separate and withdraw affected heads in the same transaction
+54d8a19fa3 2026-11-27T02:13:26+08:00 Enroll only explicitly authorized training sources in unpublished budget groups
+a01b6e88b0 2026-11-27T02:16:37+08:00 Prevent versioned rate rows changing behind a published group price
+779d760935 2026-11-27T02:17:40+08:00 Freeze the complete registered roster under one offline snapshot before reading source evidence
+d02cab7c9d 2026-11-27T02:21:11+08:00 Reclassify reviewed benchmark inputs and read complete parent and image receipts before repricing
+02ffab83ba 2026-11-27T02:22:18+08:00 Keep the benchmark input contract independent of the JSON library
+4398771edc 2026-11-27T02:26:05+08:00 Schedule bounded same-book group recomputation from approved holdout study and complete roster
+6b1c716921 2026-11-27T02:28:58+08:00 Bind structured benchmark enrollment and retain the reviewed study in the published revision
+a6f96ed9c8 2026-11-27T02:35:29+08:00 Connect scoped pre-execution experiment approvals and registered candidate profiles to the quote endpoint
+ccae5899ac 2026-11-27T02:37:33+08:00 Verify scoped experiments against fixed reference routing and do not wait on concurrent source withdrawal
+32d213a499 2026-11-27T02:38:53+08:00 Keep the membership-sweep fixture on its own scheduler contract
+21a4e90fef 2026-11-27T02:41:22+08:00 Exercise 6 and 108 candidate shared quote groups through signed HTTP with database counters
+8380909b2d 2026-11-27T02:45:00+08:00 Measure full 108-candidate mixed and all-fallback signed quote batches
+c8f7f6c4d0 2026-11-27T02:46:50+08:00 Prove fourth-chunk failure rolls back mixed and fallback quotes before same-key retry
+7fd59c449a 2026-11-27T02:50:46+08:00 Avoid holding the task root waiting for a busy reprice head; retry the whole unsigned intent
+588cac9ae0 2026-11-27T02:52:32+08:00 Wire one-shot scope-bound enrollment of previously approved aggregate training cases
+dd1df449eb 2026-11-27T02:53:28+08:00 Verify maintenance graph and reject raw authority on the enrollment CLI
+d305b1497e 2026-11-27T02:54:41+08:00 Invalidate dependent means if the private source identity or initial basis changes without a revision bump
+391bcfdeab 2026-11-27T03:25:50+08:00 Measure signed shared quotes under 5 and 10 concurrent clients
+e0a46d63e7 2026-11-27T04:32:59+08:00 Verify signed shared quote reads do not scale with private roster history
+9a50c63d7d 2026-11-27T04:47:37+08:00 Exercise real tariff withdrawal during asynchronous reviewed group repricing
+24d4e44fb0 2026-11-27T04:51:36+08:00 Prove one frozen price book spans two distinct reviewed tasks at a real mid-calculation withdrawal
+edeeb1eb74 2026-11-27T04:58:20+08:00 Verify insufficient support sleeps for ten polls and a new approved member wakes exactly one revision
+ca74881840 2026-11-27T05:01:17+08:00 Exercise isolated scheduler retry without starving another due pricing group
+2569b31082 2026-11-27T05:41:55+08:00 Attribute concurrent quote waits to observed database lock objects in isolated T8 load
+b0e6481080 2026-11-27T06:38:21+08:00 Cover group quote, one rework and private image sample closure in real MySQL
+4551963b71 2026-11-27T06:49:35+08:00 Exercise 108-group online baseline reads across real reviewed reprice publication
+b4d1449e85 2026-11-27T06:54:16+08:00 Measure complete HTTP quote batches across real group reprice publication
+e17c2d4d33 2026-11-27T06:57:45+08:00 Bind load request header to its prepared envelope request ID
+691bd10b57 2026-11-27T07:10:51+08:00 Measure acquisition path, locked callback and return for both quote transactions
+4db9b662a6 2026-11-27T07:19:51+08:00 Compute paired offline group forecasts before seeing a holdout outcome
+d0f5cc7d28 2026-11-27T07:20:48+08:00 Tie-break holdout neighbors by frozen sample identity, not task name
+18292c4afc 2026-11-27T07:25:21+08:00 Freeze paired group forecasts against preregistered benchmark inputs and tariff
+aedd3433e5 2026-11-27T07:26:37+08:00 Compare frozen forecasts to reviewed whole tasks without dropping missing outcomes
+fd51ba863e 2026-11-27T07:28:16+08:00 Provide private offline forecast and comparison commands with no-clobber evidence
+fc37adb327 2026-11-27T08:09:45+08:00 Keep the other holdout prediction when one exceeds the WEN range
+fa551efd4b 2026-11-27T08:15:13+08:00 Measure the four independent quote batch stages without candidate or identity tags
+fb3761d879 2026-11-27T08:22:39+08:00 Separate fresh and accumulated all-fixed batch timings on isolated MySQL
+1dbf129a80 2026-11-27T08:27:24+08:00 Verify exported phase timers once per real HTTP batch with metrics enabled
+9a44b3b9dc 2026-11-27T08:31:15+08:00 test(agent): declare meter registry dependency for quote regression
+5cf0a10d6c 2026-11-27T08:39:26+08:00 Correlate same-task HTTP latency with per-request locked signing components in isolated load test
+0480895c17 2026-11-27T08:52:22+08:00 Select targeted signing contention test with supported measured-load flag
+5e0769c01b 2026-11-27T09:02:22+08:00 Resolve identical verified pricing profiles once per quote intent without sharing candidate fences
+dbd5f2b51f 2026-11-27T20:28:23+08:00 feat(agent): add immutable confirmed scope and canonical digest contract
+641a86e7d5 2026-11-27T20:51:57+08:00 feat(agent): persist confirmed scopes in original requirement transaction
+e4379f18c0 2026-11-27T21:05:41+08:00 fix(agent): adapt confirmation identity at security boundary before scope mutations
+0fd7cb87c7 2026-11-27T21:08:35+08:00 test(agent): bind mixed SQL fixture values without Long inference
+4f67f12ff0 2026-11-27T21:16:18+08:00 fix(agent): preflight scope migration and verify native MySQL confirmation transactions
+fd0e3238f5 2026-11-27T21:20:26+08:00 test(agent): execute native migration using Spring SQL script parser
+c37c3ea24d 2026-11-27T21:34:13+08:00 feat(agent): add generic capability specifications and deterministic cost classification
+0f9d9d8caa 2026-11-27T21:48:31+08:00 feat(agent): add bounded strict capability declaration codec
+039ff4a4ad 2026-11-27T22:06:29+08:00 feat(agent): bind capability cost specifications to authorized skill publication
+685cad3528 2026-11-27T22:27:18+08:00 feat(quote): validate published scope specs and authorize semantic withdrawal
+3d3692e577 2026-11-27T22:31:06+08:00 test(quote): isolate scope publication package fixture directory
+6440a9c20f 2026-11-27T22:41:34+08:00 feat(quote): define measured generic cost profiles and strict registration wire codec
+c8765269f2 2026-11-27T22:57:43+08:00 feat(skill): deliver published capability bindings through authorized installation targets
+efb4005de0 2026-11-28T00:36:44+08:00 feat(economy): persist versioned measured cost route mappings
+18e47cc088 2026-11-28T00:41:52+08:00 feat(economy): validate cost route schema through existing maintenance lifecycle
+1a1712f35d 2026-11-28T00:59:02+08:00 feat(pricing): connect cost route maintenance to authorized execution receipts
+818fb8430d 2026-11-28T01:20:13+08:00 refactor(economy): share typed cost routes in core across pricing and maintenance
+85a03f3046 2026-11-28T01:31:50+08:00 feat(agent): separate measured cost references from batch resolved pricing profiles
+2e462a5cba 2026-11-28T01:34:31+08:00 test(agent): correct resolver restubbing and batch interaction assertions
+3c768c847f 2026-11-28T01:52:18+08:00 Share installed skill authority for measured cost bindings without package IO
+9ccea7c393 2026-11-28T02:13:05+08:00 Batch approved installed capability bindings with exact version identity
+233780ac31 2026-11-28T02:47:31+08:00 feat(agent): register measured cost reports against installed capability bindings
+8948574378 2026-11-28T02:54:43+08:00 test(agent): compile measured registration epoch fixture with collection binding
+f5b4245435 2026-11-28T03:21:36+08:00 feat(quote): classify confirmed scopes into generic whole-task cost identities
+ca6e00c635 2026-11-28T03:27:39+08:00 feat(quote): batch selected scoped cost plans through existing route resolver
+422dbd3f0f 2026-11-28T03:37:47+08:00 feat(billing): persist scoped fixed quotes and retain scope-bound wallet sample facts
+780e89a831 2026-11-28T03:42:47+08:00 test(billing): cover scoped mean evidence consistency and decimal boundaries
+1ab2c821b5 2026-11-28T03:46:23+08:00 fix(billing): preserve absent schema on authoritative historical quote snapshots
+3c91702f0e 2026-11-28T03:55:06+08:00 fix(economy): reject scoped quote schema corruption before reservation
+9b0448bf04 2026-11-28T04:00:48+08:00 feat(agent): carry confirmed scope through quote intent and finish
+6834255172 2026-11-28T04:08:02+08:00 feat(agent): issue scoped batch offers through existing wallet port
+80b0c1a817 2026-11-28T04:16:37+08:00 fix(agent): retain installed skill and capability locks in pricing recheck
+e79d38ce42 2026-11-28T04:48:55+08:00 feat(pricing): separate installed capability evidence from cost reports
+99a766c017 2026-11-28T04:53:10+08:00 feat(pricing): read registered capability identity without cost reports
+488582fba5 2026-11-28T05:13:44+08:00 feat(economy): discover approved scoped policies before group construction
+2790c253d6 2026-11-28T05:29:01+08:00 feat(agent): consume scoped costs in ordinary quote preparation and signing
+b99a663211 2026-11-28T05:37:00+08:00 fix(requirement): accept confirmed scope at current read edge
+03a28f2c63 2026-11-28T05:53:45+08:00 feat(economy): resume scoped study migration under maintenance lock
+725e8d8566 2026-11-28T06:13:25+08:00 feat(economy): enroll approved scoped paid samples with wallet reservation
+09f1afebdf 2026-11-28T06:23:49+08:00 feat(agent): admit scoped benchmarks inside actual task assignment transaction
+dddd676ebe 2026-11-28T06:27:36+08:00 fix(agent): reject unsupported bootstrap starts before reserving task funds
+0143f45106 2026-11-28T06:49:46+08:00 feat(usage): decode independently measured cost semantics in native PLAN
+010c993146 2026-11-28T07:12:45+08:00 fix(agent): bind native dispatch to typed measured configuration
+63b634a88e 2026-11-28T07:17:50+08:00 test(agent): include dispatch configuration cases in quote regression
+5b5b4f6b48 2026-11-28T07:26:53+08:00 fix(usage): verify captured child resource against measured configuration and ledger
+750baf3cef 2026-11-28T07:45:34+08:00 fix(economy): enroll scoped paid samples by original identity and revoke sources
+a7ebd7b66d 2026-11-28T07:48:49+08:00 fix(economy): preserve legacy schema reads and additive source invalidation
+41be93dc41 2026-11-28T08:10:48+08:00 feat(budget): read scoped whole-task usage from original native evidence
+3682b83b8b 2026-11-28T08:14:17+08:00 fix(budget): compare scoped sample digest with binary identity
+8e229bb679 2026-11-28T08:26:41+08:00 feat(budget): connect scoped evidence to resource-aware whole-task publication
+d667ba8829 2026-11-28T08:33:48+08:00 test(budget): adapt reference-pricing fixtures to required scoped port
+71640a2f97 2026-11-28T08:35:18+08:00 test(budget): distinguish reference port from retained tariff digest
+5f43733d94 2026-11-28T08:44:46+08:00 feat(budget): enroll sponsored scope through actual assignment transaction
+ccec2d7d88 2026-11-28T08:57:21+08:00 feat(budget): verify sponsored scope sources in whole-task publication
+66ec975432 2026-11-28T09:15:46+08:00 Use immutable workspace byte metadata in scoped quotes and enrollment
+23f74ef1e7 2026-11-28T09:38:07+08:00 test(budget): verify storage-scoped assignment through real SQL and HTTP
+3d9e5f454c 2026-11-28T10:03:32+08:00 test(budget): exercise scoped HTTP quote through reserve and acceptance
+89747987e6 2026-11-28T13:36:11+08:00 feat: select approved scoped pricing policies through existing maintenance entry
+763856667b 2026-11-28T13:39:40+08:00 fix: read explicitly empty native skill snapshots for local cost capture
+9f24556807 2026-11-28T20:08:52+08:00 feat(economy): import pinned scoped benchmark and approved study originals via maintenance
+9013dc0b4c 2026-11-28T20:19:44+08:00 feat(economy): import exact sponsorship and reviewed closure originals without activation
+a359284380 2026-11-28T20:37:46+08:00 feat(economy): export complete reviewed scoped benchmark observations
+1b19db807e 2026-11-28T20:45:47+08:00 feat(economy): evaluate frozen whole-scope forecasts with exact resource tariffs
+21895d7d66 2026-11-28T20:51:36+08:00 feat(economy): freeze scoped study tariffs from reviewed sources and database catalog
+ee9ff4873c 2026-11-28T22:09:56+08:00 fix(chat): carry granted confirmed scope into private execution context
+```
+
+</details>
+
+### web
+
+基线 `7303d447886154b1b864be2e2dce44746997b632` → HEAD `89810f4a5056113e9c786efe9bf617f35b7d862c`；祖先范围24个提交。
+
+26 files changed, 760 insertions(+), 253 deletions(-)
+
+<details><summary>提交列表（含集成历史）</summary>
+
+```text
+1d343ad 2026-11-23T23:07:28+08:00 按检索状态展示全部授权候选，推荐不提供报价
+4ec9c7a 2026-11-23T23:13:30+08:00 统一三处确认承办入口的报价前置条件
+515b56b 2026-11-24T05:23:45+08:00 Separate selected-assignee budget intent in the offline hall prototype
+bc35815 2026-11-24T05:28:25+08:00 Wire selected-assignee budget intents into hall data and confirmation
+ee8899c 2026-11-24T05:36:01+08:00 Route roster selection through task budget review and preserve explicit confirmation
+256ed26 2026-11-24T05:41:34+08:00 Scope final-layer budget fixture to the open-detail case
+a1b857a 2026-11-24T16:38:13+08:00 Allow explicit candidate-bound initial delivery selection without starting execution
+28b514e 2026-11-24T19:35:13+08:00 Polish the matters toolbar and wide list layout
+092a8f0 2026-11-25T04:12:04+08:00 Keep manual shortlist when retrieval had no authorized evidence
+94bd3fb 2026-11-25T07:46:33+08:00 Integrate verified recommendation and standalone budget UI with current matters toolbar
+2cc2536 2026-11-25T09:44:44+08:00 Reproduce manual agent loss during same-version budget reconciliation
+a99c8d3 2026-11-25T09:49:21+08:00 Preserve explicit assignee selection across same-version detail reconciliation
+6281e69 2026-11-25T11:25:17+08:00 Explain explicit re-quotation after billing configuration is ready
+35b6491 2026-11-26T09:07:29+08:00 Remove assignee ratings and preserve evidence-ranked manual selection
+6573ddb 2026-11-26T09:55:35+08:00 Let owners choose an installed skill and requested artifact format before quoting
+8c1133a 2026-11-26T11:36:04+08:00 Preselect the first eligible evidence-backed assignee in matter details
+661c1c7 2026-11-26T15:04:25+08:00 Present issued fallback as a fixed task price
+2f482d8 2026-11-27T01:21:57+08:00 Quote the authorized candidate set before selection and bind confirmation by agent
+8b3c748 2026-11-27T01:26:54+08:00 Assert both eligible manual candidates receive a quote before selection
+7b83e8d 2026-11-27T07:32:53+08:00 Upload multiple hall materials serially and recover uncertain files without replay
+4daa0e3 2026-11-27T22:57:43+08:00 fix(skill): accept typed cost bindings without exposing them in the UI
+a29a5e1 2026-11-28T04:28:44+08:00 fix(juyiting): present fixed quotes without internal cost diagnostics
+f18ab8c 2026-11-28T04:32:58+08:00 fix(juyiting): default to an available server-priced recommendation
+89810f4 2026-11-28T05:37:01+08:00 fix(hall): consume scoped requirement in point-and-start
+```
+
+</details>
+
+### runtime
+
+基线 `e66a66a60e23c108c3f3f1e3631d08eb269ace78` → HEAD `54c5e4dcb3c67c6de382607e3be229958b849c63`；祖先范围114个提交。
+
+90 files changed, 8117 insertions(+), 283 deletions(-)
+
+<details><summary>提交列表（含集成历史）</summary>
+
+```text
+6f34d6f 2026-11-21T12:58:10+08:00 Provide direct plain-text Chinese PDF generation in document workbench
+63c0f3e 2026-11-23T23:46:39+08:00 Preserve metered root and request evidence before dispatch
+4cba7fb 2026-11-23T23:47:54+08:00 Bind capture to admitted run and package source adapter
+9094e71 2026-11-23T23:53:11+08:00 Forward authenticated Responses requests only after durable metering on restricted port
+1453a91 2026-11-23T23:58:33+08:00 Stage only ephemeral credentials and attest metered native engine startup
+ac0a7d1 2026-11-24T00:04:22+08:00 Meter per-response evidence and link durable request revisions without replaying dispatch
+04150fd 2026-11-24T00:06:14+08:00 Close response observer factory
+d696b46 2026-11-24T00:17:54+08:00 Seal stopped metered root against durable evidence, retain until acknowledged
+3cecbd6 2026-11-24T00:36:16+08:00 Capture admitted fresh native runs at measured egress; preserve watermark during suspension
+139ba58 2026-11-24T01:20:59+08:00 Deliver root capture revisions with correlated durable ACKs under live and stopped ownership
+afd6f59 2026-11-24T01:24:44+08:00 Recover original metered receipt after lost HTTP response on authenticated native transport
+760afa3 2026-11-24T04:07:25+08:00 Record comparable native dispatch configuration separately from per-run PLAN identity
+baafdf3 2026-11-24T04:08:06+08:00 Verify measured native launch group on the real isolated engine with local TLS fixture
+e26f869 2026-11-24T06:11:28+08:00 Measure prospective native configuration using the same installed profile as dispatch
+633ca7c 2026-11-24T06:15:05+08:00 Bind prospective comparison to process-verified native installation and configured route
+a95fc34 2026-11-24T06:17:04+08:00 Derive pre-dispatch task tools and instruction commitment from the native dispatch owners
+077b53f 2026-11-24T06:28:56+08:00 Exercise metered receiver with reusable loopback Runtime peer and exact RESPONSE replay
+2b50ed5 2026-11-24T06:31:23+08:00 Bind isolated metering peer checkpoint to its fixed execution snapshot
+468f301 2026-11-24T06:54:36+08:00 Reject ambiguous metered response evidence without changing business transport
+12da65d 2026-11-24T06:58:43+08:00 Project metered response JSON incrementally without retaining generated output
+8dea4a3 2026-11-24T07:02:48+08:00 Bind the metered PLAN to the dispatched snapshot before launch
+d3b00d1 2026-11-24T07:11:44+08:00 Observe cost-relevant structure at the actual streaming model upload
+2727ea1 2026-11-24T07:14:31+08:00 Diagnose actual isolated test CLI tool and message schema without logging payload values
+97cda5a 2026-11-24T07:17:06+08:00 Classify actual CLI tool namespaces recursively and exercise socket-level downgrade
+8e33861 2026-11-24T07:19:40+08:00 Verify durable metering files and empty response claim directories after drain
+659bc11 2026-11-24T07:24:04+08:00 Link outgoing tool history to completed execution-local artifact calls
+2f00a11 2026-11-24T07:38:14+08:00 Measure restricted native task artifact turns at the actual HTTP boundary
+85b2527 2026-11-24T07:44:03+08:00 Bind isolated two-request evidence to independent pre-execution task measurement
+e06bcbb 2026-11-24T09:44:53+08:00 Recover linked stopped root epochs without dropping prior requests or conflating acknowledgements
+ce7f20f 2026-11-24T09:50:42+08:00 Resume only stopped matching metered producers and isolate turn reconciliation from provider requests
+ef764d5 2026-11-24T09:53:10+08:00 Verify reconciliation against original durable message and turn on the restarted native engine
+999dfc9 2026-11-24T09:55:37+08:00 Exercise the resumed source and its lost acknowledgement with the Java integration peer
+984585e 2026-11-24T10:02:05+08:00 Keep local-result recovery distinct from permission to start a native turn and probe empty-thread recovery
+5f20377 2026-11-24T10:05:20+08:00 Admit resumed source only after exact original thread restoration; fail closed on missing rollout
+26807ae 2026-11-24T14:15:47+08:00 Measure explicit local-task configuration on the fenced runtime transport without starting an execution
+2330831 2026-11-24T15:07:35+08:00 Observe session-local prepared profile drift independently of task output tools
+84ff581 2026-11-24T17:03:50+08:00 Verify prepared LOCAL_ANSWER against metered structured execution
+7576b6d 2026-11-24T17:17:24+08:00 Replay signed Java selection on the registered Runtime adapter and verify measured answer
+79c84b4 2026-11-24T17:30:20+08:00 Exercise real native text file delivery and conservative usage closure
+2e771bf 2026-11-24T17:34:40+08:00 Mirror explicit file comparison contract in native delivery fixture
+ba86421 2026-11-24T18:00:36+08:00 Execute the actual queued wire command with an isolated local Responses fixture
+e544540 2026-11-24T18:05:55+08:00 Separate native fixture output from diagnostic stdout
+80a4130 2026-11-24T19:45:42+08:00 Compare same-task discussion instructions with prospective native configuration before model traffic
+416abc2 2026-11-24T20:31:50+08:00 Bind durable discussion source journaling and stopped recovery to the original inbox snapshot
+6dc3908 2026-11-24T20:33:45+08:00 Exercise discussion recovery through the real metered TLS outlet without granting billable coverage
+a86f4ea 2026-11-24T20:37:05+08:00 Join response observation writes before checking discussion capture evidence
+326acff 2026-11-24T20:59:42+08:00 Separate metered text discussion bootstrap from native privileges
+1eaf420 2026-11-24T21:05:43+08:00 Bind text discussion engine lifecycle to one durable source
+1242f91 2026-11-24T21:10:24+08:00 Run enrolled discussion on its claimed route without splitting authorized history
+9d3fa7d 2026-11-24T21:15:46+08:00 Exercise managed text discussion against a real isolated app server and local TLS fixture
+b753631 2026-11-24T21:18:47+08:00 Feed captured-turn integration through the durable JSON ingress
+f1d9f8a 2026-11-24T21:21:43+08:00 Retain minimal discussion source binding beyond business archive retirement
+f8eaf23 2026-11-24T22:01:57+08:00 Deliver sealed discussion evidence on original background and stopped handover lanes
+78103d8 2026-11-24T22:05:20+08:00 Seal discussion at verified writer shutdown and separate handover receipt from coverage
+2c601df 2026-11-24T22:11:55+08:00 Separate discussion network allowance from local evidence verification
+0cd4c6b 2026-11-24T22:17:02+08:00 Exercise frozen discussion delivery against authenticated loopback Java peer
+0a8dec8 2026-11-24T22:25:36+08:00 Check original sealed source survives a device rotation during ambiguous delivery
+4acb19d 2026-11-24T22:29:21+08:00 Back off only repeatedly denied discussion sources without losing original evidence
+e652296 2026-11-24T22:35:33+08:00 Measure on-disk sealed discussion delivery across unequal queued sources
+b692dbb 2026-11-24T22:38:35+08:00 Reuse current sealed audit expectations when checking previously delivered records
+439e0ed 2026-11-24T22:39:53+08:00 Reject disappearance between a sealed audit and its delivery listing
+ecb5934 2026-11-24T22:46:37+08:00 Compact per-pass discussion ACK expectations to three verified digests
+e9966a9 2026-11-25T00:00:33+08:00 Make rotation fixture lose the real response after commit before receipt handoff
+6d152d8 2026-11-25T00:21:26+08:00 Restart cutover peer against sealed discussion files without recreating an execution
+1f5242f 2026-11-25T01:44:08+08:00 Inspect sealed discussion receipts without sending or repairing evidence
+0712448 2026-11-25T01:49:16+08:00 Expose scoped discussion receipt counts without opening a session
+539be7d 2026-11-25T05:23:32+08:00 Compare sealed discussion IDs with an independent scoped roster in the existing audit
+4836e02 2026-11-25T05:24:23+08:00 Use the module writer throughout the independent roster fixture
+48bc4e8 2026-11-25T05:24:49+08:00 Restore the removed test ACK with its required private mode
+6423b08 2026-11-25T08:13:16+08:00 Reuse scoped chat gateway for authorized native image operations
+8b93378 2026-11-25T11:32:51+08:00 Inspect original receipts for managed and adopted Runtime subjects
+c9c9133 2026-11-25T11:34:21+08:00 Exercise hosted receipt inspection on the original dispatch through the CLI
+7a1ca9a 2026-11-25T11:34:50+08:00 Decouple offline image processing from native provider execution
+eaf3462 2026-11-25T11:35:44+08:00 Use canonical binary in the hosted CLI fixture and document inspection scope
+e7ffc99 2026-11-25T11:56:11+08:00 Bind offline receipt inspection to original installation and host
+b426a52 2026-11-25T11:59:53+08:00 Write live MySQL peer fixture receipts directly to configured inbox
+a34f075 2026-11-25T12:47:13+08:00 Merge commit '6f34d6fb6b6354098603ec98945c08470537bb6a' into codex/develop-release-20261125-124421
+d6330d8 2026-11-25T12:50:10+08:00 Merge commit 'b426a52574a1f7bde8ea9f125684b164ff108d30' into codex/develop-release-20261125-124421
+f98bd15 2026-11-25T14:05:24+08:00 Merge commit '7a1ca9a4' into codex/develop-release-20261125-124421
+7295832 2026-11-25T18:12:10+08:00 fix(metering): validate client discovery and zero-write usage breakdowns
+5ebadd3 2026-11-25T18:27:28+08:00 fix(metering): preserve API usage projection after extension validation
+9d1fda4 2026-11-26T09:51:43+08:00 Separate measured native image child routes from the parent text route
+5d12512 2026-11-26T10:08:00+08:00 Measure the selected pinned image route on authenticated task probes without execution
+4d28bf7 2026-11-26T10:20:24+08:00 Deliver the metered host image child alongside parent observations without replay or scratch discovery
+f089a40 2026-11-26T10:47:22+08:00 Bind the sealed usage journal to the one reserved host image invocation
+2f01afb 2026-11-26T10:51:27+08:00 Include image evidence reader in isolated engine payload
+6206c21 2026-11-26T11:11:05+08:00 Deliver image capture final after both original provider ledger receipts
+f9f096f 2026-11-26T11:13:39+08:00 Seal pinned image route only with a complete parent and the reserved child
+d52bbea 2026-11-27T01:54:28+08:00 Publish premeasured image configuration on authenticated registration independently of task quotes
+6f244a3 2026-11-27T02:00:00+08:00 Bind image capture to verified installation and exact file-output tool contract
+3488288 2026-11-27T04:17:17+08:00 Bind image task parent effort from same-model operator readback at selection and launch
+bfe1171 2026-11-27T05:13:50+08:00 Seal metered native success under its original writer fence before releasing the adapter
+2f88aa8 2026-11-27T05:22:22+08:00 Classify the measured developer tool catalogue and all-turns context without accepting unknown costs
+075ebb4 2026-11-27T06:27:41+08:00 Exercise pinned edit with a decodable original and assert its parent visual carrier
+1ee93b1 2026-11-27T22:58:01+08:00 feat(runtime): preserve authenticated capability semantics in installed descriptors
+fc461ef 2026-11-27T23:30:49+08:00 feat(runtime): encode generic measured cost profile reports with API canonical identity
+1182839 2026-11-27T23:34:51+08:00 fix(runtime): include cost profile codec in controlled execution payload
+34ce341 2026-11-27T23:46:46+08:00 refactor(runtime): share installed cost configuration projection without execution authority
+22c391f 2026-11-28T00:59:02+08:00 feat(skills): expose versioned cost route maintenance through execution socket
+c214e11 2026-11-28T01:32:11+08:00 fix(runtime): encode measured cost route references without tariff authority
+78defc7 2026-11-28T02:17:42+08:00 Record measured provider references from actual resource adapters without tariff authority
+3e4623b 2026-11-28T02:29:05+08:00 fix(runtime): ship measured resource route module in execution payload
+03ea74c 2026-11-28T02:34:24+08:00 test(runtime): run shipped route import with engine dependencies
+3f4c1d1 2026-11-28T03:11:56+08:00 feat(runtime): publish installed measured cost profiles through authenticated registration
+ed94768 2026-11-28T06:39:25+08:00 refactor(runtime): measure cost semantics from actual launch independently
+e5a069e 2026-11-28T06:49:46+08:00 feat(runtime): bind actual cost observations to immutable capture PLAN
+bde95e8 2026-11-28T07:26:53+08:00 fix(capture): carry original reserved child resource into final reference
+ed2951c 2026-11-28T13:36:48+08:00 feat: encode explicitly measured composite cost profiles
+78720be 2026-11-28T13:53:02+08:00 test: characterize actual local shell source identity in metered execution
+f3fcc38 2026-11-28T14:00:24+08:00 feat: bind actual local shell usage and measure installed local skill costs
+e0e4fa4 2026-11-28T15:10:43+08:00 fix(usage): resume isolated text discussion captures on original thread
+e3b6c48 2026-11-28T15:17:49+08:00 fix(usage): separate discussion token observation from cost coverage
+dfe485c 2026-11-28T16:42:31+08:00 fix(runtime): share installed instruction cost observation with preparation
+54c5e4d 2026-11-28T21:54:19+08:00 fix(pricing): measure installed adapters without inventing image outputs
+```
+
+</details>
+
+最新状态：Runtime 54c5e4d实测1005通过、10跳过；API ee9ff4873c远端验证失败，未发布。主线仍缺真实组合配置生产、议事/原生完整计量关联、普通入口确认范围生产者、真实样本验证。1文是已有兜底，不是新算法完成。
