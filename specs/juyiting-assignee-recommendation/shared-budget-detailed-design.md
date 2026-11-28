@@ -236,6 +236,8 @@ Runtime `df83855`的`discussionCostConfiguration`读取实际CLI/策略代码/�
 
 **实测证据**：Runtime `9889d2a2b3ca7f4079d6ed61077c02eef60de002`，指定worker批次`cyf-rb-1123-cost-config-runtime-10`，1030项/1020通过/10跳过/0失败，207.090秒含证据返回。新增真实CLI+TLS测试未跳过：独立文本owner无carrier evidence也能完成真实测量，实际派发PLAN与该测量相同、不同于伪造的API期望配置，实际adapter无file tools，零模型请求。只证明测量/启动/原件一致，不是付费执行样本、精度或生产FULL。
 
+**实执行补验**：Runtime `282283d23807fb0affc729fbfbc3942d7fe21a5c`，批次`cyf-rb-1123-cost-config-runtime-11`实测1031项/1021通过/10跳过/0失败，209.223秒。真实CLI+本地TLS分别验证未测量owner仍SEALED_INCOMPLETE、独立已测量owner的BOOTSTRAP和DELTA各自DRAINED；请求原件先于provider发送、每轮token保留、恢复不重放，实际PLAN对应真实测量。provider用量仍是合成夹具，不是生产样本；不证明API多轮准入或FULL。未安装。
+
 ### 4.1.2 2026-11-28实际生产者核实：路由来源修正（全链路实现未完成）
 
 **本节记录发现并修正“Runtime直接报告已解析计费channel/tier”的旧假设；§4.1/4.1.1正文已同步新模型。** 既有`CostProfile/CostProfileReport`及JS codec的摘要互操作测试，只证明给定规范配置可以同构编码，不证明真实Runtime能够生产其全部字段。不能将该测试升格为登记生产者已核实。

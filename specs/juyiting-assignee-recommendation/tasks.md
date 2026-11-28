@@ -2209,3 +2209,10 @@ Runtime `8d48caa48a005cc226b788a8022dcde41216cddb`、tree `1e543e7e09db2fcf3db0e
 ### 2026-11-29 已确认结果接入边界：需明确调整权限，未擅自开放
 对API `c138908030a2912b36601db96d94c3212e5184be` main源码再次核实：`confirmScope`、`assignSponsoredForDeliberation`仍只有实现，没有生产调用者。现有requirements/current仅GET，requirements/edit写正文和附件；SharedBudgetEnrollment只导入/登记/选择/导出。`AuthenticatedRequirementConfirmationActor`必须验证真实JWT及同一EsContextHolder，不能在维护进程mock用户、直接填scope列或把自由文本当确认。详设§2.3当前明确内部结果命令、不新增公开绕过澄清HTTP；Q4又要求已确认结果真实联合验证，这两个约束之间缺获准接入路径。
 没有擅自扩展为澄清UI或开放新接口；需要确认是否允许增加原登录用户授权的结构化结果确认接口（只消费完整已澄清数据、不推断、不调用模型），否则需指定获准的内部生产者。证据`confirmed-scope-production-entry-audit-20261129.json`。其它已测候选和原生产状态未改，不声称上线完成。本问题不是“没数据”等待用户提供样本，而是实际确认授权/入口边界。
+
+
+### 2026-11-29 文本议事实执行闭合补验（非生产样本）
+
+Runtime `282283d23807fb0affc729fbfbc3942d7fe21a5c`、tree `39a16a2c5626da0883994fd3e6582c289ec1f8d7`，指定worker批次`cyf-rb-1123-cost-config-runtime-11`，1031项/1021通过/10跳过/0失败，209.223秒含证据回传。实际读取test.log确认两条真实CLI隔离测试均未跳过：保留未测量owner的SEALED_INCOMPLETE负例，新增TextDiscussionProfileRuntime先测量再执行BOOTSTRAP与DELTA两轮；每轮独立capture、实际provider请求前持久化请求原件、准确记录夹具12输入/3输出token、均DRAINED，恢复只核验不重放模型；两轮复用原私有thread。PLAN使用独立测量的discussion配置，测量本身零模型请求。
+
+此项补足先前仅启动未运行模型turn的测试缺口。provider仍为本地TLS合成SSE，不是生产费用样本或精度证明；Runtime私有DELTA通过也不代表API后续轮次/替代派发计量准入已经接通。本批只在worker打包，未安装，未改生产配置。已确认结果入口授权问题仍待用户明确，未新增确认HTTP、未伪造用户确认或批准基准。
