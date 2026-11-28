@@ -224,6 +224,18 @@ Runtime `df83855`的`discussionCostConfiguration`读取实际CLI/策略代码/�
 - 当前真实组合适配为多安装本地指令、受控本地工具和完整模型来源；包含独立付费单技能适配器的组合没有联合执行适配证明，明确返回无完整配置，不能把付费资源当本地免费。范围能力由实际适配器决定，不按图片/文本事项名称写特例。后续付费组合沿实际执行适配扩展，而非放宽报告校验。
 - 验证：配置缺成员/规格变化/依赖冲突单测，联合测量与真实准备一致断言，以及真实CLI+隔离TLS夹具的双安装文件交付、完整用量与实际PLAN成本配置一致性。TLS夹具usage是测试数据，不当生产基准或精度证据。
 
+### 4.1.1c 纯文本议事独立测量与执行owner（2026-11-29候选，实测未部署）
+
+实际生产配置核对发现：吴用/林冲的`inputCarriers`同时包含LOCAL_FILE和LOCAL_IMAGE，卢俊义没有inputCarriers。已有材料runtime不能宣称自己是无材料工具的完整文本计量来源；直接删`usesChatFiles`拒绝条件不成立。
+
+- `TextDiscussionProfileRuntime extends TypedInspectionProfileRuntime`复用已有隔离、真实CLI测量、私有HOME及capture协议；构造时派生纯文本profile（不修改原profile），关闭材料载体和carrier evidence消费。`measurementInputs()`返回空集合、`carrierEvidence()`/`declaration()`固定null；不伪造图片/文件实测，不接受材料`openAdapter/openWarmChatAdapter`。原材料类仍要求合法非空载体，原材料声明/工具保持。
+- `createTextDiscussionRuntime`用主体已有原生provider归一化规则，显式provider字段不与部分旧配置混搭；要求app-server、受限provider及主体工作根。路径固定为`workspaceFileRootDir/.discussion-runtime/<scopeDirectory>/{probes,state}`，与原材料/原生HOME分开，禁止跨主体共用。类只接受Responses受限网络；仍沿原bwrap/CA/认证移除/空业务工具及精确CLI测量，不新增模型供应商、配置开关或报价RPC。
+- `ensureTextDiscussionProfile`在已有主体启动串行gate内single-flight测量，无模型付费请求；材料失败不抑制它，也不因它失败关闭材料/原生能力。关闭中不发布迟到ready；退出由原profile生命周期dispose该owner。失败仅记录结构化code，不打印凭据。
+- 注册`discussionCaptureRoute`、成本profile的独立discussion测量、`runClaimedDiscussion`实际捕获均引用`state.textDiscussionProfileRuntime`；不从材料runtime复制测量、不从API期望配置填写PLAN。CAPTURE_FINAL、持久inbox和原receipt传输不增加协议。在线注册可用不等于完整任务样本成立。
+- 后端目前仍仅准入无材料首轮，DELTA替代dispatch/多轮材料完整覆盖尚欠；该候选不通过扩大文本声明来冒称解决。验证须包含两个材料主体/无载体主体的factory及生命周期、失败隔离，以及真实CLI+本地TLS的无carrier evidence测量与实际adapter/PLAN一致性，不能只mock declaration。
+
+**实测证据**：Runtime `9889d2a2b3ca7f4079d6ed61077c02eef60de002`，指定worker批次`cyf-rb-1123-cost-config-runtime-10`，1030项/1020通过/10跳过/0失败，207.090秒含证据返回。新增真实CLI+TLS测试未跳过：独立文本owner无carrier evidence也能完成真实测量，实际派发PLAN与该测量相同、不同于伪造的API期望配置，实际adapter无file tools，零模型请求。只证明测量/启动/原件一致，不是付费执行样本、精度或生产FULL。
+
 ### 4.1.2 2026-11-28实际生产者核实：路由来源修正（全链路实现未完成）
 
 **本节记录发现并修正“Runtime直接报告已解析计费channel/tier”的旧假设；§4.1/4.1.1正文已同步新模型。** 既有`CostProfile/CostProfileReport`及JS codec的摘要互操作测试，只证明给定规范配置可以同构编码，不证明真实Runtime能够生产其全部字段。不能将该测试升格为登记生产者已核实。

@@ -2195,3 +2195,12 @@ API `17e268d6975345bdfbfe272e5008a44165bdee00`完成原`ee9ff4873c`失败归因�
 
 ### 2026-11-29 注册测量刷新补验证
 Runtime `8d48caa48a005cc226b788a8022dcde41216cddb`、tree `1e543e7e09db2fcf3db0e12901369d0b8bdaf6b3`，`cyf-rb-1123-cost-config-runtime-09`实测1026项、1016通过、10跳过、0失败，205.413秒含证据返回。新增“measured text discussion refreshes registration without declaring material readiness”实际执行；修复独立discussion测量不因材料声明缺失而漏发注册，仍尊重关闭/销毁及原注册确认。08原候选也独立通过。未部署；生产两个主体实际LOCAL_FILE仍被text-only策略拒绝、第三主体缺材料runtime，需独立真实文本执行owner而不是删除guard；真实样本和FULL尚未完成。API276项实测与Runtime本轮结果均非生产完成。
+
+
+## 2026-11-29 纯文本议事执行owner已落实（真实隔离测试通过，未部署）
+- Runtime `9889d2a2b3ca7f4079d6ed61077c02eef60de002`、tree `f89d2c23a2d6592d97816190d3baa8354b5eb42b`。此前生产两个LOCAL_FILE主体不能宣称无材料工具文本捕获、无inputCarriers主体不构建runtime的来源缺口，现改为独立`TextDiscussionProfileRuntime`，复用既有隔离实现、主体原provider及chat模型，不改/停材料能力，不删原usesChatFiles guard。
+- 原启动串行gate、注册声明、pricingProfiles、runClaimedDiscussion、dispose统一引用同一`state.textDiscussionProfileRuntime`。纯文本HOME/probes放主体工作根`.discussion-runtime/<scope>`，不借旧材料/原生HOME。无新增开关，不在报价时调用Runtime/模型。empty supportedInputs仅在该纯文本owner合法，始终不产生材料声明或假carrier evidence。
+- `cyf-rb-1123-cost-config-runtime-10`：1030项、1020通过、10跳过、0失败；207.090秒含证据，包仅worker。verified-summary.txt核对新增真实CLI+TLS测试确实执行：无材料证据完成隔离测量，真实openDiscussionAdapter无文件工具，原PLAN绑定实际配置，不复制后端伪期望配置；初始化0模型请求，不拿它冒充真实成本样本。另测主体私有路径、single-flight、材料失败独立及关闭抑制迟到ready。
+- 当前没有运行中的build/deploy。API仍c138908030、已测试276项；Web未动。生产仍API763856667b，Runtime旧候选，未安装本轮owner，不声称真实注册已有非空profile。
+- Q1后续实际配置仍缺技能quoteSpecs/安装绑定，C1显式local组合producer已实现；Q2/Q3需要真实自有确认范围、授权原件、执行/完整用量、复核、维护登记发布。多轮/材料/替代dispatch仍未覆盖，不伪造0或删成员。Q4是已澄清范围的消费者验证，按tasks明确边界不新增CLARIFY-01/普通自由文本生产者；不能把此上游延期反复当新待开发功能。
+- 新定位Q3维护消费者边界：当前SharedBudgetEnrollment只有import-approved/register-approved/select-approved/export-reviewed/export-scoped-reference，不创建测试任务/确认scope/派发。confirmScope要求真实AgentTaskRequirementConfirmationActor，不能在维护进程mock用户或直接SQL填scope；assignSponsoredForDeliberation目前也只有领域实现，无main消费者。应核实/补足原授权维护调用链，使用实际自有明确测试任务，不再只扩展导出工具。原审批/复核事实不能凭fixture生成。普通入口仍合法1文兜底，不代表算法交付。
