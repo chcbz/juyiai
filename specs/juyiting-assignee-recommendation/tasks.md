@@ -2191,3 +2191,7 @@ API `17e268d6975345bdfbfe272e5008a44165bdee00`完成原`ee9ff4873c`失败归因�
 - Runtime `e9dfe233e44923b0cf2f0097e71b3ebbe6df926c`，`cyf-rb-1123-cost-config-runtime-07`：1014通过、10跳过、0失败。主体自有`pricingScopes`解析真实已准备安装与版本绑定，一次测量明确的完整local多技能执行配置，不枚举笛卡尔积、不拼单技能价。真实CLI+TLS夹具多技能实跑通过，但provider用量为隔离合成输入，不是生产样本或精度验收。独立付费组合仍未证明。
 - Runtime注册策略变更`10e4c6922b8021dead8bbcd89bec7232c8d41245`正在独立08批验证；新发现仅有discussion measurement且无materials/native声明时readiness不会刷新，已在`8d48caa`沿原注册通道修复并增加回归，尚待下一固定候选验证。旧08批不能证明8d48caa。
 - 剩余主线仍是完整多轮/材料/替代dispatch的原始计量成员生命周期、生产实际profile/quoteSpec/绑定/价本初始化、真实完整基线及独立HOLDOUT、已确认范围入口、固定报价/接单/结算与上线FULL。普通1文不是新算法成功，不把当前结构用例升级为生产完成。
+
+
+### 2026-11-29 注册测量刷新补验证
+Runtime `8d48caa48a005cc226b788a8022dcde41216cddb`、tree `1e543e7e09db2fcf3db0e12901369d0b8bdaf6b3`，`cyf-rb-1123-cost-config-runtime-09`实测1026项、1016通过、10跳过、0失败，205.413秒含证据返回。新增“measured text discussion refreshes registration without declaring material readiness”实际执行；修复独立discussion测量不因材料声明缺失而漏发注册，仍尊重关闭/销毁及原注册确认。08原候选也独立通过。未部署；生产两个主体实际LOCAL_FILE仍被text-only策略拒绝、第三主体缺材料runtime，需独立真实文本执行owner而不是删除guard；真实样本和FULL尚未完成。API276项实测与Runtime本轮结果均非生产完成。
