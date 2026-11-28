@@ -201,13 +201,28 @@ Runtime `cost-profile-report.mjs`沿原模块路径，costProfileReport仅接受
 
 **修正同构配置假设**：整单可以包含议事与原生执行两个异构来源；不能要求每个成员的真实配置SHA都等于完整整单SHA，也不能移除配置比较或忽略议事成本。
 
-- `MeasuredCostProfile.discussion`为可选`CostConfigurationObservation`，其六字段与原生配置同型，但独立测量。已声明时采集策略为`TASK_DISCUSSION_TEXT_V1`，资源只允许一个`MODEL_RESPONSE/INFERENCE`；该策略是待接通适配器的契约，不是现行CHAT已经完整采集的声明。原生`configuration()`不变，`compatibleMeasurement()`增加discussion且仍包含原生skillPackages；整个声明SHA和兼容组SHA均绑定议事配置。无该字段只表示没有证明议事覆盖，不能把真实议事当零成本。
+- `MeasuredCostProfile.discussion`为可选`CostConfigurationObservation`，其六字段与原生配置同型，但独立测量。已声明时采集策略为`TASK_DISCUSSION_TEXT_V1`，资源只允许一个`MODEL_RESPONSE/INFERENCE`；该策略已接候选适配器，尚未部署，不是现行生产CHAT已经完整采集的声明。原生`configuration()`不变，`compatibleMeasurement()`增加discussion且仍包含原生skillPackages；整个声明SHA和兼容组SHA均绑定议事配置。无该字段只表示没有证明议事覆盖，不能把真实议事当零成本。
 - `allRouteRefs()`是两阶段资源引用的去重并集，上界128；同一资源两阶段共享价本映射，不共享/合并使用量。`ResolvedCostProfiles`一次批量解析并集，缺任一映射不生成完整profile；finish仍只按采用的映射锁读复核。`GroupStudyPolicy.scopedRoutes`对整单参考价本执行同样的并集完整性判断。
 - `ConfirmedSampleEvidence.ScopedCapture.source`仅由后端原始来源适配器赋予`NATIVE`或`DISCUSSION`，不得接收Runtime自报类型作为授权。NATIVE实测SHA与整单measurement去掉discussion之后的规范值比较（保留真实技能包）；DISCUSSION与独立discussion规范值比较。实际配置从原始准入及采集证据读取，不反向复制报价配置。
 - `ConfirmedSampleEvidenceReader.measureScopedReviewed`继续按封账成员总数、来源修订、COMPLETE、资金/审核/完成事实读取所有成员；必须存在原生执行成员，声明议事时还必须存在独立议事成员。任一来源缺失、未知或配置不符，整单不可用于均值，返回空操作集合，不保留局部低估结果。不能用相同SHA的原生成员冒充议事。
 - JS/Java使用同一`cost-profile-discussion-report.json`合成互操作向量；涵盖原生配置不变、整单配置变化、严格字段、128并集边界、共享映射、缺失/撤回映射及异构/缺阶段/冒用整体SHA负例。向量和单元测试不是生产用量或准确性证据。
 
-实施边界：此切片完成声明、解析及整单匹配结构；Runtime真实议事配置生产、Chat原始准入冻结、议事source适配及覆盖闭合尚须实现。`CHAT_SOURCE_UNVERIFIED_V1`在生产仍不能参与完整整单样本，不因此删除或放宽其拒绝规则；实际组合生产、真实TRAIN/HOLDOUT和生产FULL亦不由此宣称完成。
+**已验证候选实现（未部署）**：API `bb4f60cd4a`沿原grant确定目标，通过Agent API `NativePricingProfiles.discussionAtAssignment`读取注册中唯一一致的独立议事配置；在原snapshot私有facts冻结`discussionCostConfiguration`，不写用户消息。Chat实现`TaskDiscussionCaptureOrigin`，复核原SENT派发、成员准入、请求摘要/上下文/授权身份，Agent只消费API端口；`NativeCaptureProjection`和`DiscussionScopedSampleCapture`用原件核验独立配置及完整闭合，不从当前价本或注册回填实际用量。维护CLI复用同一原始来源适配，未创建后台worker。`cyf-rb-1123-discussion-origin-api-03`273实际测试0失败，132.143秒；前两批分别因维护图依赖遗漏、G1通配导入失败，修正后通过，原失败保留。
+
+Runtime `df83855`的`discussionCostConfiguration`读取实际CLI/策略代码/上下文配置/模型/工具/网络测量；注册与实际启动共用测量函数，实际PLAN不复制后端期望字段。文本隔离egress完整闭合才允许`TASK_DISCUSSION_TEXT_V1`，未知来源保留不可用。`cyf-rb-1123-cost-config-runtime-06`1010通过、10跳过、0失败，210.089秒。private配置字段不发给模型。这仍不是生产真实成本基准。
+
+**生命周期接线修正（后续候选待验证）**：移除无用`text-bootstrap-capture-enabled`开关；Runtime仅在online且独立成本测量存在时发布原`SINGLE_BOUNTY_CHAT_TEXT_BOOTSTRAP_V1`能力，后端必须同时有原注册的唯一实际议事配置才登记capture。缺政策仍登记真实未计量成员，不能伪造完整覆盖；重放保留原准入。仍只支持无附件首轮、现有上下文准备，未放宽后续DELTA/资料/续办边界。
+
+**剩余硬缺口**：多轮议事、资料及续办的完整计量尚未接完；当前普通LOCAL_FILE profile的文本专用适配资格必须由真实测量证明，不能只开启声明。真实TRAIN/HOLDOUT、计价配置初始化、已确认范围消费者联合验证及生产FULL尚未完成。`CHAT_SOURCE_UNVERIFIED_V1`仍不可作为完整整单样本；不以缺少来源或1文兜底宣称交付。
+
+### 4.1.1b 显式组合的实际配置生产（2026-11-29候选，未部署）
+
+- 沿现有客户自有 `native-skill-config` 文件增加可选 `pricingScopes`，不是另建JSON评分artifact或在线询价服务。它只声明需要实际测量的完整能力组合，不存样本、单价、评分或用户事项；实际成本仍来自闭合真实任务和数据库价本。无配置时不推断任意组合。
+- 字段：`pricingScopes: [{slots: [{skillInstallationId, capabilityId, capabilityVersion, specSha, dependsOn}]}]`；最多32个组合，每个2–128个槽；`dependsOn`为前序槽序号的规范十进制字符串数组。每个安装在同一组合中只出现一次，数量继续由已确认范围表达，不通过复制槽伪造重复执行。格式/循环/重复错误拒绝该报告；未安装、禁用、撤回、规格绑定变化使整个受影响组合不发布，不能保留部分槽。
+- `resolvePreparedPricingScopes`只消费同一当前SkillRegistry fence准备成功的真实安装描述符，严格匹配已签入包的`quoteSpecBindings`，不从自由文本猜技能、不枚举笛卡尔积、不赋予运行权限。
+- `measureInstalledScopeConfiguration`把所有所选包及其原私有配置一次交给与真实执行共用的`compareProspectiveTaskConfiguration`/`prospectiveNativeGroup`；测量完整引擎、上下文、工具和实际资源来源。不是汇总单技能SHA或单价。报告沿`installedCostProfiles`已有`slots`编码和原认证生命周期传递，API无需新接口。
+- 当前真实组合适配为多安装本地指令、受控本地工具和完整模型来源；包含独立付费单技能适配器的组合没有联合执行适配证明，明确返回无完整配置，不能把付费资源当本地免费。范围能力由实际适配器决定，不按图片/文本事项名称写特例。后续付费组合沿实际执行适配扩展，而非放宽报告校验。
+- 验证：配置缺成员/规格变化/依赖冲突单测，联合测量与真实准备一致断言，以及真实CLI+隔离TLS夹具的双安装文件交付、完整用量与实际PLAN成本配置一致性。TLS夹具usage是测试数据，不当生产基准或精度证据。
 
 ### 4.1.2 2026-11-28实际生产者核实：路由来源修正（全链路实现未完成）
 
