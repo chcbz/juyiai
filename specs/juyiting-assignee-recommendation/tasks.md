@@ -2182,3 +2182,12 @@ API `17e268d6975345bdfbfe272e5008a44165bdee00`完成原`ee9ff4873c`失败归因�
 - 指定worker批次`cyf-rb-1123-discussion-config-api-01`：243实际测试、0失败/错误，156.629秒含证据返回；包含跨JS/Java fixture、缺映射/撤回锁读、MySQL异构/缺阶段/冒用整单SHA及共享路由研究回归，分层及fresh JAR成功。仅worker包，没有部署。
 - Runtime `9103151f16b684587b1e9a5d0c96a99089602b53`、tree `e8ee890672d6f87b506efa31c5285f7a4178cc32`：可选discussion严格编码、配置变动推进修订、两阶段去重路由≤128；显式null/false/undefined不能静默降级为未声明。`cyf-rb-1123-cost-config-runtime-05`实际1008通过、10跳过、0失败，205.452秒含证据返回，未部署。
 - 详设§4.1.1a明确来源和失败范围。仍没有Runtime实际议事配置生产、Chat原始准入冻结/可信source适配和完整coverage；原CHAT_SOURCE_UNVERIFIED_V1不变。真实组合生产者、真实样本/独立留出、普通已确认范围上游及生产FULL仍缺；本轮不能算普通新报价上线。
+
+
+## 2026-11-29 原始议事准入与显式组合实测（尚未上线）
+
+- API `c138908030a2912b36601db96d94c3212e5184be`，tree `cd03cf70e02d208aa676140ccb115894361c6091`，`cyf-rb-1123-discussion-lifecycle-api-03`：276个实际用例，0失败/错误，141.318秒含证据回传。核实两个独立MySQL原始grant/bootstrap准入用例与缺真实策略不虚构capture用例确实运行；回执及selector见任务目录该批`verified-selectors.json`。包括真实Chat原始source适配、独立discussion策略冻结，去掉闲置rollout属性，缺策略保留原未计量成员。只有worker包，未安装。
+- 保留lifecycle01失败：旧端到端fixture在进入本次准入前仍断言退休向量估价65文，现行未确认范围为1文；没有改写65断言或伪称其通过。新独立源准入MySQL测试不依赖旧估价前置；lifecycle02因既有agent-1错误标记OPAQUE被身份验证拒绝，03只修夹具为LEGACY_CANONICAL，未放宽生产身份校验。
+- Runtime `e9dfe233e44923b0cf2f0097e71b3ebbe6df926c`，`cyf-rb-1123-cost-config-runtime-07`：1014通过、10跳过、0失败。主体自有`pricingScopes`解析真实已准备安装与版本绑定，一次测量明确的完整local多技能执行配置，不枚举笛卡尔积、不拼单技能价。真实CLI+TLS夹具多技能实跑通过，但provider用量为隔离合成输入，不是生产样本或精度验收。独立付费组合仍未证明。
+- Runtime注册策略变更`10e4c6922b8021dead8bbcd89bec7232c8d41245`正在独立08批验证；新发现仅有discussion measurement且无materials/native声明时readiness不会刷新，已在`8d48caa`沿原注册通道修复并增加回归，尚待下一固定候选验证。旧08批不能证明8d48caa。
+- 剩余主线仍是完整多轮/材料/替代dispatch的原始计量成员生命周期、生产实际profile/quoteSpec/绑定/价本初始化、真实完整基线及独立HOLDOUT、已确认范围入口、固定报价/接单/结算与上线FULL。普通1文不是新算法成功，不把当前结构用例升级为生产完成。
