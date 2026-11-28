@@ -197,6 +197,18 @@ Runtime `cost-profile-report.mjs`沿原模块路径，costProfileReport仅接受
 
 **本节实现验证边界（2026-11-28）**：API修正后候选`2e462a5cbaf02ffeadca614f9adae77f3562e5f9`189项测试通过、无跳过，分层/fresh JAR通过；Runtime `c214e11811d5f32936d611c5e634cfb1eac5a6cd`969通过/10跳过、无失败。首轮API测试夹具失败保留并归因。批量resolver为mock port测试，原映射存储/事务仍真实MySQL验证；跨端fixture与真实包collate测试不是注册端到端证明。真实生产者、认证登记、普通报价与采集整链尚未切换、未部署，详见tasks。
 
+### 4.1.1a 整单议事/原生配置的独立绑定（2026-11-29实现中）
+
+**修正同构配置假设**：整单可以包含议事与原生执行两个异构来源；不能要求每个成员的真实配置SHA都等于完整整单SHA，也不能移除配置比较或忽略议事成本。
+
+- `MeasuredCostProfile.discussion`为可选`CostConfigurationObservation`，其六字段与原生配置同型，但独立测量。已声明时采集策略为`TASK_DISCUSSION_TEXT_V1`，资源只允许一个`MODEL_RESPONSE/INFERENCE`；该策略是待接通适配器的契约，不是现行CHAT已经完整采集的声明。原生`configuration()`不变，`compatibleMeasurement()`增加discussion且仍包含原生skillPackages；整个声明SHA和兼容组SHA均绑定议事配置。无该字段只表示没有证明议事覆盖，不能把真实议事当零成本。
+- `allRouteRefs()`是两阶段资源引用的去重并集，上界128；同一资源两阶段共享价本映射，不共享/合并使用量。`ResolvedCostProfiles`一次批量解析并集，缺任一映射不生成完整profile；finish仍只按采用的映射锁读复核。`GroupStudyPolicy.scopedRoutes`对整单参考价本执行同样的并集完整性判断。
+- `ConfirmedSampleEvidence.ScopedCapture.source`仅由后端原始来源适配器赋予`NATIVE`或`DISCUSSION`，不得接收Runtime自报类型作为授权。NATIVE实测SHA与整单measurement去掉discussion之后的规范值比较（保留真实技能包）；DISCUSSION与独立discussion规范值比较。实际配置从原始准入及采集证据读取，不反向复制报价配置。
+- `ConfirmedSampleEvidenceReader.measureScopedReviewed`继续按封账成员总数、来源修订、COMPLETE、资金/审核/完成事实读取所有成员；必须存在原生执行成员，声明议事时还必须存在独立议事成员。任一来源缺失、未知或配置不符，整单不可用于均值，返回空操作集合，不保留局部低估结果。不能用相同SHA的原生成员冒充议事。
+- JS/Java使用同一`cost-profile-discussion-report.json`合成互操作向量；涵盖原生配置不变、整单配置变化、严格字段、128并集边界、共享映射、缺失/撤回映射及异构/缺阶段/冒用整体SHA负例。向量和单元测试不是生产用量或准确性证据。
+
+实施边界：此切片完成声明、解析及整单匹配结构；Runtime真实议事配置生产、Chat原始准入冻结、议事source适配及覆盖闭合尚须实现。`CHAT_SOURCE_UNVERIFIED_V1`在生产仍不能参与完整整单样本，不因此删除或放宽其拒绝规则；实际组合生产、真实TRAIN/HOLDOUT和生产FULL亦不由此宣称完成。
+
 ### 4.1.2 2026-11-28实际生产者核实：路由来源修正（全链路实现未完成）
 
 **本节记录发现并修正“Runtime直接报告已解析计费channel/tier”的旧假设；§4.1/4.1.1正文已同步新模型。** 既有`CostProfile/CostProfileReport`及JS codec的摘要互操作测试，只证明给定规范配置可以同构编码，不证明真实Runtime能够生产其全部字段。不能将该测试升格为登记生产者已核实。

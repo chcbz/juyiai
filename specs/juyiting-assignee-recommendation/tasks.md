@@ -2167,3 +2167,10 @@ dfe485c 2026-11-28T16:42:31+08:00 fix(runtime): share installed instruction cost
 ## 2026-11-29 固定确认范围执行上下文验证
 
 API `17e268d6975345bdfbfe272e5008a44165bdee00`完成原`ee9ff4873c`失败归因及复验，223实际测试0失败/错误，指定worker133.1秒含证据。新加入selector的旧private fixture不符合现行仅native私聊准入；改为真实bounty验证原历史读取，并增加private拒绝/无读取断言，不放宽生产边界。固定需求版本中的数量/单位/依赖/附件引用进入私有上下文，用户可见文本不加技术字段。证据 `cyf-rb-1123-scope-context-api-03`，原02失败保留；已推review分支，未部署、未验证生产FULL。C1实际组合配置及C2议事/原生异构成员完整计量仍未闭合，不宣称普通新均价已上线。
+
+## 2026-11-29 议事/原生异构配置绑定（结构切片实测通过，整链未完成）
+
+- API `8b20dcb7f649e0e2590fb3d9cdfd3972c08ca0b1`、tree `684a1ad12dcfd295d28039654b571103360047a6`：MeasuredCostProfile增加独立discussion配置；报价及研究解析全部阶段路由并集；整单读取由可信来源区分原生/议事，各自比较真实配置SHA，声明议事必须存在议事成员，同时必须存在原生执行成员。任何缺阶段/错配置返回空操作集，不遗漏费用。
+- 指定worker批次`cyf-rb-1123-discussion-config-api-01`：243实际测试、0失败/错误，156.629秒含证据返回；包含跨JS/Java fixture、缺映射/撤回锁读、MySQL异构/缺阶段/冒用整单SHA及共享路由研究回归，分层及fresh JAR成功。仅worker包，没有部署。
+- Runtime `9103151f16b684587b1e9a5d0c96a99089602b53`、tree `e8ee890672d6f87b506efa31c5285f7a4178cc32`：可选discussion严格编码、配置变动推进修订、两阶段去重路由≤128；显式null/false/undefined不能静默降级为未声明。`cyf-rb-1123-cost-config-runtime-05`实际1008通过、10跳过、0失败，205.452秒含证据返回，未部署。
+- 详设§4.1.1a明确来源和失败范围。仍没有Runtime实际议事配置生产、Chat原始准入冻结/可信source适配和完整coverage；原CHAT_SOURCE_UNVERIFIED_V1不变。真实组合生产者、真实样本/独立留出、普通已确认范围上游及生产FULL仍缺；本轮不能算普通新报价上线。
