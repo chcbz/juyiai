@@ -1,3 +1,154 @@
+# 2026-11-29 停止开发交接：未完成事项总表
+
+> 用户决定交由其他人继续，本轮只整理交接，不再开发、合并或部署。**新报价算法尚未完成上线，不能验收为已交付。** 本节是交接时点的汇总；下方按时间追加的旧记录保留，但“待验证”等旧状态不能覆盖本节。详设正文见[shared-budget-detailed-design.md](shared-budget-detailed-design.md)，全文仍含历史评审与阶段状态，不得直接将其当成当前生产事实。
+
+## A. 代码在哪里、线上是什么
+
+四仓远端特性分支均为 `codex/recommend-budget-review-20261128`，2026-11-29交接前已用 `git ls-remote` 核对。不要只检出develop；API/Runtime的最新实现尚未全部进入develop。本轮不替接手人合并新HEAD或部署。
+
+| 仓库 | 本任务最新源码（完整commit） | 核对到的远端develop | 安装记录中的生产commit |
+|---|---|---|---|
+| API | `c138908030a2912b36601db96d94c3212e5184be` | `21895d7d669108ee51b7b519ac0ba4a1653ced21` | `763856667b8026c7add74bb681759d70b3ee28d4` |
+| Runtime | `282283d23807fb0affc729fbfbc3942d7fe21a5c` | `dfe485c6fa1c18108f56d1a747b5edb334ded228` | `dfe485c6fa1c18108f56d1a747b5edb334ded228` |
+| Web | `89810f4a5056113e9c786efe9bf617f35b7d862c` | 同左 | 同左 |
+| 根文档 | 本交接提交的父版本为 `918f9b48b92a45c18c922dae679b99b5a4252a32` | `c92aa1f37ac5d3b8ed117df3e93f635e3c59d1ea` | 不适用 |
+
+安装记录：`/home/isp/state/cyf-api-flow/record.json`、`/home/isp/state/cyf-web-flow/record.json`、`/home/isp/apps/cyf-agent-runtime-v1/release-records/current.json`。这些是版本记录，不是本次重新跑过健康/业务验收的证明。Runtime正确服务名为 `cyf-agent-runtime-v1@unified.service`。
+
+当前任务源码目录：`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/{root,api,web,runtime}`；四仓在本交接写入前均干净。共享 `/home/isp/wsps/cyf` 及组件另有其他任务改动，不要reset/clean、覆盖或整体暂存。**任务区超过72小时无更新会自动退役，不是长期归档。以远端特性分支和本交接正文为长期入口；原日志/制品路径到期可能消失。** 接手时先核验存在性与摘要，不能复用已缺失的历史证据；需要时沿既有工具重建。
+
+## B. 已做但尚未形成上线闭环
+
+- API已有：已确认范围内部持久化/版本和授权；能力报价规格发布及安装绑定；成本配置/组匹配；固定报价/资金消费者；真实样本读取、研究导出、批准原件导入、策略选择与后台发布实现。**这些实现不代表真实生产数据/调用链已接通。**
+- 最新API补齐：原Chat准入冻结独立议事策略、Chat拥有的可信原始来源适配、议事与原生执行异构配置归集。仍主要限首轮无材料bootstrap。
+- Runtime已有：显式完整local多技能scope的一次联合配置测量；独立纯文本议事owner；测量、注册、实际执行、销毁引用同一owner；首轮/续轮原件采集及恢复不重放。未证明所有材料/付费工具组合可完整采样。
+- 最新API验证批次 `cyf-rb-1123-discussion-lifecycle-api-03`：276项实际测试，0失败/错误，141.318秒，包含真实MySQL来源/准入测试、分层和fresh JAR；仅worker包，未部署。
+- 最新Runtime验证批次 `cyf-rb-1123-cost-config-runtime-11`：1031项，1021通过、10跳过、0失败，209.223秒含证据。真实CLI+bwrap+本地TLS的已测量owner运行BOOTSTRAP与DELTA，每轮用量DRAINED；未测量负例仍SEALED_INCOMPLETE。**供应商响应是合成SSE，不能当真实付费样本或准确率。** 该包未部署。
+- Runtime11源码tree `39a16a2c5626da0883994fd3e6582c289ec1f8d7`；测试证据归档SHA256 `20c0ab451eb18cf5843c5433287ff055fcca736604bb652d69e5e3d261aab3fe`。worker包 `/home/isp/state/cyf-local-build/cc11/package/runtime-code-1.3.118.tgz`，SHA256 `6217206e7994ea1c4ecfce9a0e39605106fec986c7c68e4664ee4255c079c8cc`；路径是否仍有效须复核。
+- 普通页面曾跑通的1文是兜底，不是新算法实算证明；没有完整真实基准、独立精度报告或当前候选生产FULL通过证据。
+
+## C. 剩余工作：不是每项都要重新开发
+
+| ID | 性质 / 目前缺口 | 具体下一步与完成判据 |
+|---|---|---|
+| Q0 | **接入边界未定、缺真实消费者**：`confirmScope`只有声明/实现，`assignSponsoredForDeliberation`同样没有main调用方。现有requirements/current只读，requirements/edit只写正文/附件，维护CLI只导入/登记/选择/导出。 | 确定合法已澄清结果生产者并接入原事务。曾询问是否允许登录用户授权的结构化结果接口，**未收到同意，不是已批准方案**；也可按现合同接真实内部生产者。不得mock JWT、直接SQL补scope或把自由文本猜成确认。生产者/消费者端到端验证真实owner、版本、幂等、撤销及重确认。此项不是新增澄清UI。 |
+| Q1 | **真实配置与初始化未完成**：源码支持不等于生产存在有效报价规格/绑定/成本profile/路由价本。此前报告profiles为空，最新owner尚未安装验证。 | 复用技能管理发布真实quoteSpecs、新版本与安装绑定；以真实主体配置测量明确可执行scope，经原注册链登记。核对路由、模型/工具资源、单位、计价方式和当前价本映射；验证配置/安装/规格变动后的修订与失效。不手填假测量、不枚举安装组合、不增加报价时Runtime RPC。 |
+| Q2a | **完整计量生命周期仍有代码缺口**：API首轮无材料bootstrap可计量；后续DELTA、材料工具、替代dispatch未完整覆盖。Runtime单独DELTA测试通过不能代替API准入。 | 沿任务根锁与原Chat/outbox/member事务补足授权和来源。`reprepareUnexecutedContext`会将旧outbox置DEAD、创建replacement并替换turn snapshot；不能把旧capture身份套到新dispatch，不能漏成员或把未知费用当0。先设计原件保留/替代语义，再覆盖原派发、预执行拒绝、重试、恢复、并发与完整样本归集。材料/独立付费组合需真实完整来源；不能删text-only guard假装覆盖。 |
+| Q2b | **真实整单样本未取得** | 在自有授权测试事项上使用Q0明确范围，真实运行议事、原生/工具执行、交付及复核；逐成员核对完整capture、实际配置、完整资源数量与终态。只采纳完整可比的整单观察；不能拿局部生图token、单技能用量或合成fixture当整单。历史自有事项799/802有局部用量，但没有完整有效capture，不得直接晋升基准。 |
+| Q3 | **维护链有实现，真实登记/批准/发布未完成** | 沿原合法基准/付费准入收集真实case、manifest、sample、review、observation；复用SharedBudgetEnrollment导入/登记/选择、后台发布。核清sponsored入口的缺失消费者；使用付费路径也须实际授权与原钱包语义。先冻结策略/桶/minSupport、TRAIN/HOLDOUT计划，完成真实复核和批准原件，核对后台产生有效group/revision/head。不能伪造approval、把内容摘要当审批或自动降门槛。 |
+| Q4 | **固定报价到结算真实联合验证未完成** | 验证选Agent前批量候选报价、不同Agent配置的价格、需求/附件变化后重算、确认价格冻结、过期/重试/重复验收不重复扣款、执行/交付/验收及账单对账。必须读取实际发布基准并证明来源；结果恰为1文也可实算，但不能按金额判断成功。不能把旧兜底流程当通过。 |
+| Q5a | **精度/覆盖实测未完成** | 按详设§12冻结任务模板族/时间独立TRAIN与HOLDOUT，不能用留出调桶；真实执行并输出覆盖率、兜底原因/比例、成本误差和文价差额、分类低估率/亏损。沿WAPE≤25%、正成本P90相对误差≤50%；零成本单报绝对误差，域内留出兜底算覆盖失败。初始数据由执行方准备，不等用户积累；缺证据不得宣称算法准确。 |
+| Q5b | **性能/容量实测未完成** | 非生产按详设矩阵：候选6/108、G=1/N、并发1/5/10、工作项M=1/3/10、历史H=100/10000，包含换价/后台重算交叠。记录首请求和至少30次热请求P50/P95/max、锁等待、SQL扫描/写入；热单候选P95≤500ms，多候选SLO尚未实测冻结。证明在线无模型/Runtime询价，局部128项批读上界不冒充整个请求查询数。 |
+| R1 | **集成、部署尚未完成** | 比较特性分支与接手时develop，保留无关改动，解决真实冲突后固定候选；必要测试及制品在指定worker运行，按原事务安装并核对实际代码/配置/迁移/通道。已有数据库迁移不能从源码推断，安装前核查真实结构和原记录。不要照抄绑定旧候选的安装脚本常量。 |
+| R2 | **生产FULL未完成** | 沿现有全局回归手册，对最终部署版本重新固定目录与前置，串行执行每项准备/操作/断言/收尾。旧52项检查点为19成功、1行为失败、32缺证据，不是最终候选通过。不得删项、改旧结果或用单元测试/健康检查替代。 |
+| F1 | **已观察到的交付链问题，具体改动未定** | 原799/802动作产物仍需用户显式选父成果后正式提交。核清原动作完成→可提交成果关联的责任，补缺失关联/消费者并验证授权、父版本和幂等；不能把工具完成直接当用户验收，不写图片特判。 |
+| F2 | **退出行为与责任规格冲突，未修复** | ENTRY-01失败：当前设备只清本地身份，再进保护页由OAuth服务器会话自动登录。账号设计§31/164明确本地清理，FULL要求退出后保护操作不可继续。先统一责任合同/期望再修，不能用revoke-all冒充当前设备退出，不借报价扩大认证重构；旧失败保持。 |
+| F3 | **界面技术内容暴露待复核** | MATERIAL-11旧观察记录页面露出内部文件ID；返回/来源断言亦未完成。按用户“不展示无关技术描述”和Web规范复核并修复必要展示，不据缺证据推断整项产品都坏了。 |
+
+## D. 关键实现入口（仓库内路径，接手后用实际checkout根解析）
+
+
+**api**
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/impl/AgentTaskRequirementSnapshotServiceImpl.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/security/AuthenticatedRequirementConfirmationActor.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/impl/AgentTaskExecutionGrantServiceImpl.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/skill/CapabilityQuoteSpecJson.java`
+- `agent/jia-agent-api/src/main/java/cn/jia/agent/service/NativePricingProfiles.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/security/RegisteredPricingProfiles.java`
+- `chat/jia-chat-service/src/main/java/cn/jia/chat/service/ChatDeliberationService.java`
+- `chat/jia-chat-service/src/main/java/cn/jia/chat/service/ChatTypedDiscussionAdmissionService.java`
+- `chat/jia-chat-service/src/main/java/cn/jia/chat/service/usage/ChatUsageDispatchAuthority.java`
+- `chat/jia-chat-service/src/main/java/cn/jia/chat/service/usage/ChatDiscussionCaptureOrigins.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/usage/TaskDiscussionMembershipService.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/usage/NativeCaptureProjection.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/usage/NativeSampleResponseDecoder.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/usage/DiscussionScopedSampleCapture.java`
+- `economy/jia-economy-service/src/main/java/cn/jia/economy/service/impl/ConfirmedSampleEvidenceReader.java`
+- `starter/src/main/java/cn/jia/maintenance/SharedBudgetEnrollment.java`
+- `economy/jia-economy-service/src/main/java/cn/jia/economy/service/impl/DatabaseScopedGroupPolicies.java`
+
+**runtime**
+- `conf/codex-bridge/agent-client.mjs`
+- `conf/codex-bridge/typed-inspection-profile.mjs`
+- `conf/codex-bridge/native-skill-config.mjs`
+- `conf/codex-bridge/native-execution.mjs`
+- `conf/codex-bridge/cost-profile-report.mjs`
+- `conf/codex-bridge/metered-request-capture.mjs`
+- `conf/codex-bridge/metered-capture-closure.mjs`
+
+**web**
+- `src/composables/useAccountSecuritySession.js`
+- `src/stores/api.js`
+
+## E. 算法与范围约束：不要交接后重新走偏
+
+- 已澄清范围→能力版本/成本维度分桶→完整scope与Agent实际兼容配置归组→同一当前价本对每个完整历史事项逐项重价→整单成本算术平均→乘100后仅一次向上取整为文。不是平均token再套非线性价、不是累加单技能价格、不是风险/利润系数。
+- 报价在选择Agent之前批量返回；Agent上下文/工具/执行策略差异由提前登记的真实成本配置体现；在线不请求Runtime或模型。
+- 不限定图片、不按“生图”等自然语言写特殊规则；生成/编辑只能消费明确范围和能力声明。价格兜底1文保流程不代表实算或精度通过。
+- CLARIFY-01（模型交互补需求/澄清页面）明确延期，不应偷加进本次任务。用户没有同意最近提出的结构化确认HTTP；既有接口边界冲突应明确解决，不继续无限扩展研究工具。
+- 不恢复已删除的评级/artifact机制，不增加新的受理暂停开关；不以报价维护关闭线上正常受理。推荐/报价之外的历史需求如需复核，查现行spec及真实源码，不能从本次报价测试推断推荐全链通过。
+- 权限、任务绑定、资金幂等、事务、锁、原件完整性保留；不能为测试过关绕过真实用户确认、漏计成员或伪造批准。
+
+## F. FULL未完成逐项清单（旧检查点，须对最终版本重跑）
+
+来源：任务目录 `full-scoped-1128-01/case-results-1133.json`，catalog SHA256 `ec76d9193ad6033fa2e857d07f9d1b4260e61fe2e423ba95d5871da04175614a`。此处保存项目级缺口，避免临时目录退役后只剩“32项未测”的笼统说法。通过的19项也不自动继承给新部署。
+
+| 用例 | 旧结果原因 | 特别发现 |
+|---|---|---|
+| JYT-ENTRY-01 | 行为不符 | 当前设备退出只清本地token；再入保护页仍经OAuth服务器会话自动登录。未调用全设备退出规避，已单独登记。 |
+| JYT-ENTRY-03 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ENTRY-06 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TASK-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ASSIGN-06 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-01 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-02 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-03 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-07 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-10 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-11 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-MATERIAL-05 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-MATERIAL-06 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-MATERIAL-07 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-MATERIAL-11 | 缺证据 | 自有资料起草后固定fileId/v1保留、无自动提交；页面暴露内部文件ID，返回/来源完整断言未完成。探针错用旧组件按钮/容器的原失败保留。 |
+| JYT-SKILL-02 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-03 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-06 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-07 | 缺证据 | 未完成本项独立准备、步骤与收尾。图片专项不是本目录固定输入，不能换算通过。 |
+| JYT-SKILL-08 | 缺证据 | 未完成本项独立准备、步骤与收尾。图片专项不是本目录固定输入，不能换算通过。 |
+| JYT-SKILL-09 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-10 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-DELIVERY-01 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-DELIVERY-03 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-DELIVERY-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-DELIVERY-08 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ECON-05 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ARCHIVE-01 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ARCHIVE-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ARCHIVE-07 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-HELP-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-RELIABILITY-02 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+
+## G. 接手顺序、验证与停止状态
+
+1. 拉取上述四仓review分支；核对源码、已安装版本、工作区和临时证据是否仍存在。先读根AGENTS、统一文档入口、接口规范v1.4、技能责任边界及详设；不要先重新设计整套算法。
+2. 先解决Q0真实结果接入，再成套闭合Q1→Q2→Q3；并行设计可以，生产业务/浏览器/重型构建仍按项目串行要求。Q2实际发现的问题按原责任层修，不能无限增加合成测试代替真实数据。
+3. 完成真实基准与独立留出，Q4/Q5验证达到既定条件；同步处理明确的F1/F2/F3与FULL失败。任何范围调整/未覆盖域如实记录，不用小子集代替原目标。
+4. 固定完整源码候选，在自有SSH worker `203.32.84.239` 沿原编排测试/构建。单次600秒限制，失败归因后新批次；不自动用付费Flow、不回退控制机重型构建、不清缓存。API先读build.gradle并走原串行Gradle入口；生产安装/业务回归另计。
+5. 实际授权范围内受控安装，完成生产FULL与资金对账后才算上线。没有当前可证的总剩余工时；本表不把测试数量或历史构建耗时包装成完成时间承诺。
+
+现有控制脚本：任务目录 `api-budget-stage-delivery.py`（verify-only能力）、`verify-runtime-cost-config.py`（当前已完成runtime11/cc11）；**再次执行前必须换新的批次/output并固定候选，不能覆盖旧证据**。它们是阶段脚本，长期入口仍为 `ops/orchestration/README.md` 和既有local_release/runtime_build，不另造runner。原Runtime11/API生命周期03结果为终态；本轮没有启动新构建、部署、数据库修改或服务重启。
+
+失败记录须保留：API生命周期01在旧65文断言处失败（新普通未确认范围走1文），02身份fixture错标OPAQUE后修正为LEGACY_CANONICAL，03通过；没有证明旧端到端用例已经通过。不能把新独立源测试当旧失败闭合。更多原日志在任务批次目录，可能受72小时退役影响。
+
+文档检查：本次 `git diff --check`通过；在任务root运行`./sddw check-docs --all-docs`退出1，主要因任务组件为root的兄弟目录、root内没有api/web/runtime入口而报告跨仓路径缺失，另有既有导航缺项。未伪称全量文档检查通过，也未为交接更改工作区布局；日志为任务目录`handoff-doc-check-20261129.log`。本交接新增详设链接已核对存在。
+
+**本轮交接完成后停止执行。目标未达成，不标完成；后续执行与上线由新接手人推进。**
+
+---
+
+# 以下为原阶段记录（保留历史，不作为交接时点状态）
+
 ## 2026-11-29 原始议事来源与真实组合测量（开发验证，未上线）
 
 - API `bb4f60cd4a`：原Chat准入冻结独立议事政策、可信原派发适配器、完整capture来源投影及整单读取；273实际测试0失败，132.143秒。维护上下文和G1问题已修复，失败批次保留。
