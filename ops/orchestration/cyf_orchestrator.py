@@ -750,7 +750,19 @@ def dependency_cache_environment(args, command):
     home = getattr(args, "dependency_cache_home", None)
     if home is None:
         return None
-    home = pathlib.Path(home)
+    try:
+        from build_storage import canonical_host_path
+    except ModuleNotFoundError as exc:
+        if exc.name != "build_storage":
+            raise
+        # Also support callers loading this CLI by exact-file importlib spec.
+        import importlib.util
+        storage_spec = importlib.util.spec_from_file_location(
+            "cyf_layout_build_storage", pathlib.Path(__file__).with_name("build_storage.py"))
+        storage = importlib.util.module_from_spec(storage_spec)
+        storage_spec.loader.exec_module(storage)
+        canonical_host_path = storage.canonical_host_path
+    home = canonical_host_path(home)
     uid = getattr(args, "run_uid", None) or os.geteuid()
     gid = getattr(args, "run_gid", None) or os.getegid()
     if not home.is_absolute() or str(home) != os.path.normpath(str(home)):
@@ -783,7 +795,7 @@ def dependency_cache_environment(args, command):
            for arg in command[1:]):
         raise SystemExit("Gradle cache denied: conflicting command-line user home")
     inherited = os.environ.get("GRADLE_USER_HOME")
-    if inherited and inherited != str(home):
+    if inherited and str(canonical_host_path(inherited)) != str(home):
         raise SystemExit("Gradle cache denied: conflicting GRADLE_USER_HOME")
     env = dict(os.environ, GRADLE_USER_HOME=str(home))
     print("GRADLE_DEPENDENCY_CACHE_HOME={}".format(home), flush=True)

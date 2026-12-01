@@ -21,7 +21,7 @@ import time
 import urllib.error
 import urllib.request
 
-from build_storage import require_disk
+from build_storage import require_disk, canonical_host_path
 from remote_build import RemoteBuild
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,6 +96,21 @@ def remaining_build_seconds(stages):
     return value
 
 
+
+def retire_deployed_transports(evidence_dir, result):
+    """Record deferral only; archive cleanup runs in the idle nightly service.
+
+    No subprocess, hashing or deletion in build/release traffic. Kept as a small
+    compatibility hook so existing result consumers still see transportCleanup.
+    """
+    archives = [evidence_dir / 'ssh' / (component + '-output.tar') for component in ('api', 'web')]
+    if not any(os.path.lexists(str(p)) for p in archives):
+        return {'status': 'no-return-archives'}
+    return {'status': 'deferred-to-scheduled-retention',
+            'reason': 'idle-nightly-cleanup-policy',
+            'service': 'cyf-host-cleanup.service'}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['api-source', 'web-source', 'output', 'evidence-dir', 'cache-home', 'jdk']:
@@ -113,6 +128,8 @@ def main():
     parser.add_argument('--ssh-known-hosts', type=Path, default=Path('/home/isp/conf/cyf-build/known_hosts'))
     parser.add_argument('--ssh-auth-file', type=Path, default=Path('/root/.codex/auth.json'))
     args = parser.parse_args()
+    for field in ("api_source", "web_source", "output", "evidence_dir", "cache_home"):
+        setattr(args, field, canonical_host_path(getattr(args, field)))
     if args.build_host and not args.web_runtime_config:
         raise ValueError('SSH release requires an explicit expected public Web runtime configuration')
     if bool(args.build_host) != bool(args.remote_root):
@@ -338,6 +355,9 @@ def main():
             if component == 'web' and (folder / 'test-reports/mochawesome.json').exists():
                 shutil.copyfile(folder / 'test-reports/mochawesome.json', dest / 'test-report.json')
         save()
+        if remote is not None:
+            result['transportCleanup'] = retire_deployed_transports(args.evidence_dir, result)
+            save()
         if remote is not None:
             remote.close()
     print(json.dumps(dict(status=result['status'], wallSeconds=result['wallSeconds'],

@@ -1101,14 +1101,18 @@ def installer_environment():
     return installer_env
 
 
-def invoke_installer(installer):
+def invoke_installer(installer, restored_record_sha=None):
     # The coordinator stays alive holding its mutex. The installer owns the existing
     # release lock through installed-record fsync; after it exits we reacquire that
     # exact lock for F06 and then E05. Each fixed runner owns its own file/MySQL locks.
     # Neither schema password may enter installer/lifecycle descendants (including the
     # installed or restored JVM); each is passed only in its schema runner child env.
+    env = installer_environment()
+    env.pop('CYF_API_RESTORED_PREDECESSOR', None)
+    if restored_record_sha is not None:
+        env['CYF_API_RESTORED_PREDECESSOR'] = restored_record_sha
     return_code = subprocess.run(
-        [installer], env=installer_environment(), close_fds=True).returncode
+        [installer], env=env, close_fds=True).returncode
     if return_code != 0 or _SCHEMA_CONTEXT is None:
         return return_code
     try:
@@ -1815,6 +1819,39 @@ def native_validate_payloads(approval, root):
     return a
 
 
+def native_restored_successor(previous, approval):
+    # Both inputs have already passed the schema-4 identity/binding checks.
+    return (previous['status'] == 'failed' and previous['recovery'] == 'restored_healthy'
+            and previous['candidate_stop_rc'] == 0
+            and previous.get('rollback_policy', 'compatible') == 'compatible'
+            and previous['previous_sha256'] == previous['expected_previous_sha256'] == approval['expected_previous_sha256']
+            and previous['candidate_sha256'] != approval['jar_sha256'])
+
+
+def native_archive_restored(path, expected, actual, approval_path, backup_root):
+    # Installer owns the release lock. Leave record.json untouched until the
+    # original transaction writes the new prepared record and makes its backup.
+    safe_regular(path, mode=0o600)
+    raw = path.read_bytes()
+    native_need(hashlib.sha256(raw).hexdigest() == expected, 'restored predecessor changed')
+    record = native_record(local_json(raw), backup_root)
+    approval = native_read_approval(approval_path)
+    native_need(native_restored_successor(record, approval) and actual == record['previous_sha256'],
+                'restored predecessor does not match the running release')
+    history = path.parent / 'retry-history'
+    history.mkdir(mode=0o700, exist_ok=True)
+    info = history.lstat()
+    native_need(stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) == 0o700)
+    archived = history / ('restored-' + expected + '.json')
+    if archived.exists() or archived.is_symlink():
+        safe_regular(archived, mode=0o600)
+        native_need(archived.read_bytes() == raw, 'restored predecessor archive mismatch')
+    else:
+        atomic_write(archived, raw)
+        native_need(archived.read_bytes() == raw, 'incomplete restored predecessor archive')
+    fsync_dir(history.parent)
+
+
 def native_api_main(argv):
     native_need(os.geteuid() == 0 and len(argv) == 1, 'expected root --source-local descriptor.json')
     approval = native_read_approval(Path(argv[0]))
@@ -1830,13 +1867,17 @@ def native_api_main(argv):
         fcntl.flock(lock_fd, fcntl.LOCK_EX)
         os.set_inheritable(lock_fd, False)
         record_path = ROOT / 'record.json'
+        restored_sha = None
         if record_path.exists():
             safe_regular(record_path, mode=0o600)
-            previous = local_json(record_path.read_bytes())
+            raw = record_path.read_bytes()
+            previous = local_json(raw)
             if previous.get('status') != 'installed':
                 native_need(previous.get('schema_version') == 4, 'unfinished transaction belongs to another release')
                 native_record(previous, BACKUPS)
-                native_need(previous['binding_sha256'] == native_binding(approval), 'unfinished LOCAL transaction belongs to another release')
+                if previous['binding_sha256'] != native_binding(approval):
+                    native_need(native_restored_successor(previous, approval), 'unfinished LOCAL transaction belongs to another release')
+                    restored_sha = hashlib.sha256(raw).hexdigest()
         # Preserve root state before writing the next exact-source descriptor.
         if APPROVAL.exists() or APPROVAL.is_symlink():
             safe_regular(APPROVAL, mode=0o600)
@@ -1852,7 +1893,7 @@ def native_api_main(argv):
             current = local_json(APPROVAL.read_bytes())
             if current.get('schema_version') == 4 and native_binding(current) == native_binding(approval): approval = current
         atomic_write(APPROVAL, local_canonical(approval))
-        rc = invoke_installer(INSTALLER) # no Flow schema hooks for a LOCAL/no-schema-change release
+        rc = invoke_installer(INSTALLER, restored_sha) # no Flow schema hooks for a LOCAL/no-schema-change release
         if rc == 0:
             record = local_json(record_path.read_bytes()); native_record(record, BACKUPS)
             native_need(record['status'] == 'installed' and record['binding_sha256'] == native_binding(approval))

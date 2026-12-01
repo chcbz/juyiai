@@ -1281,6 +1281,20 @@ finalize_candidate() {
 # numeric run, receipt bytes and JAR bytes. A mismatched package cannot adopt them.
 TARGET_STATE="$(canonical_sha)"
 [[ "$TARGET_STATE" != UNSAFE ]] || fail 'canonical target is unsafe'
+# A different LOCAL release may follow a definitively healthy rollback, not
+# an in-flight or merely failed record. Bind the coordinator's exact snapshot
+# under FD8 before allowing the ordinary backup/activation transaction.
+restored_predecessor="${CYF_API_RESTORED_PREDECESSOR:-}"
+unset CYF_API_RESTORED_PREDECESSOR
+if [[ -n "$restored_predecessor" ]]; then
+  [[ "$RECORD_STATUS" == failed && "$RECORD_MATCH" == 0 && "$APPROVAL_CONSUMED" == 0 && "$restored_predecessor" =~ ^[0-9a-f]{64}$ ]] || fail 'restored predecessor no longer current'
+  lifecycle_healthy || fail 'restored previous release is not healthy'
+  transaction_python "$RECORD_PATH" "$restored_predecessor" "$TARGET_STATE" "$APPROVAL_PATH" "$BACKUP_ROOT" <<'PYRESTORED' || fail 'cannot bind and preserve restored predecessor'
+validator['native_archive_restored'](Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4]), Path(sys.argv[5]))
+PYRESTORED
+elif [[ "$RUN_ID" != "" && ! "$RUN_ID" =~ ^[0-9]+$ && "$RECORD_STATUS" == failed && "$RECORD_MATCH" == 0 && "${RECORD[2]}" != forward_only_candidate_retained ]]; then
+  fail 'different failed LOCAL transaction has no verified restored predecessor'
+fi
 if [[ "$RECORD_STATUS" == installed && "$RECORD_MATCH" == 1 ]]; then
   (( APPROVAL_CONSUMED == 1 )) || fail 'installed record has an unconsumed approval'
   [[ "$TARGET_STATE" == "$JAR_SHA" ]] || fail 'installed record does not match canonical JAR'

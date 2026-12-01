@@ -18,11 +18,11 @@ import sys
 import tarfile
 import tempfile
 
-from build_storage import require_disk
+from build_storage import require_disk, canonical_host_path
 
 
 def canonical_directory(path):
-    path = Path(path)
+    path = canonical_host_path(path)
     if not path.is_absolute() or path != path.resolve():
         raise ValueError('remote build paths must be physical absolute paths')
     require_disk(path)

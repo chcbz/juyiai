@@ -291,7 +291,7 @@
     "--tests",
     "cn.jia.chat.service.ChatOutcomeDeliveryIndexTest",
     "--tests",
-    "cn.jia.chat.service.recommendation.AssigneeRecommendationModelTest",
+    "cn.jia.chat.service.recommendation.SpringTaskFeatureEncoderTest",
     "--tests",
     "cn.jia.chat.service.ChatRetainedOutputSourcesTest",
     "--tests",

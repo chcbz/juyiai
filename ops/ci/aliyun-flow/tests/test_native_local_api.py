@@ -419,6 +419,44 @@ sys.exit(1)
             self.assertEqual(m.native_api_main([str(descriptor)]),0)
         self.assertEqual(self.record()['source_kind'],'LOCAL')
 
+    def restored_successor_fixture(self):
+        self.test_start_failure_restores_previous_bytes_and_healthy_service()
+        raw=(self.root/'state/record.json').read_bytes()
+        self.identity['buildId']='local-synthetic-successor'; self.identity['commit']='d'*40
+        self.receipt['source']['commit']=self.identity['commit']; self.jar=self.jar_bytes()
+        self.jar_ref.update(sha256=sha(self.jar),size=len(self.jar));self.seal()
+        m=self.m;m.ROOT=self.root/'state';m.APPROVAL=self.approval_path;m.BACKUPS=m.ROOT/'backups'
+        m.LOCK=str(self.root/'coordinator.lock');m.INSTALLER=str(self.installer)
+        descriptor=self.root/'descriptor.json';descriptor.write_bytes(encoded(self.approval));descriptor.chmod(0o600)
+        return raw,descriptor
+
+    def test_new_release_follows_verified_rollback_preserving_failed_record(self):
+        raw,descriptor=self.restored_successor_fixture()
+        with mock.patch.dict(os.environ,self.f.env):
+            self.assertEqual(self.m.native_api_main([str(descriptor)]),0)
+        self.assertEqual((self.root/'state/retry-history'/('restored-'+sha(raw)+'.json')).read_bytes(),raw)
+        self.assertEqual(self.record()['source'],self.identity); self.assertEqual(self.f.target.read_bytes(),self.jar)
+        self.assertEqual(Path(self.record()['backup']).read_bytes(),self.f.old)
+
+    def test_stale_digest_or_unhealthy_rollback_cannot_be_replaced(self):
+        raw,_=self.restored_successor_fixture()
+        for digest,stopped in [('f'*64,False),(sha(raw),True)]:
+            if stopped: (self.root/'stopped').touch()
+            self.f.env['CYF_API_RESTORED_PREDECESSOR']=digest
+            calls=(self.root/'calls').read_text();result=self.install()
+            self.assertNotEqual(result.returncode,0);self.assertEqual((self.root/'state/record.json').read_bytes(),raw)
+            self.assertEqual(self.f.target.read_bytes(),self.f.old)
+            self.assertNotIn('stop\n',(self.root/'calls').read_text()[len(calls):])
+
+    def test_inflight_unproven_and_wrong_predecessors_still_refused(self):
+        raw,_=self.restored_successor_fixture(); previous=json.loads(raw)
+        for change in [dict(status='rolling_back'),dict(status='active_pending'),dict(recovery='candidate_detached'),
+                       dict(recovery='restored_healthy_after_stop_error'),dict(candidate_stop_rc=1),
+                       dict(rollback_policy='forward-only'),dict(previous_sha256='a'*64)]:
+            with self.subTest(change=change):
+                self.assertFalse(self.m.native_restored_successor(dict(previous,**change),self.approval))
+        self.assertFalse(self.m.native_restored_successor(previous,dict(self.approval,jar_sha256=previous['candidate_sha256'])))
+
     def test_read_atime_is_not_mistaken_for_content_mutation(self):
         before=self.package.stat()
         os.utime(self.package, ns=(1, before.st_mtime_ns))

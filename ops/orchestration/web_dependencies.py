@@ -14,7 +14,7 @@ import stat
 import subprocess
 import tempfile
 
-from build_storage import require_disk
+from build_storage import require_disk, canonical_host_path
 
 FORMAT = 'cyf-web-dependencies-v1'
 CI = ['ci', '--no-audit', '--no-fund', '--include=dev', '--include=optional',
@@ -154,7 +154,7 @@ def discard_owned_staging(staging):
 
 
 def ensure(source, store, env, log):
-    source, store = Path(source).resolve(), Path(store)
+    source, store = Path(source).resolve(), canonical_host_path(store)
     if not store.is_absolute() or store != store.resolve():
         raise ValueError('dependency store must be an absolute physical path')
     if source == store or source in store.parents or store in source.parents:

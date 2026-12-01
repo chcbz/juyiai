@@ -1,9 +1,11 @@
+> **2026-11-20 控制机目录全部拆分：** 本机任务输出 `/home/isp/tasks/cyf-local-build/cyf-<批次>`；短路径构建 `/home/isp/tasks/cyf-build/<批次>`；两份Gradle和Web共享依赖已在 `/home/isp/cache/cyf-local-build`。旧state路径兼容链接通过root所有的 `/usr/local/libexec/cyf/host-layout.json` 显式inode绑定转换后仍执行原物理路径校验，不放松任意软链接校验、不改写历史回执。Web依赖默认旧入口在本机自动转换为新实体路径；SSH worker无主机清单时保持原绑定数据盘布局。任务区不等于已完成或可整目录清理，缓存继续保留。完整边界见 `/home/isp/docs/STATE_LAYOUT.md`。
+
 > **2026-11-16 现行统一策略：** Web/API/Runtime默认在自有SSH worker `203.32.84.239` 测试、构建和打包；控制机固定输入、回传核验并执行已授权的原LOCAL安装事务。不自动启动付费Flow、不自动回退控制机重型构建。完整规则见[根AGENTS](../../AGENTS.md#juyiting-build-release-policy)，具体执行见本文[SSH入口](#ssh-构建服务器2026-11-16迁移入口)。Web/API必须显式选择SSH参数，Runtime使用原参数化builder与同一传输，不宣称三端一键发布。下文冲突的Flow-only或控制机默认构建说明只作历史；身份/ACL、锁、摘要、备份恢复与独立验收不变。
 
 ## 本地构建存储（2026-11-08）
 
 - Web/API本地入口 `local_web_build.py`、`local_build.py` 与组合入口 `local_release.py` 共用 `build_storage.py`：启动前按实际文件系统拒绝 tmpfs/ramfs 上的源码/输出及对应缓存、组合入口证据目录；包含符号链接、挂载别名及尚未创建的目录，不只匹配 `/dev/shm` 字符串。Web额外检查 npm 当前有效缓存目录。
-- 调用方仍传入磁盘上的批次路径（惯用 `/home/isp/state/cyf-local-build/tasks/<batch>/`），不能为省磁盘改用内存盘。不存在的目录检查最近已存在祖先；不能读取文件系统类型时停止，不静默放行。
+- 调用方仍传入磁盘上的批次路径（本控制主机使用 `/home/isp/tasks/cyf-local-build/<batch>/`；SSH worker保留原绑定数据盘路径），不能为省磁盘改用内存盘。不存在的目录检查最近已存在祖先；不能读取文件系统类型时停止，不静默放行。
 - 构建子进程的 TMPDIR/TMP/TEMP 与 JAVA_TOOL_OPTIONS 中 java.io.tmpdir 固定到批次输出下 `tmp/`，保留其他 Java 参数；不修改全局环境、生产服务或安装环境。临时文件沿既有任务收尾清理，不自动删除历史目录或他人文件。
 - 风险依据：本次已发生旧内存盘构建产物与编译/生产进程争用物理内存并触发 OOM。此规则只阻止文件落入内存盘，不承诺阻止所有进程内存耗尽，不新增任意内存阈值。Runtime外部打包入口不在本次代码改动范围。
 - 定向验证：Python3.11 执行 `ops/orchestration/tests/test_build_storage.py` 及 `test_local*.py`；不启动应用构建或生产安装。
@@ -138,7 +140,7 @@ TASK=EXISTING_TASK_ID
 BATCH=NEW_BATCH_ID
 SOURCE=/ABS/CLEAN/API
 CACHE_HOME=/ABS/VERIFIED/GRADLE_HOME
-BATCH_ROOT="/home/isp/state/cyf-local-build/tasks/cyf-${BATCH}"
+BATCH_ROOT="/home/isp/tasks/cyf-local-build/cyf-${BATCH}"
 mkdir -m700 "$BATCH_ROOT"
 args=(--task-id "$TASK" --source "$SOURCE" --output "$BATCH_ROOT/api"
   --cache-home "$CACHE_HOME" --jdk /home/isp/apps/dragonwell-21.0.11.0.11+10-GA
@@ -184,7 +186,7 @@ systemd-run --unit="cyf-${BATCH}" --wait --pipe --collect \
   --api-version VERSION \
   --jdk /home/isp/apps/dragonwell-21.0.11.0.11+10-GA \
   --cache-home /ABS/VERIFIED/GRADLE_HOME \
-  --output /home/isp/state/cyf-local-build/tasks/cyf-NEW_BATCH --evidence-dir /ABS/NEW/EVIDENCE --install
+  --output /home/isp/tasks/cyf-local-build/cyf-NEW_BATCH --evidence-dir /ABS/NEW/EVIDENCE --install
 ```
 
 ### 持久化与完成后保留（2026-11-07落地）
@@ -194,7 +196,7 @@ systemd-run --unit="cyf-${BATCH}" --wait --pipe --collect \
 
 ```bash
 /usr/bin/python3 -I -B /usr/local/libexec/cyf/rebuildable_cache_cleanup.py mark-complete \
-  --task-root /home/isp/state/cyf-local-build/tasks/cyf-NEW_BATCH/api \
+  --task-root /home/isp/tasks/cyf-local-build/cyf-NEW_BATCH/api \
   --artifact package/api.tar --component api \
   --source-commit FULL_API_COMMIT --source-tree FULL_API_TREE \
   --payload-sha256 ACTUAL_APPLICATION_JAR_SHA256
@@ -224,6 +226,8 @@ systemd-run --unit="cyf-${BATCH}" --wait --pipe --collect \
 ## SSH 构建服务器（2026-11-16：迁移入口）
 
 根AGENTS已将 Web/API/Runtime 今后默认构建位置统一为用户指定的 `203.32.84.239`；该主机只测试、构建、打包，不接收生产安装权限、不启动 Flow。生产机继续执行原 LOCAL 安装器，版本、身份/ACL、锁、备份、恢复、健康及线上资源摘要检查不变。Web/API显式参数见下文，Runtime参数化builder与原生闭包见下方专节；不是三端一键发布器，生产发布仍由既有受控事务负责。
+
+**2026-11-18 构建盘：** worker 使用 UUID 持久挂载的 500 GiB ext4 数据盘 `/mnt/cyf-worker-build`；`/home/isp/wsps/cyf-build`、`/home/isp/state/cyf-build`、`/home/isp/state/cyf-local-build` 绑定至该盘，继续使用原绝对路径。若 `findmnt --mountpoint` 显示任一路径未挂载，停止构建并恢复挂载，不改写到系统盘。已用 Web 正式构建验证，未为此重启 worker。
 
 Web/API复用 `local_release.py`，每次在原固定源码参数上显式追加（无参不自动选择worker）：
 

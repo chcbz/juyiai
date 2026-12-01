@@ -18,7 +18,7 @@ import subprocess
 import sys
 import time
 
-from build_storage import require_disk, build_environment
+from build_storage import require_disk, build_environment, canonical_host_path
 
 ROOT = Path(__file__).resolve().parents[2]
 ORCHESTRATOR = ROOT / 'ops/orchestration/cyf_orchestrator.py'
@@ -162,6 +162,8 @@ def main():
     parser.add_argument('--plan-only', action='store_true')
     parser.add_argument('--offline', action='store_true', help='use only already resolved verified dependency cache; missing dependencies fail, never silently fetch')
     args = parser.parse_args()
+    for field in ("source", "output", "cache_home"):
+        setattr(args, field, canonical_host_path(getattr(args, field)))
     start = time.monotonic()
     for path in (args.source, args.output, args.cache_home):
         require_disk(path)
