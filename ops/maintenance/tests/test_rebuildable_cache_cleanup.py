@@ -28,7 +28,9 @@ class Tests(unittest.TestCase):
  def test_host_layout_has_explicit_package_and_build_bases_not_private_maintenance(self):
   bases=m.Paths().task_bases
   self.assertIn(Path('/home/isp/pkgs/cyf'),bases)
-  self.assertIn(Path('/home/isp/state/cyf-local-build/tasks'),bases)
+  # Legacy input is canonicalized by the explicit host layout, not a second tree.
+  self.assertIn(m.layout.canonical_host_path(Path('/home/isp/state/cyf-local-build/tasks')),bases)
+  self.assertIn(Path('/home/isp/tasks/cyf-local-build'),bases)
   self.assertIn(Path('/home/isp/wsps/cyf/.worktrees'),bases)
   self.assertNotIn(Path('/home/isp/wsps/private-maintenance'),bases)
   self.assertNotIn(Path('/home/isp/baks/private-maintenance'),bases)
@@ -302,6 +304,28 @@ class ArtifactTests(unittest.TestCase):
  def test_native_web_source_remains_protected(self):
   batches=self.four('web');self.native_pin('web','%040x'%1)
   self.assertEqual([r['path'] for r in self.rows()],[str(batches[1][1])])
+ def test_web_only_known_shared_digests_are_not_whole_release_pins(self):
+  self.native_pin('web','a'*40);p=self.p.artifact_records['web'];d=json.loads(p.read_text())
+  d.update(files=[{'path':'assets/logo.png','sha256':'1'*64,'size':42,'unknownPin':'2'*64}],dependencies={'key':'3'*64,'receiptSha256':'4'*64,'path':'/fixture/dependencies'},tests={'reportSha256':'5'*64,'unknownPin':'6'*64},package={'path':'/fixture/current.tgz','sha256':'7'*64},backup='/fixture/rollback',binding_sha256='8'*64)
+  p.write_text(json.dumps(d));before=p.read_bytes();tokens,_=m.artifact_record(self.p,'web')
+  self.assertFalse({'1'*64,'3'*64,'4'*64,'5'*64}&tokens)
+  self.assertTrue({'a'*40,'d'*40,'2'*64,'6'*64,'7'*64,'8'*64,'/fixture/current.tgz','/fixture/rollback','/fixture/dependencies'}<=tokens)
+  self.assertEqual(before,p.read_bytes())
+ def test_web_unknown_digest_shapes_and_absolute_paths_remain_pinned(self):
+  self.native_pin('web','a'*40);p=self.p.artifact_records['web'];d=json.loads(p.read_text())
+  d.update(files=[{'sha256':'/fixture/path'}],dependencies={'key':{'futurePin':'9'*64}},tests={'reportSha256':['b'*64]})
+  p.write_text(json.dumps(d));tokens,_=m.artifact_record(self.p,'web')
+  self.assertTrue({'/fixture/path','9'*64,'b'*64}<=tokens)
+ def test_other_components_and_legacy_web_keep_digest_protection(self):
+  for component in ('api','runtime','web'):
+   self.pin(component,files=[{'sha256':'1'*64}],dependencies={'key':'2'*64},tests={'reportSha256':'3'*64})
+   self.assertTrue({'1'*64,'2'*64,'3'*64}<=m.artifact_record(self.p,component)[0])
+ def test_registered_web_actual_source_tree_archive_and_path_still_pin(self):
+  batches=self.four('web');task,file=batches[0]
+  variants=[{'source':{'commit':'%040x'%1,'tree':'d'*40,'buildId':'fixture'}},{'source':{'commit':'a'*40,'tree':'%040x'%101,'buildId':'fixture'}},{'package':{'sha256':m.digest(file,m.signature(file.stat()))}},{'package':{'path':str(file)}}]
+  for extra in variants:
+   self.native_pin('web','a'*40);p=self.p.artifact_records['web'];d=json.loads(p.read_text());d.update(extra);p.write_text(json.dumps(d))
+   self.assertNotIn(str(file),[r['path'] for r in self.rows()])
  def test_native_unknown_identity_preserves_all(self):
   self.four();self.native_pin('api','bad')
   self.assertFalse(self.rows())

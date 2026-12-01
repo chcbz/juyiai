@@ -1,5 +1,66 @@
 # CYF Workspace Guidance
 
+## 2026-11-23 任务区72小时自动退役（用户明确覆盖此前任务保护）
+
+- 2026-11-23首次实跑：363个任务/批次、175627文件/链接及112942目录已删除，最终根盘已用43.075GiB、可用15.791GiB，45GiB目标已达。首轮14项因共享硬链接ctime变化停止且未强删；同轮跨单元误判已修复、30项隔离测试通过，复核service成功、0候选/0错误（91近期、1绑定源排除）。当前程序/6控制文件及生产进程不变、API健康UP。完整审计：/home/isp/baks/host-cleanup/tasks-ttl-run-20261123T1624/REPORT.md。
+
+- 用户要求 `/home/isp/tasks` 内容只保留三天，并明确超过期限的未结束、仍被引用或含活跃缓存的任务也“不保留”。本节覆盖此前任务区不得按TTL整树删除、任务完成证明、引用/.keep/占用和任务内源码/测试数据库/证据/缓存保护；不扩展到任务区外。
+- 按任务内全部条目的最近 `max(mtime, ctime)`（含目录及软链接自身、不含atime）计算，严格超过72小时成为候选；不是目录名日期、创建满三天，也不是每天零点。最近被继续写入或元数据更新的整个任务重新计时，持续更新者可能保留超过三天总寿命。
+- 普通一级任务整树退役；`cyf-local-build`、`cyf-build`、`cyf-local-artifacts`、`cyf-build-evidence`、`cyf-local-mysql-sockets`按直接子批次/条目计算，防止新批次替旧批次续期。顶层AGENTS.md及集合容器是管理骨架而非任务载荷，不删除。
+- 不要求Owner登记结束、不以FD/cwd/exe/mmap、跨任务引用、current/rollback、最新两批或.keep保留到期任务；源码副本、独立测试数据库、报告及任务内依赖一并删除，不做载荷备份，不补写任务完成/发布成功。会使其他任务的共享工具或历史路径失效；不杀进程、不重启/部署/迁移。
+- 物理删除边界仍固定：不跟随符号链接，硬链接只unlink任务侧名字，不改共享inode内容/权限；不跨设备/子挂载，排除活动或fstab登记的绑定源。当前 `/home/isp/tasks/cyf-single-tenant-migration` 对应 `/var/lib/cyf-single-tenant-migration` 绑定，明确排除。任务区外现用程序、生产数据库、长期state及 `/home/isp/cache` 不在授权范围；旧state兼容链接/host-layout不改、不重建已删历史载荷。
+- helper `/usr/local/libexec/cyf/tasks_ttl_cleanup.py`，源码镜像 `/home/isp/wsps/cyf/ops/maintenance/tasks_ttl_cleanup.py`；clear_disk在空间阈值前执行；另每小时北京时间 **:35** 由 `/etc/cron.d/cyf-tasks-ttl` 启动 `cyf-tasks-ttl.service`，不依赖空间压力，不替换原03:15/13:15或:45压力探测。半核slice、Nice19及idle IO保持。
+- 原host→clear-disk→Flow→API→Web→Runtime→Gradle→orchestrator锁非阻塞复用，不删除/替换锁。锁忙下轮再试，不是永久活跃豁免；删除前元数据重验，新增/变化条目或异常会停止该单元并报告，不保证到秒删除。该独立TTL不受旧产物300文件/180秒预算限制。
+- 元数据审计 `/home/isp/baks/host-cleanup/tasks-72h/audit.jsonl`，16MiB轮转留一份前代；不复制任务正文或制品。部署预检与测试证据 `/home/isp/baks/host-cleanup/tasks-ttl-20261123/`。策略安装阶段仅作只读预检（后续真实删除见本节实跑记录）；预检377个过期单元、77个近期单元、1个绑定源排除，采样不是静态删除白名单。
+
+## 2026-11-22 Web历史构建包共享摘要误保护修复（整盘审计）
+
+- 已修正rebuildable清理器：经校验的LOCAL Web schema2中，单个静态资源、共享依赖和测试报告的已知64hex摘要不再误作整包current pin；source commit/tree、整包SHA/path、backup、绝对路径/未知字段及真正current/rollback保护不变。API/Runtime和旧Web格式不放宽。
+- 沿原显式发现根、最近两批/6小时、全部锁/占用/路径/挂载/.keep/权限/摘要/证据和每轮300文件/180秒删除预算自动清理；不登记任务完成，不动缓存/源码/数据库/会话/现用程序，不迁移、不部署或重启。主机helper及仓库镜像一致，既有定时任务自动生效。
+- 本轮实删17个历史Web最终包，毛回收1.686GiB，34份非程序证据SHA复核通过；7个生产/台账文件及服务进程不变，API健康UP、MySQL/Runtime active。132项Python和92项Shell检查通过；4个非候选Web包保留。
+- 完成整个根文件系统du与df对账（排除同盘绑定别名），差仅6.375MiB；删除但仍占用仅116KiB。结束根盘已用55.562GiB，45GiB目标仍未达到，不能宣称所有历史状态已清空。审计：`/home/isp/baks/host-cleanup/root-audit-20261122T1913/REPORT.md`。
+
+## 运行状态与一次性任务分区（2026-11-20已全部拆分）
+
+本轮完成剩余112项同盘原子调整；连同前轮累计160个任务根与3个缓存根完成拆分。核验state没有未分类的一次性任务/构建缓存实体；旧入口只是兼容链接，不是第二份数据。布局说明：`/home/isp/docs/STATE_LAYOUT.md`；最终审计：`/home/isp/baks/host-cleanup/state-separation-final-20261120T152015/REPORT.md`。
+
+- `/home/isp/state` 保留16个长期应用/会话/身份/发布及运维管理状态根；服务自行管理的队列、下载暂存、转储仍随服务状态保留，不当作独立一次性任务。`cyf-local-build`仅为全链接兼容壳。
+- 本机一次性任务使用 `/home/isp/tasks/<任务ID>`；构建输出 `/home/isp/tasks/cyf-local-build/cyf-<批次>`，短路径构建 `/home/isp/tasks/cyf-build/<批次>`，历史包/证据/测试socket分别在 `cyf-local-artifacts`、`cyf-build-evidence`、`cyf-local-mysql-sockets`。一次性不等于已完成或可整目录删除。
+- 两份Gradle缓存和Web共享依赖库已全部归入 `/home/isp/cache/cyf-local-build`，内容/权限/inode不变，继续不清理。`/var/cache/cyf-gradle-local`、root/NPM等其他已有缓存不在此次搬动范围。
+- 原state路径保留兼容链接；受控工具仅通过root所有的 `/usr/local/libexec/cyf/host-layout.json` 按显式源/目标、inode/设备/权限绑定转换，再执行原物理路径校验；不接受任意软链接、不改写历史回执或完成台账。缺少主机清单的SSH worker保持原路径与独立数据盘布局。
+- 源码/Git、Python环境、测试数据库和证据原样保留；现用程序及生产数据库未搬。旧迁移任务的fstab绑定源改为 `/home/isp/tasks/cyf-single-tenant-migration`，现有 `/var/lib` 挂载inode不变，无卸载/重启。
+- 清理器识别新任务路径、兼容旧登记，并同时保护旧/新current与rollback路径pin。普通产物仅发现明确构建基目录（包括 `cyf-local-artifacts`），不新增全任务TTL、不登记其他任务完成、不清理cache；原锁/占用/来源/摘要/证据保护不变。
+- 未构建或部署业务、未重启服务、未删除任务载荷或缓存。仍运行的回归任务经专项脚本审查和连续读写夹具后做无缺口原子切换，不中断其旧路径访问。目录整理不释放数据块，45GiB目标仍未达到。
+
+
+## 备份统一24小时过期（2026-11-20用户授权，覆盖旧备份保留规则）
+
+- 用户要求所有备份只保留1天；统一按备份完成/文件创建时间的保守上界超过24小时退役，不再保留最近两批、current pin或固定回滚例外。失去对应恢复能力是该策略的明确结果；不伪造恢复点或改写生产安装成功记录。
+- 范围为`/home/isp/baks`实体备份，包括Runtime状态/old-program、Flow/生产/旧API与Web回滚、配置/SQL备份及今后新增实体备份目录。`host-cleanup`是清理证据/审计，不作为备份删除；兼容根软链接不跟随、不删除。
+- 新入口`/usr/local/libexec/cyf/backup_ttl_cleanup.py`，仓库镜像`ops/maintenance/backup_ttl_cleanup.py`。`clear_disk.sh`原Runtime备份阶段已改接新入口，在空闲阈值前执行；旧`runtime_backup_cleanup.py`保留其备份/恢复功能，不再作为定时备份保留入口。旧自动最近两批/current/shared-closure例外不覆盖本节。
+- 每小时:20通过`/etc/cron.d/cyf-backup-ttl`启动`cyf-backup-ttl.service`，不依赖磁盘压力；原03:15/13:15全量清理和每小时:45低于5GiB探测保留。半核slice/Nice19/idle IO不变。24小时是候选年龄，实际在下一轮执行，锁忙或在途会延后，不能宣称到秒删除。
+- 防误删仍保留：原host→Flow→API→Web→Runtime锁、路径/挂载/.keep/权限/在途及FD/cwd/exe/mmap检查。仅unlink备份侧条目，不跟随符号链接，不chmod/改写共享inode，不删现用路径、源码、数据库或活跃/未知缓存。共享链接不再要求完整闭包，但占用中的inode仍跳过；仅最后一个链接删除时计算释放块。
+- 删除前记录`BACKUP_EXPIRED.json`（单文件为同名`.expired.json`）；这些标记明确不是恢复证明。审计`/home/isp/baks/host-cleanup/backup-24h/audit.jsonl`，按16MiB轮转并留一份前代。Flow清理仅接受路径/摘要/年龄绑定的显式过期记录来容忍已删除pin；未知缺失仍拒绝，生产安装/回滚工具安全检查不放宽。
+- 11月20日09:25左右Runtime旧备份由用户确认的另一次操作清空，不计作本轮回收。本轮实删18个过期备份文件，毛回收507904字节；今日两批Runtime及两份不足24小时API JAR保留。29项helper隔离测试、6项过期回执测试、90项Shell测试通过；API健康UP/摘要MATCH、MySQL/Runtime active。审计：`/home/isp/baks/host-cleanup/backup-24h-20261120T092538/REPORT.md`。45GiB目标尚未达到。
+
+## 构建回传包统一自动清理（2026-11-19用户后续授权，覆盖此前部署后规则）
+
+- 2026-11-22修复任务名漏扫：发现与准入共同识别`cyf-`、`jyt-`、`workbench-`及`hall-`任务根，覆盖其受限深度内的重试/修复子目录；仅标准回执与包内result/source绑定的外层回传包适用。未放开任意目录、全任务TTL或缓存删除；完整摘要、证据、锁和占用保护不变。核验及实际清理结果见`/home/isp/baks/host-cleanup/hall-transports-20261122T1010/REPORT.md`；不代表其他历史状态已全部清空。
+
+- 用户明确要求“不管有没有部署回执，统一自动清理”。识别为已完成回传的API/Web外层输出归档，无论BUILT/FAIL、已部署/未部署，均自动退役，不要求RELEASED/健康回执，不等待6/24小时或最新两批，不替Owner登记任务完成。
+- 仅删除明确任务路径内的`api-output.tar`/`web-output.tar`外层包；必须能由transport下载SHA/字节数和包内真实result/source识别。早期collect回执没有单独sources字段时，以下载摘要绑定包内有效commit/tree；显式来源冲突仍拒绝。不把同名最终Web包、源码包、缓存、实际安装包或回滚备份当作外层回传包。
+- 发布/构建原锁、完整进程FD/cwd/exe/mmap占用、路径/权限/单链接/.keep/挂载及摘要稳定性继续保护；在途、锁忙、来源/格式不明仍跳过自动重试。不迁移，不动现用程序、源码/Git、数据库、会话/身份、活跃或未知活跃缓存，不删除/替换锁或中断其他任务。
+- 删除前把所有受限大小的非程序成员、日志/测试结果及嵌套API非JAR证据或Web构建清单压缩留存到`/home/isp/baks/host-cleanup/deployed-transports/<外层SHA>/`，保留原result/transport原文与intent/removed记录。流式校验嵌套包与构建摘要，不要求独立最终包副本，不伪造安装成功。
+- 入口保留`/usr/local/libexec/cyf/deployed_transport_cleanup.py`（文件名沿用历史，不代表仍需部署）；仓库镜像`ops/maintenance/deployed_transport_cleanup.py`。`clear_disk.sh`在空闲量阈值前执行，03:15/13:15和每小时:45低于5GiB压力触发不变；现行`local_release.py`在最终证据保存后对成功和失败结果均尝试收尾，异常不改写原构建/部署结果。旧快照/自定义入口由定时发现补清，不宣称全部已即时接入。
+- 本轮实现/测试/实际回收结果见`/home/isp/baks/host-cleanup/unified-transports-20261119T1730/REPORT.md`。前序部署回执限制与调查报告只表示当时策略，不覆盖本节。
+
+## 功能上线后的验证（2026-11-29用户取消强制全量回归）
+
+- **取消每次功能上线后必须执行生产FULL的规则，覆盖2026-11-23同范围要求。** 未执行全量回归不再单独作为发布或收尾阻塞；全局用例目录保留，只有明确要求全量验证时才执行FULL，不自动补跑剩余全量用例。
+- 发布Owner按实际变更及风险选择必要定向/影响回归，保留相关身份/ACL、资金、幂等、事务与数据完整性验证，以及上线健康和制品核验；不以健康UP替代必要业务验收。用例沿 `specs/juyiting-unified-experience/global-regression.md` 选择，记录实际范围、部署版本和证据，不新增runner或审批。
+- 执行业务回归时固定所选目录SHA、实际部署版本及各项独立前置，串行完成准备、操作、断言和收尾，不并发启动多条浏览器/业务队列。
+- 每项独立使用本项自有可变资源，不依赖其他用例先执行；结果只成功/失败，具体区分产品行为、执行工具、缺数据/证据等原因。未完成不宣称全量通过，失败不自动删项或改写旧结果。定义审核不是实测通过；专项不在生产做故障/压测/管理演练。详细准备与结果沿全局手册，不另建runner或审批。
+
 ## 文档发现（2026-11-10）
 
 - **先读[统一文档入口](docs/README.md)**，按任务进入[现行专题索引](specs/INDEX.md)或[实现知识库](docs/knowledge-base/README.md)，不要默认加载全库或照旧计划执行。

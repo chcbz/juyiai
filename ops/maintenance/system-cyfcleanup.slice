@@ -1,7 +1,15 @@
 [Unit]
-Description=CPU budget for CYF host maintenance only
+Description=Strict resource budget for CYF custom cleanup only
 
 [Slice]
 CPUAccounting=yes
-CPUQuota=50%
+CPUQuota=20%
 CPUShares=128
+MemoryAccounting=yes
+MemoryMax=512M
+TasksAccounting=yes
+TasksMax=64
+BlockIOAccounting=yes
+# Root disk on this host: /dev/vda (253:0), cgroup-v1 blkio controller.
+BlockIOReadBandwidth=/dev/vda 5242880
+BlockIOWriteBandwidth=/dev/vda 2097152

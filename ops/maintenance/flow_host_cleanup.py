@@ -137,6 +137,36 @@ def file_digest(path):
     return digest.hexdigest()
 
 
+def verify_expired_backup(backup, expected_sha256=None):
+    """An explicit 24h expiry tombstone is NOT a usable rollback/installation."""
+    path = backup.with_name(backup.name + '.expired.json')
+    physical_dir(path.parent)
+    before = regular(path)
+    if before.st_size > 4096:
+        raise Unsafe('oversized backup expiry record')
+    fd = os.open(str(path), os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd) as stream:
+        if signature(os.fstat(stream.fileno())) != signature(before):
+            raise Unsafe('backup expiry record replaced')
+        value = json.load(stream)
+        if signature(os.fstat(stream.fileno())) != signature(before):
+            raise Unsafe('backup expiry record changed')
+    if signature(path.lstat()) != signature(before):
+        raise Unsafe('backup expiry record replaced')
+    if (not isinstance(value, dict)
+            or value.get('policy') != 'all-backup-copies-24h-20261120'
+            or value.get('status') != 'expired-not-a-recovery-point'
+            or value.get('path') != str(backup)
+            or not re.fullmatch('[0-9a-f]{64}', str(value.get('sha256', '')))
+            or not isinstance(value.get('time'), (int, float))
+            or not isinstance(value.get('backup_stamp'), (int, float))
+            or not 0 < value['backup_stamp'] <= value['time'] - 86400
+            or value['time'] > time.time() + 60
+            or (expected_sha256 is not None and value['sha256'] != expected_sha256)):
+        raise Unsafe('invalid backup expiry record')
+    return value
+
+
 def read_state(paths):
     physical_dir(paths.api)
     physical_dir(paths.api_backups)
@@ -177,10 +207,14 @@ def read_state(paths):
         raise Unsafe('invalid pinned rollback path')
     if backup.parent != paths.api_backups or not BACKUP_NAME.fullmatch(backup.name):
         raise Unsafe('invalid pinned rollback path')
-    regular(backup)  # Missing/unsafe pin must not silently make everything deletable.
-    if version in (3, 4):
-        if file_digest(backup) != state['previous_sha256']:
+    try:
+        regular(backup)
+    except FileNotFoundError:
+        verify_expired_backup(backup, state.get('previous_sha256'))
+    else:
+        if version in (3, 4) and file_digest(backup) != state['previous_sha256']:
             raise Unsafe('v3 pinned rollback digest mismatch')
+    if version in (3, 4):
         # Null audit Run means LOCAL; never invent a numeric Flow identity.
         state['run_id'] = None
     state['backup'] = str(backup)
@@ -431,7 +465,7 @@ def plan(paths, retire_v2=False):
             'web_record_signature': web_record_signature, 'actions': actions,
             'estimated_reclaim_bytes': sum(a['allocated_bytes'] for a in actions),
             'skipped_unsafe': skipped,
-            'protected': ['record.json referenced API rollback JAR',
+            'protected': ['rollback copies expire at 24h via backup_ttl_cleanup (no current/newest exemption)',
                           'at most %d API JAR backups total: pinned rollback plus newest %d distinct history' %
                           (API_BACKUP_KEEP, API_BACKUP_KEEP - 1),
                           'newest %d API and %d Web downloaded packages' %

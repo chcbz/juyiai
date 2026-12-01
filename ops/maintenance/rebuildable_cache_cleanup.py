@@ -9,6 +9,7 @@ def module(name, file):
  s=importlib.util.spec_from_file_location(name,file);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 proc=module('cache_processes',str(Path(__file__).with_name('host_cleanup_processes.py')))
 logger=module('cache_audit_logger',str(Path(__file__).with_name('host_cleanup_log.py')))
+layout=module('host_layout_paths',str(Path(__file__).with_name('host_layout_paths.py')))
 MAX_ENTRIES=200000
 class Unsafe(RuntimeError):pass
 class Paths:
@@ -21,9 +22,12 @@ class Paths:
   self.mountinfo=Path('/proc/self/mountinfo')
   self.proc=Path('/proc')
   # Packages/build state follow the host layout; old shared worktrees are legacy-only.
-  self.task_bases=[Path(x) for x in ['/tmp','/var/tmp','/home/isp/pkgs/cyf','/home/isp/state/cyf-local-build/tasks','/home/isp/state/cyf-local-build/artifacts','/home/isp/state/cyf-build','/home/isp/wsps/cyf/.worktrees','/home/isp/wsps/worktrees']]
-  self.nested_task_bases=[Path('/home/isp/state/cyf-local-build/tasks'),Path('/home/isp/state/cyf-local-build/artifacts')]
-  self.discovery_bases=[Path('/home/isp/state/cyf-build'),Path('/home/isp/state/cyf-local-build/tasks'),Path('/home/isp/state/cyf-local-build/artifacts')]
+  self.task_bases=[Path(x) for x in ['/tmp','/var/tmp','/home/isp/tasks','/home/isp/tasks/cyf-local-build','/home/isp/tasks/cyf-local-artifacts','/home/isp/tasks/cyf-build','/home/isp/pkgs/cyf','/home/isp/state/cyf-local-build/tasks','/home/isp/state/cyf-local-build/artifacts','/home/isp/state/cyf-build','/home/isp/wsps/cyf/.worktrees','/home/isp/wsps/worktrees']]
+  self.nested_task_bases=[Path('/home/isp/tasks/cyf-local-artifacts'),Path('/home/isp/tasks/cyf-local-build'),Path('/home/isp/state/cyf-local-build/tasks'),Path('/home/isp/state/cyf-local-build/artifacts')]
+  self.discovery_bases=[Path('/home/isp/tasks/cyf-local-artifacts'),Path('/home/isp/tasks/cyf-build'),Path('/home/isp/tasks/cyf-local-build'),Path('/home/isp/state/cyf-build'),Path('/home/isp/state/cyf-local-build/tasks'),Path('/home/isp/state/cyf-local-build/artifacts')]
+  self.task_bases=list(dict.fromkeys(layout.canonical_host_path(p) for p in self.task_bases))
+  self.nested_task_bases=list(dict.fromkeys(layout.canonical_host_path(p) for p in self.nested_task_bases))
+  self.discovery_bases=list(dict.fromkeys(layout.canonical_host_path(p) for p in self.discovery_bases))
   self.build_locks=[(Path('/tmp/cyf-gradle.lock'),0o644),(Path('/tmp/cyf-orchestrator.lock'),0o644)]
   self.runtime_backup_base=Path('/home/isp/baks/cyf-agent-runtime-v1')
   self.artifact_records={
@@ -112,6 +116,7 @@ def used(u,p):
  return (s.st_dev,s.st_ino) in u.inodes or str(p) in u.ancestor_names
 
 def task_root(paths,p):
+ p=layout.canonical_host_path(p)
  direct=p.parent in paths.task_bases
  # The existing combined controller emits <batch>/api/package and /web/package.
  # Legacy combined component roots remain supported; local build bases also
@@ -173,7 +178,7 @@ def mark_complete(paths,task,rels,artifacts=(),component=None,commit=None,tree=N
    p=artifact_path(paths,task,item['relative_path'])
    if signature(regular(p))!=tuple(item['signature']):raise Unsafe('artifact changed while registering')
  st=task.lstat();entries=read_registry(paths)
- entries=[e for e in entries if e.get('task_root')!=str(task)]
+ entries=[e for e in entries if str(layout.canonical_host_path(e.get('task_root','')))!=str(task)]
  if len(entries)>=256:raise Unsafe('completion registry full')
  entry={'task_root':str(task),'device':st.st_dev,'inode':st.st_ino,'completed_at':time.time(),'dependencies':[str(r.relative_to(task)) for r in roots]}
  if declared:
@@ -202,6 +207,36 @@ def artifact_document(p):
   if not stat.S_ISDIR(now.st_mode) or (now.st_dev,now.st_ino)!=(dev,ino):raise Unsafe('current record ancestor changed')
  return data,signature(st)
 
+def runtime_pin_record(pin):
+ # This only identifies rollback source tokens. It does NOT certify a complete
+ # recovery point or authorize deleting a backup, state archive or old-program.
+ legacy=any(os.path.lexists(str(pin/n)) for n in ('RECOVERY.md','current.json'))
+ if legacy:return artifact_document(pin/'current.json')
+ scope,scope_sig=artifact_document(pin/'state-scope.json')
+ fields={'policy','roots','excluded','includedRegularBytes','releaseBinding','archiveSha256','archiveBytes','includedCount','selectionSha256'}
+ if not isinstance(scope,dict) or set(scope)!=fields or scope.get('policy')!='runtime-essential-state-v2':raise Unsafe('unknown Runtime rollback scope')
+ for name in ('archiveBytes','includedCount','includedRegularBytes'):
+  if type(scope[name]) is not int or scope[name]<=0:raise Unsafe('invalid rollback scope size')
+ for name in ('archiveSha256','selectionSha256'):
+  if not isinstance(scope[name],str) or not re.fullmatch('[0-9a-f]{64}',scope[name]):raise Unsafe('invalid rollback scope digest')
+ roots=scope['roots']
+ if (not isinstance(roots,list) or not roots or len(roots)>64 or len(set(str(x) for x in roots))!=len(roots)
+     or any(not isinstance(x,str) or not x.startswith('/') or str(Path(x))!=x or '..' in Path(x).parts for x in roots)
+     or not isinstance(scope['excluded'],list)
+     or any(not isinstance(x,dict) or not isinstance(x.get('path'),str) or not isinstance(x.get('reason'),str) for x in scope['excluded'])):raise Unsafe('invalid rollback scope paths')
+ record=pin/'release-records/current.json';old,old_sig=artifact_document(record)
+ binding=scope['releaseBinding']
+ if not isinstance(binding,dict):raise Unsafe('missing rollback binding')
+ if set(binding)=={'commit'}:
+  if not isinstance(binding['commit'],str) or not re.fullmatch('[0-9a-f]{40}|[0-9a-f]{64}',binding['commit']):raise Unsafe('invalid rollback binding')
+ elif set(binding)=={'currentRecordSha256'}:
+  if binding['currentRecordSha256']!=digest(record,old_sig):raise Unsafe('rollback record binding mismatch')
+ else:raise Unsafe('unknown rollback binding')
+ if (not isinstance(old,dict) or old.get('unit')!='cyf-agent-runtime-v1@unified.service'
+     or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',str(old.get('runtimeVersion','')))):raise Unsafe('unknown Runtime rollback record')
+ if artifact_document(pin/'state-scope.json')[1]!=scope_sig:raise Unsafe('rollback scope changed')
+ return old,old_sig+('runtime-essential-state-v2',)+scope_sig
+
 def artifact_record(paths,component):
  # Read authoritative records as-is, never fabricate CI identity or re-authorize a release.
  data,record_sig=artifact_document(paths.artifact_records[component])
@@ -221,16 +256,33 @@ def artifact_record(paths,component):
  if component=='api' and (data.get('recovery')!='not_required' or not re.fullmatch('[0-9a-f]{64}',str(data.get('previous_sha256','')))):raise Unsafe('unknown API recovery pin')
  tokens=set()
  def strings(v):
-  if isinstance(v,str):tokens.add(v)
+  if isinstance(v,str):
+   tokens.add(v)
+   if v.startswith('/home/isp/state/') and str(Path(v))==v:tokens.add(str(layout.canonical_host_path(v)))
   elif isinstance(v,dict):
    for x in v.values():strings(x)
   elif isinstance(v,list):
    for x in v:strings(x)
- strings(data)
+ # A member/shared-dependency/test digest is not the identity of the whole
+ # Web release. Keep source/package/backup pins, absolute paths and unknown
+ # fields; remove only recognized digest fields in validated LOCAL Web v2.
+ pin_data=data
+ if component=='web' and native:
+  def without_shared_digests(value,keys):
+   if not isinstance(value,dict):return value
+   return {k:v for k,v in value.items() if not (k in keys and isinstance(v,str) and re.fullmatch('[0-9a-f]{64}',v))}
+  pin_data=dict(data)
+  if isinstance(data.get('files'),list):
+   pin_data['files']=[without_shared_digests(v,('sha256',)) for v in data['files']]
+  for field,keys in (('dependencies',('key','receiptSha256')),('tests',('reportSha256',))):
+   if field in data:pin_data[field]=without_shared_digests(data[field],keys)
+ strings(pin_data)
  if component=='runtime':
   pin=Path(data.get('backup',''))
   if pin.parent!=paths.runtime_backup_base or not re.fullmatch(r'20[0-9]{6}-[A-Za-z0-9_.-]+',pin.name):raise Unsafe('unknown Runtime rollback pin')
-  old,old_sig=artifact_document(pin/('release-records/current.json' if pending else 'current.json'))
+  if pending and not os.path.lexists(str(pin/'state-scope.json')):
+   old,old_sig=artifact_document(pin/'release-records/current.json')
+  else:old,old_sig=runtime_pin_record(pin)
   old_pending=(pending and isinstance(old,dict) and old.get('status')=='installed-channel-verification-pending' and old.get('rollbackPolicy')=='forward-only' and old.get('sourceKind')=='LOCAL' and re.fullmatch('[0-9a-f]{40}',str(old.get('sourceTree',''))))
   if not isinstance(old,dict) or (old.get('status')!='verified-active' and not old_pending) or not re.fullmatch('[0-9a-f]{40}',str(old.get('sourceCommit',''))):raise Unsafe('unknown Runtime rollback source')
   strings(old);record_sig=record_sig+(str(pin),)+old_sig
@@ -401,7 +453,7 @@ def stage_identity(root):
 def collect_discovered(paths,u,now,task_hours):
  rows=[];skips=[];groups={};registered=set()
  for e in read_registry(paths):
-  for item in e.get('artifacts',{}).get('files',[]):registered.add(str(Path(e['task_root'])/item['relative_path']))
+  for item in e.get('artifacts',{}).get('files',[]):registered.add(str(layout.canonical_host_path(e['task_root'])/item['relative_path']))
  for task,items in output_stages(paths):
   for component in set(c for p,c,k in items):
    subset=[(p,k) for p,c,k in items if c==component]
@@ -519,7 +571,8 @@ def unlink_row(paths,r,u):
 def free_bytes():
  s=os.statvfs('/');return s.f_bavail*s.f_frsize
 
-def run(paths,mode,cache_days=2,task_hours=24,target_gib=8,inherited=None,min_free_gib=5,artifacts_only=False):
+def run(paths,mode,cache_days=2,task_hours=24,target_gib=8,inherited=None,min_free_gib=5,artifacts_only=False,max_files=300,max_seconds=180):
+ if not 1<=max_files<=10000 or not 1<=max_seconds<=3600:raise Unsafe('invalid cleanup work budget')
  before=regular(paths.lock)
  fd=os.dup(inherited) if inherited is not None else os.open(str(paths.lock),os.O_RDWR|os.O_NOFOLLOW)
  auditfd=None;artifact_fds=[];build_fds=[]
@@ -554,6 +607,11 @@ def run(paths,mode,cache_days=2,task_hours=24,target_gib=8,inherited=None,min_fr
    result['candidates']=[{'path':r['path'],'component':r['component'],'kind':r.get('kind','registered-package'),'allocated_bytes':r['allocated']} for r in rows]
    return result
   if not rows:return result
+  # Large final packages must not wait behind thousands of tiny class files.
+  rows.sort(key=lambda r:(-r['allocated'],r['path']))
+  pending_count=max(0,len(rows)-max_files)
+  rows=rows[:max_files]
+  if pending_count:result['deferred_files']=pending_count
   if not paths.audit.parent.exists():paths.audit.parent.mkdir(mode=0o700)
   physical(paths.audit.parent);logger.LOG=paths.audit;auditfd=logger.rotate_log(logger.open_log(paths.audit))
   def audit(v):
@@ -563,9 +621,14 @@ def run(paths,mode,cache_days=2,task_hours=24,target_gib=8,inherited=None,min_fr
     if n<=0:raise OSError('audit write made no progress')
     view=view[n:]
    os.fsync(auditfd)
+  started=time.monotonic()  # bounded mutation time, not an estimate of discovery IO
   for i in range(0,len(rows),50):
    batch=rows[i:i+50];auditfd=logger.rotate_log(auditfd);audit({'intent':batch})
-   for r in batch:
+   for j,r in enumerate(batch):
+    if time.monotonic()-started>=max_seconds:
+     result['deferred_files']=pending_count+len(rows)-i-j
+     result['scope_skips'].append({'path':'work budget','reason':'time budget reached; retry on next automatic run'})
+     return result
     # Fresh FD/cwd/mmap snapshot for every mutation. Incomplete scans abort, not skip silently.
     fresh=proc.snapshot(paths.proc)
     try:unlink_row(paths,r,fresh)
@@ -582,7 +645,7 @@ def run(paths,mode,cache_days=2,task_hours=24,target_gib=8,inherited=None,min_fr
       if signature(lock.lstat())!=original or signature(os.fstat(held))!=original:raise Unsafe('build lock changed at handoff')
       fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except (OSError,Unsafe) as exc:
-     result['deferred_files']=len(rows)-(i+len(batch))
+     result['deferred_files']=pending_count+len(rows)-(i+len(batch))
      result['scope_skips'].append({'path':'build locks','reason':'build took priority; remaining outputs deferred: '+str(exc)})
      return result
 
@@ -593,8 +656,9 @@ def run(paths,mode,cache_days=2,task_hours=24,target_gib=8,inherited=None,min_fr
   os.close(fd)
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=['plan','clean','mark-complete','mark-active']);p.add_argument('--host-lock-fd',type=int);p.add_argument('--cache-keep-days',type=int,default=2);p.add_argument('--task-keep-hours',type=int,default=24);p.add_argument('--target-gib',type=int,default=8);p.add_argument('--min-free-gib',type=int,default=5);p.add_argument('--task-root',type=Path);p.add_argument('--node-modules',action='append',default=[]);p.add_argument('--artifact',action='append',default=[]);p.add_argument('--component',choices=['api','web','runtime']);p.add_argument('--source-commit');p.add_argument('--source-tree');p.add_argument('--payload-sha256',help='API application JAR digest declared by the task Owner, for rollback pin protection');p.add_argument('--artifacts-only',action='store_true',help='Historical output retention (registered and discovered), independent of free space; caches always preserved');p.add_argument('--retirement-reason',help='Explicit Owner retirement of exact listed artifacts; waives only age/newest-two, never pins or safety checks');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=['plan','clean','mark-complete','mark-active']);p.add_argument('--host-lock-fd',type=int);p.add_argument('--max-files',type=int,default=300);p.add_argument('--max-seconds',type=int,default=180);p.add_argument('--cache-keep-days',type=int,default=2);p.add_argument('--task-keep-hours',type=int,default=24);p.add_argument('--target-gib',type=int,default=8);p.add_argument('--min-free-gib',type=int,default=5);p.add_argument('--task-root',type=Path);p.add_argument('--node-modules',action='append',default=[]);p.add_argument('--artifact',action='append',default=[]);p.add_argument('--component',choices=['api','web','runtime']);p.add_argument('--source-commit');p.add_argument('--source-tree');p.add_argument('--payload-sha256',help='API application JAR digest declared by the task Owner, for rollback pin protection');p.add_argument('--artifacts-only',action='store_true',help='Historical output retention (registered and discovered), independent of free space; caches always preserved');p.add_argument('--retirement-reason',help='Explicit Owner retirement of exact listed artifacts; waives only age/newest-two, never pins or safety checks');a=p.parse_args()
  if any(v<0 or v>999999999 for v in (a.cache_keep_days,a.task_keep_hours,a.target_gib,a.min_free_gib)) or a.host_lock_fd is not None and a.host_lock_fd<3:p.error('invalid bounded settings')
+ if not 1<=a.max_files<=10000 or not 1<=a.max_seconds<=3600:p.error('invalid work budget')
  if a.target_gib<a.min_free_gib:p.error('target must be at least trigger')
  paths=Paths()
  try:
@@ -610,11 +674,11 @@ def main():
     else:
      task=task_root(paths,a.task_root);entries=read_registry(paths)
      if not paths.state.exists():paths.state.mkdir(mode=0o700)
-     physical(paths.state);atomic_json(paths.registry,{'version':1,'tasks':[e for e in entries if e.get('task_root')!=str(task)]});result={'active':str(task)}
+     physical(paths.state);atomic_json(paths.registry,{'version':1,'tasks':[e for e in entries if str(layout.canonical_host_path(e.get('task_root','')))!=str(task)]});result={'active':str(task)}
    finally:os.close(fd)
   else:
    if a.mode=='clean' and os.geteuid()!=0:p.error('clean requires root')
-   result=run(paths,a.mode,a.cache_keep_days,a.task_keep_hours,a.target_gib,a.host_lock_fd,a.min_free_gib,a.artifacts_only)
+   result=run(paths,a.mode,a.cache_keep_days,a.task_keep_hours,a.target_gib,a.host_lock_fd,a.min_free_gib,a.artifacts_only,a.max_files,a.max_seconds)
   print(json.dumps(result));return 0
  except (OSError,Unsafe,ValueError,TypeError,tarfile.TarError) as e:print('WARNING: rebuildable cleanup stopped safely: '+str(e),file=sys.stderr);return 1
 if __name__=='__main__':sys.exit(main())

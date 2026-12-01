@@ -1,5 +1,6 @@
 #!/bin/bash
-# Conservative host disk recovery.  Flow artifact retention remains delegated to
+# Host disk recovery; task payloads use the explicit 72h TTL override.
+# Flow artifact retention remains delegated to
 # flow_host_cleanup.py; this script only removes expired, root-owned temporary
 # cache files and empty Chromium directories only (never arbitrary temp trees).
 # Temporary old release payloads use the separately locked, state-aware helper.
@@ -23,7 +24,10 @@ LOCK_FILE="${LOCK_FILE:-/run/lock/cyf-host-cleanup.lock}"
 FLOW_CLEANUP=/usr/local/libexec/cyf/flow_host_cleanup.py
 RELEASE_CLEANUP=/usr/local/libexec/cyf/release_payload_cleanup.py
 REBUILDABLE_CLEANUP=/usr/local/libexec/cyf/rebuildable_cache_cleanup.py
-RUNTIME_BACKUP_CLEANUP=/usr/local/libexec/cyf/runtime_backup_cleanup.py
+TRANSPORT_CLEANUP=/usr/local/libexec/cyf/deployed_transport_cleanup.py
+HISTORY_CLEANUP=/usr/local/libexec/cyf/release_history_cleanup.py
+BACKUP_TTL_CLEANUP=/usr/local/libexec/cyf/backup_ttl_cleanup.py
+TASKS_TTL_CLEANUP=/usr/local/libexec/cyf/tasks_ttl_cleanup.py
 GRADLE_CACHE_KEEP_DAYS="${GRADLE_CACHE_KEEP_DAYS:-2}"
 COMPLETED_TASK_KEEP_HOURS="${COMPLETED_TASK_KEEP_HOURS:-24}"
 PROCESS_SCANNER=/usr/local/libexec/cyf/host_cleanup_processes.py
@@ -52,8 +56,8 @@ Usage: /home/isp/bin/clear_disk.sh {check|plan|clean}
 
 check  Show disk space and the bounded cleanup scope.
 plan   List eligible expired artifacts without changing files.
-clean  Run Flow and Runtime recovery-payload retention (newest two + current pin).
-       Runtime retirement is independent of disk pressure; records remain. If free space is below MIN_FREE_GB (default: 5),
+clean  Run Flow download retention and 24-hour expiry of all backup copies.
+       Backup expiry has no newest/current exceptions and is independent of disk pressure; audit records remain. If free space is below MIN_FREE_GB (default: 5),
        remove only inactive, root-owned, non-symlink temporary files older
        than TMP_KEEP_DAYS (default: 2).  Stops at RECOVERY_FREE_GB (default: 8).
        Also considers allowlisted files under /home/isp/wsps/cyf/deliverables
@@ -64,14 +68,21 @@ clean  Run Flow and Runtime recovery-payload retention (newest two + current pin
        per-file helper (RELEASE_KEEP_DAYS default: 2). Embedded records are copied
        and byte-verified before cloud package deletion; all directories remain.
        Historical outputs in the explicit CYF build bases are discovered even when
-       unregistered: retain 24 hours and newest two stages per component, plus all
+       unregistered: retain configured hours (manual default 24; service 6) and newest two stages per component, plus all
        current/rollback/active pins. API generated classes/JARs use source identity.
        Embedded package evidence is preserved before deletion; directories remain.
        Reusable Gradle/NPM/Web dependency and Node compile caches are NEVER cleaned,
        even under low disk pressure. No task completion is inferred or recorded.
        Clean stdout/stderr/exit status persists in /home/isp/logs/clear_disk.log.
 
-Protected unconditionally: databases, middleware data, application/runtime files,
+Task-tree override (2026-11-23): /home/isp/tasks payload units expire after 72
+hours since their latest recursive mtime/ctime, independent of status, references,
+.keep markers, process use, caches, or free space. Build collections expire by
+batch. Production bind sources/mounts and targets outside tasks are excluded;
+AGENTS.md and collection containers are management scaffolding, not payload.
+Other task contents may be deleted while in use; no process is killed.
+
+Outside that task-tree override, protected: databases, middleware data, application/runtime files,
 worktrees, source repositories, deployment evidence, Codex data, locks/sockets,
 and Flow incoming payloads.  Flow backups/downloads are handled only by the
 state- and deployment-lock-guarded Python helper.
@@ -532,12 +543,36 @@ run_rebuildables() {
   /usr/bin/python3 -I -B "$REBUILDABLE_CLEANUP" "${args[@]}" "$@"
 }
 
-run_runtime_backups() {
+run_deployed_transports() {
   local mode="$1"
-  [[ -r "$RUNTIME_BACKUP_CLEANUP" ]] || { echo 'Missing Runtime backup cleanup helper' >&2; return 1; }
+  [[ -r "$TRANSPORT_CLEANUP" ]] || { echo 'Missing completed transport helper' >&2; return 1; }
   local args=("$mode")
   [[ "$mode" == clean ]] && args+=(--host-lock-fd 9)
-  /usr/bin/python3 -I -B "$RUNTIME_BACKUP_CLEANUP" "${args[@]}"
+  /usr/bin/python3 -I -B "$TRANSPORT_CLEANUP" "${args[@]}"
+}
+
+run_release_history() {
+  local mode="$1"
+  [[ -r "$HISTORY_CLEANUP" ]] || { echo 'Missing terminal release history helper' >&2; return 1; }
+  local args=("$mode")
+  [[ "$mode" == clean ]] && args+=(--host-lock-fd 9)
+  /usr/bin/python3 -I -B "$HISTORY_CLEANUP" "${args[@]}"
+}
+
+run_runtime_backups() {
+  local mode="$1"
+  [[ -r "$BACKUP_TTL_CLEANUP" ]] || { echo 'Missing 24h backup cleanup helper' >&2; return 1; }
+  local args=("$mode")
+  [[ "$mode" == clean ]] && args+=(--host-lock-fd 9)
+  /usr/bin/python3 -I -B "$BACKUP_TTL_CLEANUP" "${args[@]}"
+}
+
+run_tasks_ttl() {
+  local mode="$1"
+  [[ -r "$TASKS_TTL_CLEANUP" ]] || { echo 'Missing task-tree 72h cleanup helper' >&2; return 1; }
+  local args=("$mode")
+  [[ "$mode" == clean ]] && args+=(--host-lock-fd 9)
+  /usr/bin/python3 -I -B "$TASKS_TTL_CLEANUP" "${args[@]}"
 }
 
 main() {
@@ -551,8 +586,10 @@ main() {
       print_status
       snapshot_active_paths
       echo
-      echo '== Runtime recovery-payload retention plan =='
-      run_runtime_backups plan || echo 'WARNING: Runtime backup plan stopped safely.' >&2
+      echo '== Task trees: 72h since last update (status/use-independent) =='
+      run_tasks_ttl plan || echo 'WARNING: task TTL plan failed/deferred.' >&2
+      echo '== All backup copies: 24-hour expiry plan =='
+      run_runtime_backups plan || echo 'WARNING: 24-hour backup plan stopped safely.' >&2
       echo '== Flow retention plan =='
       run_flow plan || echo 'WARNING: Flow plan unavailable; showing independent temporary/deliverables plan.' >&2
       echo
@@ -567,6 +604,10 @@ main() {
       echo
       echo '== Historical registered and discovered build outputs (caches preserved) =='
       run_rebuildables plan || echo 'WARNING: rebuildable plan stopped safely.' >&2
+      echo '== Completed build-return archives (deployment-independent) == '
+      run_deployed_transports plan || echo 'WARNING: transport plan stopped safely.' >&2
+      echo '== Finished release history (current controls preserved) =='
+      run_release_history plan || echo 'WARNING: release history plan stopped safely.' >&2
       echo '== Rotated logs (NPM cache preserved) =='
       plan_cache_and_logs
       ;;
@@ -584,10 +625,16 @@ main() {
       echo '== Flow retention =='
       local stage_failed=0
       if ! run_flow clean; then stage_failed=1; echo 'WARNING: Flow retention failed/stopped safely; inspect cleanup log.' >&2; fi
-      echo '== Runtime recovery-payload retention =='
-      if ! run_runtime_backups clean; then stage_failed=1; echo 'WARNING: Runtime backup cleanup stopped safely.' >&2; fi
+      echo '== All backup copies: 24-hour expiry =='
+      if ! run_runtime_backups clean; then stage_failed=1; echo 'WARNING: 24-hour backup cleanup stopped safely.' >&2; fi
       echo '== Scheduled historical output retention (registered/discovered; independent of free space) =='
       if ! run_rebuildables clean --artifacts-only; then stage_failed=1; echo 'WARNING: scheduled package retention stopped safely.' >&2; fi
+      echo '== Completed build-return archives (deployment-independent) == '
+      if ! run_deployed_transports clean; then stage_failed=1; echo 'WARNING: completed transport retention stopped safely.' >&2; fi
+      echo '== Finished release history (no age/newest exemption) =='
+      if ! run_release_history clean; then stage_failed=1; echo 'WARNING: release history stopped safely.' >&2; fi
+      echo '== Task trees: 72h since last update (status/use-independent) =='
+      if ! run_tasks_ttl clean; then stage_failed=1; echo 'WARNING: task TTL cleanup failed/deferred; inspect logs.' >&2; fi
       if ! needs_cleanup; then
         echo 'Free-space trigger is not met; no generic temporary cleanup is needed.'
         (( stage_failed == 0 )) || return 4
@@ -605,6 +652,8 @@ main() {
       df -hT /
       # Recursive du belongs to explicit check/plan, never a lock-holding
       # automatic clean epilogue on this IO-constrained shared host.
+      echo '== Finished release history (no age/newest exemption) =='
+      if ! run_release_history clean; then stage_failed=1; echo 'WARNING: release history stopped safely.' >&2; fi
       if ! needs_cleanup; then
         echo 'Minimum free-space target restored.'
         (( stage_failed == 0 )) || return 4

@@ -47,6 +47,22 @@ class DiscoveredTests(unittest.TestCase):
   self.assertTrue(batches[0][1].exists());self.assertFalse(batches[1][1].exists())
  def test_archive_hash_and_path_pins(self):
   batches=self.four();self.pin(artifact_sha256=hashlib.sha256(batches[0][1].read_bytes()).hexdigest(),package_path=str(batches[1][1]));self.assertFalse(self.rows())
+ def test_web_shared_assets_dependencies_and_test_hashes_do_not_pin_old_packages(self):
+  evidence=json.dumps({'files':[{'sha256':'1'*64}],'dependencies':{'key':'2'*64,'receiptSha256':'3'*64},'tests':{'reportSha256':'4'*64}}).encode()
+  batches=[self.batch(i,'web',evidence) for i in range(1,5)]
+  fixtures.ArtifactTests.native_pin(self,'web','a'*40)
+  record=self.p.artifact_records['web'];d=json.loads(record.read_text());d.update(json.loads(evidence.decode()));record.write_text(json.dumps(d));before=record.read_bytes()
+  for task,p in batches:
+   data=json.loads((task/'result.json').read_text());data.update(json.loads(evidence.decode()));(task/'result.json').write_text(json.dumps(data))
+  self.assertEqual(len(self.rows()),2);result=self.perform();self.assertEqual(result['removed_files'],2)
+  self.assertFalse(self.p.registry.exists());self.assertEqual(before,record.read_bytes())
+  for task,p in batches[2:]:self.assertTrue(p.exists())
+  self.assertEqual(len(list((self.p.state/'retained-artifact-evidence').glob('*/index.json'))),2)
+ def test_discovered_web_real_current_package_or_source_remain_protected(self):
+  batches=self.four('web')
+  for extra in ({'source':{'commit':'%040x'%1,'tree':'d'*40,'buildId':'fixture'}},{'package':{'sha256':hashlib.sha256(batches[0][1].read_bytes()).hexdigest()}},{'package':{'path':str(batches[0][1])}}):
+   fixtures.ArtifactTests.native_pin(self,'web','a'*40);record=self.p.artifact_records['web'];d=json.loads(record.read_text());d.update(extra);record.write_text(json.dumps(d))
+   self.assertNotIn(str(batches[0][1]),[r['path'] for r in self.rows()])
  def test_unknown_or_missing_release_state_preserves_component(self):
   batches=self.four();self.pin(status='installing');self.assertFalse(self.rows());self.p.artifact_records['api'].unlink();self.assertFalse(self.rows())
  def test_keep_marker_active_task_and_hardlinks_protected(self):

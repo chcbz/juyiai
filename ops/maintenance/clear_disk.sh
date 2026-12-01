@@ -1,13 +1,6 @@
 #!/bin/bash
-# Compatibility entry for /etc/crontab; no builds, broad pruning, or space quotas.
-# The running host entry additionally has independent bounded cache/log stages.
+# Compatibility entry: all custom retention is orchestrated by the installed host entry.
+# Do not call legacy runtime backup retention directly from this wrapper.
 set -Eeuo pipefail
-MODE="${1:-check}"
-rc=0
-/usr/bin/python3 -I -B /usr/local/libexec/cyf/flow_host_cleanup.py "$MODE" || rc=$?
-case "$MODE" in
-  plan|clean)
-    /usr/bin/python3 -I -B /usr/local/libexec/cyf/runtime_backup_cleanup.py "$MODE" || rc=4
-    ;;
-esac
-exit "$rc"
+if (( $# == 0 )); then set -- check; fi
+exec /home/isp/bin/clear_disk.sh "$@"

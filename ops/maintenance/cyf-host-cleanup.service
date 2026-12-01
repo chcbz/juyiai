@@ -1,14 +1,21 @@
 [Unit]
-Description=CYF host cleanup with isolated background CPU budget
+Description=Unified CYF cleanup during idle night window only
 After=local-fs.target
 
 [Service]
 Type=oneshot
 Slice=system-cyfcleanup.slice
-ExecStart=/home/isp/bin/clear_disk.sh clean
+Environment=COMPLETED_TASK_KEEP_HOURS=6
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/cyf/idle_cleanup.py
 Nice=19
 IOSchedulingClass=idle
 CPUAccounting=yes
-TimeoutStartSec=infinity
+MemoryAccounting=yes
+BlockIOAccounting=yes
+TasksAccounting=yes
+# Stop only this cleanup cgroup; never signal production processes.
+TimeoutStartSec=45min
+TimeoutStopSec=30s
+KillMode=control-group
 StandardOutput=null
 StandardError=journal

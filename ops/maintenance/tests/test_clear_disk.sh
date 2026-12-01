@@ -4,6 +4,8 @@ set -Eeuo pipefail
 SCRIPT="${1:-/home/isp/bin/clear_disk.sh}"
 # Avoid interpreting the test's positional script path as the cleanup mode.
 source "$SCRIPT" check
+# Isolate the destructive task TTL stage from the production task root.
+run_tasks_ttl() { return 0; }
 if [[ -r "${SCRIPT%/*}/host_cleanup_processes.py" ]]; then PROCESS_SCANNER="${SCRIPT%/*}/host_cleanup_processes.py"; fi
 FIXTURE=$(mktemp -d /tmp/host-cleanup-test.XXXXXXXX)
 trap 'rm -rf -- "$FIXTURE"' EXIT
@@ -301,6 +303,8 @@ print_status() { :; }
 run_flow() { return 1; }
 run_releases() { return 1; }
 run_admissions() { return 0; }
+run_deployed_transports() { return 0; }
+run_release_history() { return 0; }
 run_rebuildables() { return 0; }
 run_runtime_backups() { return 0; }
 plan_temp_cleanup() { :; }
@@ -329,6 +333,15 @@ run_rebuildables() { [[ "$*" == 'clean --artifacts-only' ]] && registered_called
 main >/dev/null 2>&1
 [[ "$registered_called" == 1 ]] || fail 'registered package retention skipped above space trigger'
 ok 'registered package age retention runs above free-space trigger'
+transport_called=0
+run_deployed_transports() { [[ "$*" == clean ]] && transport_called=$((transport_called + 1)); return 0; }
+main >/dev/null 2>&1
+[[ "$transport_called" == 1 ]] || fail 'deployed transport retirement skipped above space trigger'
+ok 'deployed return archives retire independently of free-space trigger'
+run_deployed_transports() { return 1; }
+if main >/dev/null 2>&1; then fail 'transport failure hidden'; else [[ $? == 4 ]] || fail 'wrong transport failure status'; fi
+ok 'transport stage safety stop is not hidden'
+run_deployed_transports() { return 0; }
 run_rebuildables() { return 0; }
 run_runtime_backups() { return 1; }
 if main >/dev/null 2>&1; then fail 'Runtime failure hidden'; else [[ $? == 4 ]] || fail 'wrong Runtime failure status'; fi
@@ -361,3 +374,35 @@ ok 'leading-zero settings normalized to bounded decimal integers'
 if MIN_FREE_GB=9999999999999999999999999 bash "$SCRIPT" -h >"$FIXTURE/overflow.out" 2>&1; then fail 'overflow setting accepted'; fi
 ok 'oversized integer setting rejected without arithmetic overflow'
 printf '\nAll %s tests passed.\n' "$PASS"
+
+# Terminal release history participates above the free-space trigger, fail closed.
+needs_cleanup() { return 1; }
+run_flow() { return 0; }
+run_releases() { return 0; }
+run_runtime_backups() { return 0; }
+run_rebuildables() { return 0; }
+run_deployed_transports() { return 0; }
+history_called=0
+run_release_history() { [[ "$*" == clean ]] && history_called=$((history_called + 1)); return 0; }
+main >/dev/null 2>&1
+[[ "$history_called" == 1 ]] || fail 'terminal history skipped above pressure trigger'
+ok 'terminal release history runs independently of free space'
+run_release_history() { return 1; }
+if main >/dev/null 2>&1; then fail 'terminal history failure hidden'; else [[ $? == 4 ]] || fail 'wrong terminal history failure status'; fi
+ok 'terminal release history failure remains visible'
+
+# Task-tree TTL is unconditional with respect to free space; failure is visible.
+needs_cleanup() { return 1; }
+run_flow() { return 0; }
+run_runtime_backups() { return 0; }
+run_rebuildables() { return 0; }
+run_deployed_transports() { return 0; }
+run_release_history() { return 0; }
+tasks_ttl_called=0
+run_tasks_ttl() { [[ "$*" == clean ]] && tasks_ttl_called=$((tasks_ttl_called + 1)); return 0; }
+main >/dev/null 2>&1
+[[ "$tasks_ttl_called" == 1 ]] || fail 'task TTL not invoked independently of disk pressure'
+ok 'task TTL runs once even above free-space threshold'
+run_tasks_ttl() { return 1; }
+if main >/dev/null 2>&1; then fail 'task TTL failure hidden'; else [[ $? == 4 ]] || fail 'wrong task TTL failure status'; fi
+ok 'task TTL stage failure remains visible'

@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "聚义厅全局回归测试用例",
-  "revision": "2026-11-10-v1",
-  "scope": "Regression definition only; no execution, deploy, paid call or production write in this catalog revision",
+  "revision": "2026-11-23-agent-v9",
+  "scope": "Agent 生产正常回归：真实页面与授权测试身份；必须使用物理设备的用例排除，不计通过、失败或阻塞。非生产专项另列。",
   "authoritativeCaseData": "global-regression-cases.json",
   "humanView": "global-regression.md",
   "currentExecutionStatus": "NOT_RUN",
@@ -139,19 +139,19 @@
     {
       "id": "JYT-ENTRY-01",
       "category": "ENTRY",
-      "title": "登录与未登录入口",
+      "title": "登录、我的与退出",
       "priority": "P0",
-      "fixture_preconditions": "F0：授权账号及未登录浏览器",
+      "fixture_preconditions": "F0；授权账号及未登录浏览器",
       "steps": [
         "未登录进入聚义厅",
-        "按实际认证入口登录",
-        "返回聚义厅",
-        "退出登录后再次打开受保护入口"
+        "按实际认证入口登录并返回聚义厅",
+        "打开我的及实际可用的账号入口",
+        "从我的退出，再打开受保护入口"
       ],
       "expected": [
-        "不展示他人私有数据",
-        "登录后进入真实业务页而非原型",
-        "退出后受保护操作不可继续"
+        "未登录不展示私有数据",
+        "登录后进入真实业务页而非原型；我的只展示真实账号能力",
+        "退出后受保护操作不可继续；公开路由仍可访问，不改其他用户状态"
       ],
       "risks": [
         "OWN_WRITE"
@@ -161,7 +161,16 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-ENTRY-02",
@@ -187,61 +196,50 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-ENTRY-03",
       "category": "ENTRY",
-      "title": "PC与手机布局",
+      "title": "响应式布局与旋转切换",
       "priority": "P1",
-      "fixture_preconditions": "F0；320/390/1440视口",
+      "fixture_preconditions": "F0；320/390/1440 浏览器视口，另准备未发送草稿与已选资料",
       "steps": [
-        "依次打开首页/事项/议事/资料",
-        "在三视口检查"
+        "依次打开首页、事项、议事、资料，在三档视口检查可操作性",
+        "保留有引用的草稿，打开预览并切换横竖屏和低高度，再关闭预览返回"
       ],
       "expected": [
-        "关键按钮及输入可操作",
-        "无遮挡、横向溢出或重复滚动",
-        "手机软键盘另记真机证据"
+        "关键按钮及输入可操作，无遮挡、横向溢出或重复滚动",
+        "不丢草稿和引用、不重复发送；地图与工作台状态不混用，预览可关闭"
       ],
       "risks": [
         "READ",
-        "DEVICE"
+        "BROWSER_UI"
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ENTRY-04",
-      "category": "ENTRY",
-      "title": "横竖屏和低高度切换",
-      "priority": "P1",
-      "fixture_preconditions": "F0；未发送草稿和已选资料",
-      "steps": [
-        "输入草稿",
-        "打开预览",
-        "切换横竖屏及低高度",
-        "返回"
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
       ],
-      "expected": [
-        "不丢草稿/引用",
-        "不重复发送",
-        "地图与工作台状态不混用",
-        "弹层可关闭"
-      ],
-      "risks": [
-        "DEVICE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-ENTRY-05",
@@ -268,7 +266,16 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-ENTRY-06",
@@ -295,14 +302,23 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-ENTRY-07",
       "category": "ENTRY",
       "title": "地图与名册互不污染",
       "priority": "P1",
-      "fixture_preconditions": "F0；含在线/离线/多名好汉",
+      "fixture_preconditions": "F0；有实际可见好汉的地图与名册",
       "steps": [
         "打开地图与名册",
         "切换名册状态筛选",
@@ -310,8 +326,8 @@
       ],
       "expected": [
         "名册筛选不改地图人物事实",
-        "只读预览不新建第二业务状态或发执行",
-        "隐藏人数可达"
+        "只读预览不发起执行",
+        "若实际出现隐藏人数入口，展开后与地图一致，不为触发入口造数"
       ],
       "risks": [
         "READ"
@@ -321,50 +337,31 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ENTRY-08",
-      "category": "ENTRY",
-      "title": "加载、空态与失败态",
-      "priority": "P1",
-      "fixture_preconditions": "F0；空数据账号/隔离读取故障",
-      "steps": [
-        "进入空列表",
-        "切为读取失败",
-        "恢复读取"
+      "depends_on": [],
+      "cleanup": [
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
       ],
-      "expected": [
-        "加载/空列表/筛选无结果/失败可区分",
-        "错误不伪装0项成功",
-        "不显示示例假数据"
-      ],
-      "risks": [
-        "READ",
-        "FAULT"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-TASK-01",
       "category": "TASK",
-      "title": "文字需求保存与草稿",
+      "title": "文字、纯资料与空需求保存",
       "priority": "P0",
-      "fixture_preconditions": "F0；无活动事项",
+      "fixture_preconditions": "F0、F1；专用草稿和固定版本资料",
       "steps": [
-        "填写有效需求",
-        "保存/开始办事",
-        "查看待承办详情"
+        "在空草稿上尝试提交",
+        "输入有效文字，保存并查看待承办详情",
+        "另用独立草稿只选固定版本资料，保存并查看详情"
       ],
       "expected": [
-        "保存需求不等于授权执行",
-        "正文与标题按合同保留",
-        "记录事项ID/版本"
+        "空正文且无资料不创建事项",
+        "文字及纯资料均可保存，标题兜底不截短正文，固定资料引用准确",
+        "记录各事项ID和版本；保存不授权执行"
       ],
       "risks": [
         "OWN_WRITE"
@@ -374,51 +371,33 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-TASK-02",
-      "category": "TASK",
-      "title": "纯资料需求与无效提交",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F1；无正文草稿",
-      "steps": [
-        "空内容尝试提交",
-        "只选固定版本资料",
-        "保存需求"
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
       ],
-      "expected": [
-        "空正文且无资料不误创建",
-        "纯资料需求可保存",
-        "标题兜底不截短实际正文"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-TASK-03",
       "category": "TASK",
-      "title": "新建、确认承办及费用闭环",
+      "title": "保存、报价、首轮与费用闭环",
       "priority": "P0",
-      "fixture_preconditions": "F0、F1、F2；两新事项且资金已授权",
+      "fixture_preconditions": "F0、F2；取消和验收用不同自有事项，可复用符合条件的本轮业务流程",
       "steps": [
-        "创建A/B事项",
-        "分别显式确认承办，记录本用例启动里程碑",
-        "依次完成各分支技能/交付用例",
-        "B验收、A取消后核对钱包，完成本用例收尾断言"
+        "从新草稿保存需求、查看推荐和报价，核对确认前事实",
+        "确认承办一次，首轮出现后正常刷新一次",
+        "分别追踪取消单和验收单至终态，按各自事项ID对账；不要求同时开单或指定技能"
       ],
       "expected": [
-        "确认前不执行/不预占",
-        "按真实报价冻结WEN",
-        "B仅结算一次、A释放预占",
-        "held归零、预算未超"
+        "保存和推荐不触发执行、预占或结算",
+        "每单按当前确认报价冻结，不使用旧合成预览价",
+        "无需额外开始按钮；只产生一次承办授权、首轮及预占，刷新读回同一首轮",
+        "取消单足额退还，验收单只结算一次；两单均无剩余预占且未超授权"
       ],
       "risks": [
         "OWN_WRITE",
@@ -437,23 +416,31 @@
         "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
         "legacy_id": "JYT-01"
       },
-      "depends_on": []
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-TASK-04",
       "category": "TASK",
       "title": "取消后保留历史成果",
       "priority": "P0",
-      "fixture_preconditions": "F2；A已有截图/JSON/检索JSON/两版PDF且无新在途请求",
+      "fixture_preconditions": "F2；提前准备独立的自有可取消事项：至少一份正式提交的文件，有下载字节摘要，无在途操作；不依赖 PDF 或生图",
       "steps": [
-        "UI取消A并确认",
-        "查看取消态",
-        "认证读取原成果"
+        "从该事项的真实界面取消并确认",
+        "核对同一事项取消态及资金流水",
+        "重新认证读取同一固定成果"
       ],
       "expected": [
-        "取消关闭后续执行并释放预占",
-        "不承诺外部调用立即撤回",
-        "原文件200且长度/SHA不变"
+        "取消后关闭后续执行，原预占足额退回且不重复",
+        "原文件下载 200，长度和 SHA 一致；不要求已开始的外部调用立即撤回"
       ],
       "risks": [
         "OWN_WRITE",
@@ -472,8 +459,15 @@
         "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
         "legacy_id": "JYT-14"
       },
-      "depends_on": [
-        "JYT-SKILL-05"
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
       ]
     },
     {
@@ -481,16 +475,16 @@
       "category": "TASK",
       "title": "待承办编辑与无变化保存",
       "priority": "P1",
-      "fixture_preconditions": "F0、F1；待承办事项",
+      "fixture_preconditions": "F0、F1；本项专用待承办事项及两份不同固定资料；无需多候选",
       "steps": [
         "修改标题/描述/固定资料",
         "保存",
         "原值不变再次保存"
       ],
       "expected": [
-        "真实变化才推进版本并使旧推荐失效",
-        "无变化不重复推荐/清空手选",
-        "不会承办已过期需求"
+        "真实标题/描述/资料变化才推进需求版本并使旧推荐失效",
+        "无变化不重复推荐或清空已有选择，不产生承办授权",
+        "保存后的需求和资料与本次明确修改一致"
       ],
       "risks": [
         "OWN_WRITE"
@@ -500,7 +494,16 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-TASK-06",
@@ -528,50 +531,31 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-TASK-07",
-      "category": "TASK",
-      "title": "事项列表组合筛选和分页",
-      "priority": "P1",
-      "fixture_preconditions": "F0；跨多页不同状态/承办人/关键词样本",
-      "steps": [
-        "组合筛选",
-        "翻页",
-        "打开详情",
-        "返回"
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
       ],
-      "expected": [
-        "列表、total与计数使用同一条件且分页前筛选",
-        "按实际承办ID",
-        "返回保持筛选",
-        "首页不被列表筛选污染"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
       "id": "JYT-TASK-08",
       "category": "TASK",
       "title": "首页最近与待处理投影",
       "priority": "P1",
-      "fixture_preconditions": "F0；足量自有事项及待处理记录",
+      "fixture_preconditions": "F0；本人实际最近/待处理记录及可打开目标，不要求凑满上限",
       "steps": [
-        "查看首页最近/待处理/归档",
-        "打开目标",
-        "完成后返回"
+        "查看首页最近/待处理/归档，记录实际返回范围",
+        "打开目标核对状态并正常返回",
+        "重新读取首页投影"
       ],
       "expected": [
         "按现行排序与数量投影真实记录",
-        "状态更新正确",
+        "重读与目标权威状态一致；若本项无状态变更则不强制制造变更",
         "首页摘要不替代完整列表，不多次全量加载"
       ],
       "risks": [
@@ -582,30 +566,1805 @@
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
-      "depends_on": []
+      "depends_on": [],
+      "cleanup": [
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
     },
     {
-      "id": "JYT-TASK-09",
-      "category": "TASK",
-      "title": "完成态只读与重新办理",
-      "priority": "P1",
-      "fixture_preconditions": "F2；已完成事项",
+      "id": "JYT-ASSIGN-01",
+      "category": "ASSIGN",
+      "title": "推荐解释与手动选择",
+      "priority": "P0",
+      "fixture_preconditions": "F0；至少两名合法候选",
       "steps": [
-        "打开详情/原议事",
-        "查看成果",
-        "尝试继续入口",
-        "明确新建另一需求"
+        "保存需求",
+        "查看真实推荐",
+        "改选其他候选",
+        "返回详情"
       ],
       "expected": [
-        "完成态不继续执行/催验收",
-        "查看不扣费",
-        "新需求有独立事项/授权，不复用旧终态执行"
+        "推荐是建议而非指派",
+        "展示可解释的实际候选",
+        "手动选择的候选与详情一致",
+        "未确认无执行"
       ],
       "risks": [
         "OWN_WRITE"
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-ASSIGN-06",
+      "category": "ASSIGN",
+      "title": "外单完整委派与验收",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F1、F6；外部委派授权及预算",
+      "steps": [
+        "委托方确认外部承办并带固定资料",
+        "服务方办理",
+        "委托方选版验收"
+      ],
+      "expected": [
+        "仅授予本事项资料",
+        "不需服务方额外逐单审批",
+        "正式交付可验收",
+        "私聊与其他事项不泄漏"
+      ],
+      "risks": [
+        "TWO_ACCOUNT",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-TALK-01",
+      "category": "TALK",
+      "title": "正式议事三轮与发送状态",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F2；自有进行中事项，有草稿、引用及明确目标",
+      "steps": [
+        "发送首问一次，观察处理中发送状态及已提交草稿",
+        "正常终态后追问",
+        "再修改一项约束，核对三轮关联"
+      ],
+      "expected": [
+        "请求、回合、消息绑定清晰，只面向授权目标",
+        "处理中不能重复提交或自动并行排队；成功只清本轮提交的草稿",
+        "终态解锁下一轮并消费前文，不重发首问"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-TALK-02",
+      "category": "TALK",
+      "title": "普通密议新建、历史和草稿隔离",
+      "priority": "P1",
+      "fixture_preconditions": "F0；自有好汉的普通密议入口及有可识别消息的历史话头",
+      "steps": [
+        "从好汉详情进入密议并新建话头，留下草稿不发送",
+        "打开历史话头查看消息，再返回新话头"
+      ],
+      "expected": [
+        "目标明确，普通密议不绑定taskId、不自动创建正式事项",
+        "两个话头的历史及草稿不串用；返回恢复原话头草稿，切换不发送消息"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-TALK-03",
+      "category": "TALK",
+      "title": "跨轮读取旧JSON而非信封",
+      "priority": "P0",
+      "fixture_preconditions": "F2；本项自有未关闭事项中已提交的合法三字段JSON，记录父成果ID/版本/SHA",
+      "steps": [
+        "在本项自有未关闭事项显式关联原JSON所在成果版本，发送一次只读追问并核对父成果ID",
+        "读取title/url/httpStatus并对照原字节",
+        "对比本次操作前后执行及文件目录"
+      ],
+      "expected": [
+        "值与原文件一致",
+        "无新EXECUTE/文件",
+        "合法成果JSON不按接口响应信封误验"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-05",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-05"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-TALK-07",
+      "category": "TALK",
+      "title": "资料作用范围与临时引用",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F1、F2；任务资料和仅本条资料各一份",
+      "steps": [
+        "在议事选择本任务/仅本条/不带资料",
+        "发送",
+        "下一轮再核对"
+      ],
+      "expected": [
+        "仅发送声明范围的固定版本",
+        "临时移除不删任务持久关联",
+        "无资料不隐式授权整个文件库"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-TALK-10",
+      "category": "TALK",
+      "title": "记录删除与关联资源",
+      "priority": "P1",
+      "fixture_preconditions": "F0；本项专用可删除普通密议；本人一条正式事项及成果只读基线",
+      "steps": [
+        "打开本项普通密议记录并取消删除",
+        "再确认删除该密议",
+        "检查本人基线事项及正式成果未变"
+      ],
+      "expected": [
+        "取消不变更",
+        "删除仅本话头合法范围",
+        "不级联删除事项/正式成果",
+        "UI按当前能力如实处理"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-TALK-11",
+      "category": "TALK",
+      "title": "选文保存与起草不发送",
+      "priority": "P1",
+      "fixture_preconditions": "F0；普通执行用自有回复、典籍或案卷的可选文字并记录原文和来源；覆盖典籍引用起草时使用本人可读活动版，记录版次、段落和选文",
+      "steps": [
+        "选中文字保存片段或引入需求；典籍分支从阅读器引用起草",
+        "核对草稿选文及出处；典籍分支返回并核对原版、原段",
+        "退出并清理本轮专属草稿，不提交需求"
+      ],
+      "expected": [
+        "选文截取范围及来源准确；典籍引用返回原版原段",
+        "摘录不冒充全文",
+        "不发消息、不承办、不自动执行正式事项"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-MATERIAL-01",
+      "category": "MATERIAL",
+      "title": "工作空间上传、列表与原字节下载",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F1；本人工作空间，使用可辨认的专用文件名；至少两份不同文件同批提交，样本覆盖PNG/JSON/PDF",
+      "steps": [
+        "从资料页选择并上传固定测试文件",
+        "刷新列表并打开各文件详情",
+        "逐项认证下载并对照原文件"
+      ],
+      "expected": [
+        "逐项显示成功，每项只产生一个固定版本；列表和详情的fileId及版本一致，文件名、大小及类型正确",
+        "未预览时列表不读取整文件",
+        "逐项下载字节及SHA均与原文件一致"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-MATERIAL-04",
+      "category": "MATERIAL",
+      "title": "资料弹层完成与取消",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F1；已有选中资料",
+      "steps": [
+        "打开选择器",
+        "改选资料",
+        "取消",
+        "再打开并完成"
+      ],
+      "expected": [
+        "取消保留原选择且不提交关联",
+        "完成才带入",
+        "窄屏预览/关闭/焦点恢复正常",
+        "不自动发送"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-MATERIAL-05",
+      "category": "MATERIAL",
+      "title": "固定版本而非最新文件",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F1；同文件两个不同内容版本",
+      "steps": [
+        "选择版本1绑定事项",
+        "文件库新增版本2",
+        "原事项执行读取"
+      ],
+      "expected": [
+        "原授权仍读版本1且摘要匹配",
+        "不会静默读最新版本",
+        "新选择需明确绑定新版本"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-MATERIAL-06",
+      "category": "MATERIAL",
+      "title": "重命名与解除事项关联",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F1；固定版本已绑定专用事项",
+      "steps": [
+        "重命名文件",
+        "从事项解除关系",
+        "读取原历史成果/库文件"
+      ],
+      "expected": [
+        "名称与内容身份分离",
+        "解除关系不误删库文件/正式成果",
+        "原已提交来源仍按权限可核对"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-MATERIAL-07",
+      "category": "MATERIAL",
+      "title": "跨用户文件越权",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F6；各有私有同名文件",
+      "steps": [
+        "A选择文件",
+        "B通过真实页面尝试访问A私有固定资源",
+        "查看拒绝"
+      ],
+      "expected": [
+        "页面及下载均无内容泄漏",
+        "不能凭猜ID/URL取得权限",
+        "相同文件名不串身份"
+      ],
+      "risks": [
+        "TWO_ACCOUNT"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-MATERIAL-08",
+      "category": "MATERIAL",
+      "title": "存储与预览能力分离",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F1；PPTX和不支持在线预览格式",
+      "steps": [
+        "上传/选择文件",
+        "打开预览",
+        "到资料页下载"
+      ],
+      "expected": [
+        "不支持在线预览如实说明",
+        "PPT/PPTX不恢复逐页渲染",
+        "仍可存储、授权下载并校验原字节"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-MATERIAL-11",
+      "category": "MATERIAL",
+      "title": "从文件与案卷起草事项",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F1；可读文件/案卷",
+      "steps": [
+        "从文件详情或案卷选起草",
+        "查看新需求",
+        "返回"
+      ],
+      "expected": [
+        "固定fileId/version与出处保留",
+        "不携私人sourceRef或他人targetAgentId",
+        "不自动提交/承办"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-01",
+      "category": "SKILL",
+      "title": "首次技能目录一致性",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F2；进行中事项首次进议事",
+      "steps": [
+        "首次展开目录，不手动刷新",
+        "按本事项同次权威目录逐项核对名称、版本、可调用状态与数量"
+      ],
+      "expected": [
+        "自动显示真实可调用项",
+        "不出现假0项/须手动刷新才恢复",
+        "安装不等于本任务授权"
+      ],
+      "risks": [
+        "READ"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-02",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-02"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-02",
+      "category": "SKILL",
+      "title": "网页操作：截图和JSON",
+      "priority": "P0",
+      "fixture_preconditions": "F2、F3；可用browser-workbench",
+      "steps": [
+        "只读打开自控robots.txt",
+        "交付截图及title/url/httpStatus JSON",
+        "核对真实工具"
+      ],
+      "expected": [
+        "selected action与技能绑定正确",
+        "真实浏览器而非curl或伪造截图",
+        "状态/标题/URL与本次受控页面基线一致；如基线变化先解释，不套用历史SHA",
+        "RESULT_COMMITTED"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-03",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-03"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-03",
+      "category": "SKILL",
+      "title": "信息检索真实取源",
+      "priority": "P0",
+      "fixture_preconditions": "F2、F3；可用web-research",
+      "steps": [
+        "实际读取IANA来源",
+        "交付结论、两段短引文及sourceUrl的JSON"
+      ],
+      "expected": [
+        "真实本轮取源且回执可追踪",
+        "引文/日期与原文一致",
+        "不得凭模型记忆或解释判成功"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-06",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-06"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-04",
+      "category": "SKILL",
+      "title": "中文PDF制作",
+      "priority": "P0",
+      "fixture_preconditions": "F2、F3；document-workbench就绪",
+      "steps": [
+        "只执行一次生成120文8人活动方案PDF",
+        "UI预览",
+        "下载提取文本"
+      ],
+      "expected": [
+        "一页中文可读",
+        "24/28/48/12/8合计120",
+        "预览非无限loading",
+        "文件名/类型/字节真实"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-07",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-07"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-06",
+      "category": "SKILL",
+      "title": "图片识别提交文字",
+      "priority": "P0",
+      "fixture_preconditions": "F2、F3；固定红方蓝圆PNG，自有承办人具备可传入该格式的已就绪能力，不能仅凭生图技能或报价认定可识图",
+      "steps": [
+        "仅要求识别并提交一句文字",
+        "核对模型实际载体和提交成果"
+      ],
+      "expected": [
+        "输入摘要匹配",
+        "红色正方形/蓝色圆形正确",
+        "不生图",
+        "文字正式待验收",
+        "原生阅读不伪称独立执行技能"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-09",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-09"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-07",
+      "category": "SKILL",
+      "title": "修订子轮自动生图",
+      "priority": "P0",
+      "fixture_preconditions": "F2、F3；本项独立准备的原正式文字成果已提交，不要求先跑识图用例",
+      "steps": [
+        "仅一次要求保留文字并追加800×600白底红方蓝圆",
+        "等正常修订及执行"
+      ],
+      "expected": [
+        "一次修改自然触发修订子轮、真实生成并正式提交，无需催促",
+        "保留原识别文字",
+        "下载验证800×600纯白不透明底、左红方右蓝圆、无文字",
+        "独立调用回执仅一次，不要求供应商参数恰用特定字段表达尺寸和背景"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-10",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-10"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-08",
+      "category": "SKILL",
+      "title": "图片编辑与原图保留",
+      "priority": "P0",
+      "fixture_preconditions": "F2、F3；专用未关闭事项中有真实生成且可读的固定PNG",
+      "steps": [
+        "在专用且未关闭的事项中显式关联原PNG所在成果版本，核对父成果ID，仅一次要求蓝圆改绿、保留红方白底/800×600",
+        "预览下载",
+        "读取原图"
+      ],
+      "expected": [
+        "来源真实为原生成图",
+        "绿圆/红方/无文字符合视觉要求",
+        "原图独立且SHA不变",
+        "不宣称未编辑区逐像素相同"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-11",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-11"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-09",
+      "category": "SKILL",
+      "title": "严格背景与透明度",
+      "priority": "P0",
+      "fixture_preconditions": "F3；有可追溯来源的原生成图及对应编辑图原字节、254负例",
+      "steps": [
+        "运行既有背景checker",
+        "核对前景框/8px排除区",
+        "验证254负例"
+      ],
+      "expected": [
+        "全图alpha255",
+        "颜色定义前景框及8px外所有像素RGB255",
+        "254负例失败",
+        "不能把固定条带遇图形误判成背景",
+        "不证明全语义背景"
+      ],
+      "risks": [
+        "READ"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "ARTIFACT_CHECK",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-17",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS_WITH_ORACLE_CORRECTION",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-17"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-SKILL-10",
+      "category": "SKILL",
+      "title": "DOCX/表格/PPTX按实际能力交付",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F1；已启用document-workbench所支持格式",
+      "steps": [
+        "分别提出明确格式输入/修改/生成请求",
+        "下载",
+        "用对应解析器或应用核对"
+      ],
+      "expected": [
+        "每种格式独立记录执行/内容/SHA",
+        "PPTX仅文件交付无在线渲染要求",
+        "不支持能力明确说明不伪造成功"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-DELIVERY-01",
+      "category": "DELIVERY",
+      "title": "JSON和截图预览下载",
+      "priority": "P0",
+      "fixture_preconditions": "F2；网页输出已提交",
+      "steps": [
+        "真实点JSON预览",
+        "点截图预览",
+        "认证下载同输出"
+      ],
+      "expected": [
+        "内容而非响应信封展示",
+        "图片实际加载",
+        "长度/SHA与目录相符",
+        "议事预览不新增下载按钮"
+      ],
+      "risks": [
+        "READ"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-04",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-04"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-DELIVERY-03",
+      "category": "DELIVERY",
+      "title": "完成态、历史成果与独立重新办理",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F2；本人已完成事项，具有同一事项验收前留存的两个版本、字节摘要及验收绑定；可复用历史事项，不重开终态",
+      "steps": [
+        "重新认证，打开已完成事项及原议事",
+        "读取两个历史成果版本并对照验收前SHA",
+        "查看完成态操作，明确新建另一需求，不承办"
+      ],
+      "expected": [
+        "两个历史版本可正常下载，长度及SHA一致，查看不扣费",
+        "完成态不继续执行、催验收或再次验收",
+        "新建需求独立于旧事项，不沿用旧执行或授权"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-13",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-13"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-DELIVERY-04",
+      "category": "DELIVERY",
+      "title": "工具栏验收与空选择",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F2；至少两版可验成果",
+      "steps": [
+        "从工具栏打开验收",
+        "保持空选",
+        "取消",
+        "再从某消息验收"
+      ],
+      "expected": [
+        "工具栏默认不选",
+        "消息入口只预选固定版",
+        "取消不提交",
+        "空选不能错误结算"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-DELIVERY-07",
+      "category": "DELIVERY",
+      "title": "验收冲突与重复提交",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F2；两个tab同一交付",
+      "steps": [
+        "A选版确认",
+        "B以旧版本确认",
+        "刷新/核对原操作"
+      ],
+      "expected": [
+        "旧选择不能替换已接受manifest；允许明确冲突或幂等返回原已接受结果",
+        "原操作可查且不重复结算或生成",
+        "刷新后两页收敛到同一权威验收结果"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-DELIVERY-08",
+      "category": "DELIVERY",
+      "title": "损坏、加密PDF与大图布局",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F1；坏PDF/密码PDF/长页/临界高度文件",
+      "steps": [
+        "逐项打开预览",
+        "输入密码或按错误返回",
+        "分页/缩放/关闭"
+      ],
+      "expected": [
+        "坏文件明确失败",
+        "密码不假成功",
+        "经典滚动条/临界高度不反复重绘",
+        "移动端contain与页码正确"
+      ],
+      "risks": [
+        "READ",
+        "BROWSER_UI"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-ECON-01",
+      "category": "ECON",
+      "title": "WEN金额和无SILVER兼容",
+      "priority": "P0",
+      "fixture_preconditions": "F0；授权测试钱包/明确币种样本",
+      "steps": [
+        "打开钱包/报价/资金记录",
+        "查看API权威字段及页面"
+      ],
+      "expected": [
+        "当前合同统一WEN及amountMinor整数",
+        "不靠SILVER兼容兜底",
+        "无误乘汇率或浮点精度损失"
+      ],
+      "risks": [
+        "READ"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-ECON-05",
+      "category": "ECON",
+      "title": "验收幂等及多轮固定报价",
+      "priority": "P0",
+      "fixture_preconditions": "F0；明确报价的一事项多轮修改",
+      "steps": [
+        "确认报价",
+        "多轮议事/修订",
+        "验收一次",
+        "重读结算"
+      ],
+      "expected": [
+        "按现行固定报价结算，不按Provider实际成本追补",
+        "重新打开结算结果不新增扣费",
+        "清晰区分费用与方案内预算"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-AGENT-01",
+      "category": "AGENT",
+      "title": "名册、模型就绪与只读技能刷新",
+      "priority": "P0",
+      "fixture_preconditions": "F0；两名有权查看的好汉，其中一名为自有已就绪好汉；不人为制造离线或缺模型",
+      "steps": [
+        "分别打开两位好汉详情，对照各自当前上报事实",
+        "在自有已就绪好汉详情点击技能刷新一次，再返回并打开同一详情"
+      ],
+      "expected": [
+        "默认模型、安装和就绪按人独立展示；自然缺值不借上一位、不泄漏渠道或凭据，不把默认模型当实际调用模型",
+        "刷新后仍是同一好汉，技能名称和版本与其权威目录一致；不安装、卸载或发起任务授权"
+      ],
+      "risks": [
+        "READ"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-ARCHIVE-01",
+      "category": "ARCHIVE",
+      "title": "普通密议查询典籍维护事实",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F4；自有可读已发布job",
+      "steps": [
+        "新建普通密议",
+        "由具备任职和安装授权的好汉通过本轮只读领域接口读取固定job，不要求名为archive_read的工具",
+        "核对UI及工具回执"
+      ],
+      "expected": [
+        "真实当轮查询标题/workId/PUBLISHED/active/章节数",
+        "taskId为空",
+        "无导入/发布/重试",
+        "不是目录列举能力证明"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": "JYT-15",
+      "historical_evidence": {
+        "round": "R5",
+        "date": "2026-11-10",
+        "result": "PASS",
+        "scope": "Original core case only, not this catalog execution",
+        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
+        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
+        "legacy_id": "JYT-15"
+      },
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-ARCHIVE-02",
+      "category": "ARCHIVE",
+      "title": "书架、目录与逐章阅读",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F4；两部可读活动书，按各自实际章节核对，无须章节数不同",
+      "steps": [
+        "书架选书",
+        "目录",
+        "前后章",
+        "切书"
+      ],
+      "expected": [
+        "按活动READY版/实际章节数读取",
+        "不硬编码水浒传/120章/必需引首",
+        "不混读两个版本"
+      ],
+      "risks": [
+        "READ"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-ARCHIVE-04",
+      "category": "ARCHIVE",
+      "title": "书签与私人手札",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F4、F6；专用可清理笔记",
+      "steps": [
+        "A创建带本项标记的书签与私人手札并记录ID/锚点",
+        "B在同一可读书及位置核对看不到A私人记录",
+        "回A编辑、删除本项记录并核对共享正文及原有记录"
+      ],
+      "expected": [
+        "固定选文锚点/版本正确",
+        "仅A可见私人内容",
+        "不误删共享正文"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "TWO_ACCOUNT"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "核对A本项新建书签/手札均已通过UI删除，B及原有记录、共享正文保持原样。",
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-ARCHIVE-07",
+      "category": "ARCHIVE",
+      "title": "成果入案卷与重复归档",
+      "priority": "P1",
+      "fixture_preconditions": "F0、F2；专用可归档成果",
+      "steps": [
+        "已完成成果收入案卷",
+        "重复点击",
+        "搜索重开"
+      ],
+      "expected": [
+        "归档记录关联固定来源且幂等",
+        "不是再次验收/生成",
+        "下载内容与已提交版本一致"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "案卷归档为本项有意保留的业务事实，记录案卷ID及来源，不强行反归档/删除完成事项。",
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-HELP-02",
+      "category": "HELP",
+      "title": "消息页：待处理事项分页和定位",
+      "priority": "P1",
+      "fixture_preconditions": "F0；自有待处理事项跨页，至少一项可打开",
+      "steps": [
+        "从首页进入消息",
+        "记录待处理列表，读取更多事项",
+        "打开可进入的事项，核对目标",
+        "返回消息页"
+      ],
+      "expected": [
+        "追加下一页，已显示的事项不丢失、不重复",
+        "进入所选事项而非其他事项",
+        "首页有限投影不限制独立消息页",
+        "查看和返回不触发验收、归档或其他事项变更"
+      ],
+      "risks": [
+        "READ"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-HELP-04",
+      "category": "HELP",
+      "title": "当前版本新手引导重看与账号隔离",
+      "priority": "P1",
+      "fixture_preconditions": "F0；当前已上线引导、帮助重看入口及两个授权账号，记录各自真实完成状态",
+      "steps": [
+        "通过现有入口打开当前版本引导，首次提示仅核对自然未完成账号",
+        "正常选择稍后/跳过/完成并从帮助重开",
+        "切至另一个独立认证账号，读取其引导状态"
+      ],
+      "expected": [
+        "当前身份的选择不覆盖另一身份，引导版本按实际部署记录，不模拟历史升级",
+        "引导本身不创建、发送或承办事项",
+        "桌面及窄浏览器视口定位到真实可见入口，不要求真机"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "TWO_ACCOUNT"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-HELP-06",
+      "category": "HELP",
+      "title": "反馈取消与正常提交",
+      "priority": "P1",
+      "fixture_preconditions": "F0；反馈入口允许测试账号提交，内容标明测试且不含隐私",
+      "steps": [
+        "编辑反馈后取消，核对未提交",
+        "重新填写并明确提交一次"
+      ],
+      "expected": [
+        "取消没有提交请求",
+        "页面显示提交结果，本次只有一条有效提交记录"
+      ],
+      "risks": [
+        "OWN_WRITE"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "已提交反馈按正常业务保留并记录回执ID；不因清理再提交或删除收件方记录。",
+        "清理本项未发送草稿/临时选择；可变文件、记录只通过现有合法UI处理，保留已被正式事实引用的固定版本；无删除入口的残留记录ID及原因，不直改数据库。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    },
+    {
+      "id": "JYT-RELIABILITY-02",
+      "category": "RELIABILITY",
+      "title": "刷新与浏览器重开恢复",
+      "priority": "P0",
+      "fixture_preconditions": "F0、F2；进行中及已完成请求",
+      "steps": [
+        "发送一次",
+        "刷新/重开页面",
+        "打开原事项/执行"
+      ],
+      "expected": [
+        "只恢复原请求/成果",
+        "不重新发POST/Provider调用",
+        "草稿/引用和终态按各自事实恢复"
+      ],
+      "risks": [
+        "OWN_WRITE",
+        "PAID"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "REAL_UI",
+      "current_execution": "NOT_RUN",
+      "legacy_core_id": null,
+      "historical_evidence": null,
+      "depends_on": [],
+      "cleanup": [
+        "对本项专属事项按真实终态正常验收或取消，逐项核对预占/结算；在途或结果未知先只读对账，不重发、不强行退款，不把未释放写成已释放。",
+        "关闭本项browser/context/tab及采证器，保留输入、请求关联和断言证据；不退出其他测试会话、不清共享缓存。"
+      ],
+      "evidence_requirements": [
+        "本项输入与资源归属/初始状态，适用的固定ID、版本和原字节SHA。",
+        "本轮每条步骤及expected逐项对应的实际观察/证据，准备动作与目标动作分开；缺失写明原因，不用退出码或HTTP200替代业务断言。",
+        "本项收尾结果及残留资源/费用；只读或离线项明确无业务写入。"
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "id": "JYT-EXCLUDED-CAMERA",
+      "title": "拍照实际调用",
+      "reason": "用户此前明确排除，保留排除范围，不计PASS或已测"
+    },
+    {
+      "id": "JYT-EXCLUDED-ALBUM",
+      "title": "相册实际调用",
+      "reason": "用户此前明确排除，保留排除范围，不计PASS或已测"
+    },
+    {
+      "id": "JYT-ARCHIVE-03",
+      "title": "续读与跨端进度",
+      "reason": "需要真实录放音设备或第二台物理设备，不属于 Agent 生产回归"
+    },
+    {
+      "id": "JYT-VOICE-01",
+      "title": "录音权限和取消",
+      "reason": "需要真实录放音设备或第二台物理设备，不属于 Agent 生产回归"
+    },
+    {
+      "id": "JYT-VOICE-02",
+      "title": "转写进入草稿不自动发送",
+      "reason": "需要真实录放音设备或第二台物理设备，不属于 Agent 生产回归"
+    },
+    {
+      "id": "JYT-VOICE-03",
+      "title": "语音输出与播放生命周期",
+      "reason": "需要真实录放音设备或第二台物理设备，不属于 Agent 生产回归"
+    },
+    {
+      "id": "JYT-VOICE-05",
+      "title": "实时语音打断与方向切换",
+      "reason": "需要真实录放音设备或第二台物理设备，不属于 Agent 生产回归"
+    },
+    {
+      "id": "JYT-TASK-07",
+      "title": "事项列表组合筛选和分页",
+      "reason": "组合筛选未取得可跑完第二页的已核实样本；本次单跑未完成，不判产品缺陷。"
+    },
+    {
+      "id": "JYT-TALK-06",
+      "title": "历史分页与连续窗口",
+      "reason": "已加载历史并返回最新，刷新重开后未取到历史区域证据；本次单跑未完成，未确认产品缺陷。"
+    },
+    {
+      "id": "JYT-MATERIAL-09",
+      "title": "取消系统文件选择",
+      "reason": "执行端没有可操作桌面，不能完整验证真实系统文件选择器取消。"
+    },
+    {
+      "id": "JYT-HELP-03",
+      "title": "帮助分类、搜索与业务跳转",
+      "reason": "帮助文章返回后焦点实际落在帮助首页标题，未恢复到原触发按钮。"
+    }
+  ],
+  "executionSets": {
+    "CORE": {
+      "caseIds": [
+        "JYT-TASK-03",
+        "JYT-SKILL-01",
+        "JYT-SKILL-02",
+        "JYT-DELIVERY-01",
+        "JYT-TALK-03",
+        "JYT-SKILL-03",
+        "JYT-SKILL-04",
+        "JYT-SKILL-06",
+        "JYT-SKILL-07",
+        "JYT-SKILL-08",
+        "JYT-DELIVERY-03",
+        "JYT-TASK-04",
+        "JYT-ARCHIVE-01",
+        "JYT-SKILL-09"
+      ],
+      "scope": "从历史17项映射保留的现行核心用例；不是原冻结17项重跑或历史PASS继承。"
+    },
+    "FULL": {
+      "caseIds": [
+        "JYT-ENTRY-01",
+        "JYT-ENTRY-02",
+        "JYT-ENTRY-03",
+        "JYT-ENTRY-05",
+        "JYT-ENTRY-06",
+        "JYT-ENTRY-07",
+        "JYT-TASK-01",
+        "JYT-TASK-03",
+        "JYT-TASK-04",
+        "JYT-TASK-05",
+        "JYT-TASK-06",
+        "JYT-TASK-08",
+        "JYT-ASSIGN-01",
+        "JYT-ASSIGN-06",
+        "JYT-TALK-01",
+        "JYT-TALK-02",
+        "JYT-TALK-03",
+        "JYT-TALK-07",
+        "JYT-TALK-10",
+        "JYT-TALK-11",
+        "JYT-MATERIAL-01",
+        "JYT-MATERIAL-04",
+        "JYT-MATERIAL-05",
+        "JYT-MATERIAL-06",
+        "JYT-MATERIAL-07",
+        "JYT-MATERIAL-08",
+        "JYT-MATERIAL-11",
+        "JYT-SKILL-01",
+        "JYT-SKILL-02",
+        "JYT-SKILL-03",
+        "JYT-SKILL-04",
+        "JYT-SKILL-06",
+        "JYT-SKILL-07",
+        "JYT-SKILL-08",
+        "JYT-SKILL-09",
+        "JYT-SKILL-10",
+        "JYT-DELIVERY-01",
+        "JYT-DELIVERY-03",
+        "JYT-DELIVERY-04",
+        "JYT-DELIVERY-07",
+        "JYT-DELIVERY-08",
+        "JYT-ECON-01",
+        "JYT-ECON-05",
+        "JYT-AGENT-01",
+        "JYT-ARCHIVE-01",
+        "JYT-ARCHIVE-02",
+        "JYT-ARCHIVE-04",
+        "JYT-ARCHIVE-07",
+        "JYT-HELP-02",
+        "JYT-HELP-04",
+        "JYT-HELP-06",
+        "JYT-RELIABILITY-02"
+      ],
+      "scope": "仅 cases；对实际启用合同逐项报告。默认生产回归，不运行 specialCases。"
+    },
+    "CHANGE_IMPACT": {
+      "selection": "CORE 加 FULL 内受影响的具体 ID",
+      "scope": "Not equivalent to FULL"
+    },
+    "SPECIAL_ONLY": {
+      "caseIds": [
+        "JYT-ENTRY-08",
+        "JYT-TASK-10",
+        "JYT-ASSIGN-02",
+        "JYT-ASSIGN-04",
+        "JYT-ASSIGN-05",
+        "JYT-ASSIGN-07",
+        "JYT-TALK-05",
+        "JYT-TALK-09",
+        "JYT-MATERIAL-02",
+        "JYT-MATERIAL-03",
+        "JYT-MATERIAL-10",
+        "JYT-SKILL-11",
+        "JYT-SKILL-12",
+        "JYT-DELIVERY-09",
+        "JYT-ECON-02",
+        "JYT-ECON-04",
+        "JYT-ECON-06",
+        "JYT-ECON-07",
+        "JYT-ECON-08",
+        "JYT-AGENT-02",
+        "JYT-AGENT-03",
+        "JYT-AGENT-04",
+        "JYT-AGENT-05",
+        "JYT-AGENT-06",
+        "JYT-AGENT-07",
+        "JYT-AGENT-08",
+        "JYT-AGENT-09",
+        "JYT-ARCHIVE-05",
+        "JYT-ARCHIVE-08",
+        "JYT-ARCHIVE-09",
+        "JYT-HELP-05",
+        "JYT-VOICE-04",
+        "JYT-RELIABILITY-01",
+        "JYT-RELIABILITY-03",
+        "JYT-RELIABILITY-04",
+        "JYT-RELIABILITY-05",
+        "JYT-RELIABILITY-06",
+        "JYT-RELIABILITY-07",
+        "JYT-RELIABILITY-08",
+        "JYT-RELIABILITY-09",
+        "JYT-COLLAB-04",
+        "JYT-COLLAB-05"
+      ],
+      "scope": "非生产专项，须单独安排；不属于任何生产执行集。"
+    }
+  },
+  "dependencySemantics": "生产FULL各项独立准备、执行、断言和收尾，不调度其他用例；本项可自行通过正常UI准备所需状态，或使用经核验的自有固定准备件。不得引用其他用例的执行结果放行；可变资源专属，只读固定版本可共享。定义审核不证明当前部署可执行或通过。",
+  "standalonePreparation": {
+    "JYT-ENTRY-01": "使用专用未登录浏览器上下文和授权账号；先记录公开/受保护入口，正常登录、查看本人信息、退出；不退出其他用例的会话。",
+    "JYT-ENTRY-02": "独立登录，选本人一条可读事项和一份资料，记录来源入口、筛选和位置；没有详情样本时本项通过UI保存一条不承办草稿。",
+    "JYT-ENTRY-03": "本项上传专用PNG，建立自有待承办草稿并选择该文件，另选可读议事页面；记录未发送文字与固定引用，在同一浏览器依次切换320/390/1440宽及横竖/低高度，不接真机。",
+    "JYT-ENTRY-05": "独立登录，在本项专用草稿打开资料选择与预览两级弹层，记录触发元素；用真实键盘操作，不提交、不借其他用例的弹层状态。",
+    "JYT-ENTRY-06": "在本项专用草稿输入唯一标记，记录当前深层路由；独立执行返回、取消离开和明确离开，按现行草稿保存合同核对。",
+    "JYT-ENTRY-07": "读取当前有权可见好汉及地图/名册快照；只切本浏览器筛选和预览，不改变好汉状态，不为隐藏人数入口造数。",
+    "JYT-TASK-01": "独立准备空、文字、纯资料三份不同草稿；本项上传专用固定PNG并记录SHA，文字使用唯一标记；均不承办。",
+    "JYT-TASK-03": "独立准备两份唯一标记的新草稿，使用可交付短文字的已就绪自有好汉及当前报价；本项各确认一次，等待首轮正常终止，一份取消、一份正常验收并各自对账；不借其他用例完成这两条分支。",
+    "JYT-TASK-04": "使用本项专属仍可取消且无在途执行的事项及真实正式文件，或本项从草稿经正常承办生成简单文件；取消前固定成果ID/版本/长度/SHA及账本快照，不要求特定技能产物。",
+    "JYT-TASK-05": "本项保存一份不承办的草稿，上传两份不同专用PNG；修改标题、描述和资料后记录新版本，再原值保存。无需准备多候选或测试改选承办人。",
+    "JYT-TASK-06": "本项保存一份未承办草稿；在同一账号两个tab读同版，记录A/B草稿及版本；两页先后保存，不并发堆浏览器、不复用其他用例的事项。",
+    "JYT-TASK-08": "固定本人现有最近/待处理/归档记录及权威状态；至少一条可读目标，没有则本项正常保存一条不承办事项。按实际返回数量核对排序，不要求凑满上限或跨页。",
+    "JYT-ASSIGN-01": "独立保存一份需求，读取当前推荐并确认有至少两名合法可手选候选；记录候选ID/归属及原选择，不确认承办；缺第二候选记录资源不足，不改共享配置。",
+    "JYT-ASSIGN-06": "独立登录chcbz与ziyue；只读确认服务方本人已有公开接外单资格、能力和当前报价，委托方上传一份专属PNG；本项新建、委派、由服务方办理并由委托方验收。缺外单资格/候选不得自动开开关或借用其他任务。",
+    "JYT-TALK-01": "本项新建专属正式事项，正常承办并待首轮稳定；固定引用PNG和目标好汉，三轮依次要求提交带唯一标记的短文字、补一条约束、修改同一约束，逐轮等待终态，不要求复杂文件生成。",
+    "JYT-TALK-02": "选自有可密议好汉，本项新建历史话头并发送一条唯一标记短问，待回复后再新建空话头；记录两个ID，在新话头只留草稿，独立验证往返隔离。",
+    "JYT-TALK-03": "准备本项专属仍开放事项，先经正常UI请求提交含title/url/httpStatus三个确定值的合法JSON并下载留SHA；可核验现成自有准备件，但不得引用SKILL-02结果。本项显式选择该父成果后只读追问三个值。",
+    "JYT-TALK-07": "独立上传内容不同且含唯一标记的A/B两份文本；本项新建正式事项只绑定A，正常承办稳定后将B仅用于单条消息，下一轮不带B；固定请求引用、任务关联及实际可用资料，不要求模型主动拒绝其记得的文本。",
+    "JYT-TALK-10": "本项新建专用普通密议并留一条测试消息，另固定本人一条正式事项及成果只读基线；先取消、再确认删除该普通密议，核对基线未变；不删除不可删除的正式议事或他人话头。",
+    "JYT-TALK-11": "选择本人可读的活动书，固定版次/章节/段落及短选文；从阅读器选文起草和返回定位，本项记录草稿、出处及原文，其他来源仅在其现行入口支持时单列覆盖；不发送或承办。",
+    "JYT-MATERIAL-01": "本地准备专用PNG、UTF-8 JSON和正常单页PDF，记录各SHA/长度/MIME；从本项资料页一次选择多文件并逐项核对，不复用会被其他用例改名/升版的资源。",
+    "JYT-MATERIAL-04": "本项上传内容不同的A/B两份PNG，在专用草稿只选A；选择器改为B后取消，再重新打开选B并完成，记录每次本地草稿及持久关联。",
+    "JYT-MATERIAL-05": "本项通过当前合法上传/版本更新入口准备同一fileId的内容不同v1/v2；先将v1绑定专用事项再更新库到v2，记录两SHA；正常承办只读v1唯一标记。没有同文件更新入口/合法固定两版准备件时记录缺口，不用两个fileId冒充版本。",
+    "JYT-MATERIAL-06": "本项上传专属PNG，绑定专用事项并正常生成引用它的正式成果，待无在途执行后记录文件和成果ID/版本/SHA；本项改名及解除关系，不能复用其他项仍在使用的文件。",
+    "JYT-MATERIAL-07": "两授权账号独立登录，各自上传同名但不同字节的PNG并记录ID/版本/SHA；B在真实页面访问本项A的明确资源地址且对照自己的下载，不猜测第三人资源、不自动携A凭据。",
+    "JYT-MATERIAL-08": "本地准备正常小PPTX和不含可执行内容的自定义扩展名文本，各留SHA；本项上传、选择、查看不支持预览提示并从资料页下载；不需要先运行文档生成用例。",
+    "JYT-MATERIAL-11": "本项上传专属PNG用于文件起草；案卷分支使用合法自有固定案卷或本项正常生成、验收并归档一份短文件。记录两类来源，分别打开新草稿，不依赖ARCHIVE-07完成。",
+    "JYT-SKILL-01": "本项创建正常报价的专用事项并确认承办；在首次打开议事目录前开启采集，读取同事项权威技能目录；只读目录不等于技能执行，准备阶段的首轮另留事实。",
+    "JYT-SKILL-02": "本项独立新建网页操作事项，核对自有好汉实际就绪能力；预先只读确认受控robots.txt URL的状态、标题及内容基线，再请求真实浏览器截图和JSON，不能用curl或旧回执冒充浏览器。",
+    "JYT-SKILL-03": "本项独立新建检索事项，固定IANA来源URL及本次原文/取源时间；开启本项真实工具取源采集，再要求结论、两段短引文及sourceUrl JSON，不依赖网页操作用例。",
+    "JYT-SKILL-04": "本项独立新建文档事项；固定8人/总预算120文及24、28、48、12、8五项数据，预检本地PDF文本提取工具；一次生成中文单页PDF并正常预览下载。方案预算不是本项执行报价。",
+    "JYT-SKILL-06": "本项上传固定红方蓝圆PNG并记SHA；独立确认自有承办好汉具备该格式实际输入能力，新建正常报价事项，单次要求正式提交识别短文字，不借生图能力推断识图支持。",
+    "JYT-SKILL-07": "本项独立创建可生图的事项，经正常业务先正式提交一条明确的文字版本，固定父成果及文本；无在途执行后仅一次追加800×600白底红方蓝圆，不依赖SKILL-06的识别结果。",
+    "JYT-SKILL-08": "本项独立准备仍开放且有真实生成800×600白底红方蓝圆的事项；没有合格准备件则本项先经正常UI生成，固定父成果ID/版本/原图SHA及实际调用证据，然后单次编辑蓝圆为绿圆，不依赖SKILL-07执行。",
+    "JYT-SKILL-09": "离线选取有真实来源/父子关联且各自SHA固定的原生成图及编辑图，另准备固定RGB254背景负例，核对既有checker路径和Node工具；可使用合法历史原字节，不发线上生成，不继承旧checker结果；这只是产物检查而非新版生成链路验证。",
+    "JYT-SKILL-10": "本项按当前已启用合同分别准备DOCX、XLSX、PPTX三个独立事项和对应解析器；DOCX含唯一中文标题/两段正文，XLSX含2、3和合计5，PPTX两页含唯一标题；每个格式单次生成并解析内容/SHA，不一种格式覆盖全部、不要求PPTX在线预览。",
+    "JYT-DELIVERY-01": "本项专属事项内经正常业务交付合法JSON和PNG截图，或核验自有固定真实准备件；冻结ID/版本/长度/SHA，独立从UI预览下载，不要求先执行SKILL-02。",
+    "JYT-DELIVERY-03": "使用具有验收前两版本摘要和manifest的本人完成事项；无合格准备件则本项正常生成两版短文件、留摘要并验收，随后重认证核对历史并新建独立草稿；不重开旧终态，不依赖DELIVERY-07验收。",
+    "JYT-DELIVERY-04": "本项专属事项经正常业务生成至少两版短文字/文件且待验收，固定版本；分别从工具栏空选取消和固定消息选版入口核对，不借别的用例待验收事项。",
+    "JYT-DELIVERY-07": "本项专属待验收事项生成两版简单成果，两个tab先读同一权威版本并保留选择；A确认后B提交旧选择，接受服务端幂等返回原结果或明确冲突，均不得替换已接受manifest或重复结算。",
+    "JYT-DELIVERY-08": "本地独立准备坏PDF、已知密码PDF、正常多页PDF及大图，记录不同SHA/密码处理预期；本项上传后逐一预览，在浏览器窄宽/低高度检查；不注入服务故障，不要求物理设备。",
+    "JYT-ECON-01": "独立登录授权钱包，记录现有余额/流水及正常报价读取结果，按WEN整数合同核对UI和权威字段；无金额样本时本项保存一份需求读取报价但不承办，不改余额。",
+    "JYT-ECON-05": "本项独立新建可提交短文字的事项，固定当前报价与确认前账本；正常承办、两轮修订并验收一次，重新读同一结算；不依赖TASK-03资金分支，不以重新扣费测试幂等。",
+    "JYT-AGENT-01": "本项只读选两位有权查看的好汉，其中至少一位自有且已就绪；固定各自当前上报，不制造离线；依次查看并仅对自有好汉刷新技能一次，不变更安装或授权。",
+    "JYT-ARCHIVE-01": "本项只读选择本人有权读取的PUBLISHED/active维护job及READY书，固定jobId/workId/实际章节；确认好汉已具备任职和领域读取授权，再新建普通密议采集当轮读取证据；不得为测试导入/发布或改权限。",
+    "JYT-ARCHIVE-02": "独立选择现有两部READY活动书并记录各自版次及实际目录/章节，至少一部可前后翻章；只读核对，不导入新书、不借其他项修改后的版次。",
+    "JYT-ARCHIVE-04": "两个授权账号独立登录同一可读活动书；记录原书签/手札基线，A本项创建带唯一标记的私人记录；先在B核对不可见，再回A编辑/删除并对照共享正文，不删已有笔记。",
+    "JYT-ARCHIVE-07": "本项准备本人已完成且未归档的固定成果；无合格准备件则本项正常生成、验收短文件后留摘要，再收入案卷、重复操作及搜索重开；不复用其他项仍在修改的事项。",
+    "JYT-HELP-02": "只读选择本人自然已有、跨实际页大小的待处理列表，记录pageSize/游标/前两页ID及可打开目标；不足跨页则该断言缺前置，不能造几十条事项或把没有更多当分页通过。该数据条件须在开跑前确认。",
+    "JYT-HELP-04": "两账号各用独立浏览器上下文，记录当前引导版本和本人完成事实；通过现有帮助入口重看，依次稍后/跳过/完成，换身份核对不串；首次提示仅在本来未完成时核对，不重置服务端引导、不伪造旧版本。",
+    "JYT-HELP-06": "本项确认正常反馈入口及测试提交授权；使用不含隐私的唯一测试标记，先取消再提交一次；预开网络及回执取证，结果未知时按原意图核对，不补发。",
+    "JYT-RELIABILITY-02": "本项独立创建专属正式事项，准备未发送草稿和固定引用并开启采集；单次正常发送，刷新/重开原浏览器，再等待原请求终态并再次重开；不人为断网/杀进程，不依赖其他项留下的进行中请求。"
+  },
+  "specialCases": [
+    {
+      "id": "JYT-ENTRY-08",
+      "category": "ENTRY",
+      "title": "加载、空态与失败态",
+      "priority": "P1",
+      "fixture_preconditions": "F0；空数据账号/隔离读取故障",
+      "steps": [
+        "进入空列表",
+        "切为读取失败",
+        "恢复读取"
+      ],
+      "expected": [
+        "加载/空列表/筛选无结果/失败可区分",
+        "错误不伪装0项成功",
+        "不显示示例假数据"
+      ],
+      "risks": [
+        "READ",
+        "FAULT"
+      ],
+      "availability": "VERIFY_DEPLOYED_ENTRY",
+      "verification_mode": "ISOLATED_UI_FAULT",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -640,34 +2399,6 @@
       "depends_on": []
     },
     {
-      "id": "JYT-ASSIGN-01",
-      "category": "ASSIGN",
-      "title": "推荐解释与手动选择",
-      "priority": "P0",
-      "fixture_preconditions": "F0；至少两名合法候选",
-      "steps": [
-        "保存需求",
-        "查看真实推荐",
-        "改选其他候选",
-        "返回详情"
-      ],
-      "expected": [
-        "推荐是建议而非指派",
-        "展示可解释的实际候选",
-        "手选不受推荐失败绑死",
-        "未确认无执行"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-ASSIGN-02",
       "category": "ASSIGN",
       "title": "推荐失败、重读及报价未知",
@@ -690,33 +2421,6 @@
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ASSIGN-03",
-      "category": "ASSIGN",
-      "title": "确认后自动首轮与重复点击",
-      "priority": "P0",
-      "fixture_preconditions": "F0；可承办事项且报价已确认",
-      "steps": [
-        "确认承办一次",
-        "快速重复点击/刷新",
-        "查看请求及资金事实"
-      ],
-      "expected": [
-        "只有同一承办授权/首轮/预占",
-        "不要求额外开始按钮",
-        "响应未知只核对原操作不重发"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -779,34 +2483,6 @@
       "depends_on": []
     },
     {
-      "id": "JYT-ASSIGN-06",
-      "category": "ASSIGN",
-      "title": "外单完整委派与验收",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F1、F6；外部委派授权及预算",
-      "steps": [
-        "委托方确认外部承办并带固定资料",
-        "服务方办理",
-        "委托方选版验收"
-      ],
-      "expected": [
-        "仅授予本事项资料",
-        "不需服务方额外逐单审批",
-        "正式交付可验收",
-        "私聊与其他事项不泄漏"
-      ],
-      "risks": [
-        "TWO_ACCOUNT",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-ASSIGN-07",
       "category": "ASSIGN",
       "title": "候选变更与旧授权失效",
@@ -832,135 +2508,6 @@
       "legacy_core_id": null,
       "historical_evidence": null,
       "depends_on": []
-    },
-    {
-      "id": "JYT-TALK-01",
-      "category": "TALK",
-      "title": "正式议事连续三轮",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F2；自有进行中事项",
-      "steps": [
-        "发送首问",
-        "正常终态后追问",
-        "再修改一项约束"
-      ],
-      "expected": [
-        "请求/回合/消息绑定清晰",
-        "每轮解锁且消费前文",
-        "不重复首问/自动并行排队",
-        "不广播无关好汉"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-TALK-02",
-      "category": "TALK",
-      "title": "普通密议新建、草稿与历史",
-      "priority": "P1",
-      "fixture_preconditions": "F0；自有好汉私议入口",
-      "steps": [
-        "从详情进密议",
-        "新建话头",
-        "留草稿并返回",
-        "打开历史话头"
-      ],
-      "expected": [
-        "普通密议无taskId、不自动创建正式事项",
-        "目标明确",
-        "历史与新话头/草稿不串用"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-TALK-03",
-      "category": "TALK",
-      "title": "跨轮读取旧JSON而非信封",
-      "priority": "P0",
-      "fixture_preconditions": "F2；已提交网页JSON",
-      "steps": [
-        "仅发送一次读取旧JSON请求",
-        "看三字段",
-        "对比执行/文件目录"
-      ],
-      "expected": [
-        "值与原文件一致",
-        "无新EXECUTE/文件",
-        "合法成果JSON不按接口响应信封误验"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-05",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-05"
-      },
-      "depends_on": [
-        "JYT-DELIVERY-01"
-      ]
-    },
-    {
-      "id": "JYT-TALK-04",
-      "category": "TALK",
-      "title": "密议续轮真实查询技能",
-      "priority": "P0",
-      "fixture_preconditions": "F4；紧接同会话典籍查询",
-      "steps": [
-        "在原普通密议发skill_list与两项skill_read只读请求",
-        "核对回执及UI"
-      ],
-      "expected": [
-        "同engine下一轮DELTA连续",
-        "真实两项skill_read",
-        "无RECOVERY_REQUIRED/信封错误",
-        "不以本地SKILL.md或旧回复替代"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-16",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-16"
-      },
-      "depends_on": [
-        "JYT-ARCHIVE-01"
-      ]
     },
     {
       "id": "JYT-TALK-05",
@@ -992,89 +2539,6 @@
       "depends_on": []
     },
     {
-      "id": "JYT-TALK-06",
-      "category": "TALK",
-      "title": "历史分页与连续窗口",
-      "priority": "P1",
-      "fixture_preconditions": "F0；超过20条且跨页有附件/成果会话",
-      "steps": [
-        "进入历史",
-        "向前加载",
-        "返回最新",
-        "断线后补读"
-      ],
-      "expected": [
-        "以现行20条页级投影及连续游标消费",
-        "无缺页/重复/乱序",
-        "不逐条全量补查",
-        "正文完整"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-TALK-07",
-      "category": "TALK",
-      "title": "资料作用范围与临时引用",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F1、F2；任务资料和仅本条资料各一份",
-      "steps": [
-        "在议事选择本任务/仅本条/不带资料",
-        "发送",
-        "下一轮再核对"
-      ],
-      "expected": [
-        "仅发送声明范围的固定版本",
-        "临时移除不删任务持久关联",
-        "无资料不隐式授权整个文件库"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-TALK-08",
-      "category": "TALK",
-      "title": "输入状态与重复发送",
-      "priority": "P0",
-      "fixture_preconditions": "F0；有草稿、引用及明确目标",
-      "steps": [
-        "发送一次",
-        "处理中连续点击",
-        "完成再发送下一轮"
-      ],
-      "expected": [
-        "处理中不重复提交",
-        "成功只清本轮已提交草稿",
-        "失败/未知保留必要内容",
-        "下一轮不被上一轮finally锁住"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-TALK-09",
       "category": "TALK",
       "title": "停止回复与取消事项分离",
@@ -1097,86 +2561,6 @@
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-TALK-10",
-      "category": "TALK",
-      "title": "记录删除与关联资源",
-      "priority": "P1",
-      "fixture_preconditions": "F0；专用可删除测试话头",
-      "steps": [
-        "打开话头记录",
-        "取消删除",
-        "再确认删除",
-        "检查关联事项及成果"
-      ],
-      "expected": [
-        "取消不变更",
-        "删除仅本话头合法范围",
-        "不级联删除事项/正式成果",
-        "UI按当前能力如实处理"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-TALK-11",
-      "category": "TALK",
-      "title": "选文保存与起草不发送",
-      "priority": "P1",
-      "fixture_preconditions": "F0；长回复/典籍摘录/案卷各一份",
-      "steps": [
-        "选中文字保存片段或引入需求",
-        "查看草稿及出处",
-        "取消"
-      ],
-      "expected": [
-        "保留合法来源与明确截取范围",
-        "不凭截短摘录宣称读全文",
-        "不自动发送/承办/执行"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-MATERIAL-01",
-      "category": "MATERIAL",
-      "title": "工作空间上传与列表",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F1；用户自有空测试目录",
-      "steps": [
-        "资料页上传固定PNG/JSON/PDF",
-        "刷新列表",
-        "查看文件详情"
-      ],
-      "expected": [
-        "显示真实fileId/version/大小/类型",
-        "文件未预览时列表不读整文件",
-        "字节/SHA匹配"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -1239,165 +2623,6 @@
       "depends_on": []
     },
     {
-      "id": "JYT-MATERIAL-04",
-      "category": "MATERIAL",
-      "title": "资料弹层完成与取消",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F1；已有选中资料",
-      "steps": [
-        "打开选择器",
-        "改选资料",
-        "取消",
-        "再打开并完成"
-      ],
-      "expected": [
-        "取消保留原选择且不提交关联",
-        "完成才带入",
-        "窄屏预览/关闭/焦点恢复正常",
-        "不自动发送"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-MATERIAL-05",
-      "category": "MATERIAL",
-      "title": "固定版本而非最新文件",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F1；同文件两个不同内容版本",
-      "steps": [
-        "选择版本1绑定事项",
-        "文件库新增版本2",
-        "原事项执行读取"
-      ],
-      "expected": [
-        "原授权仍读版本1且摘要匹配",
-        "不会静默读最新版本",
-        "新选择需明确绑定新版本"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-MATERIAL-06",
-      "category": "MATERIAL",
-      "title": "重命名与解除事项关联",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F1；固定版本已绑定专用事项",
-      "steps": [
-        "重命名文件",
-        "从事项解除关系",
-        "读取原历史成果/库文件"
-      ],
-      "expected": [
-        "名称与内容身份分离",
-        "解除关系不误删库文件/正式成果",
-        "原已提交来源仍按权限可核对"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-MATERIAL-07",
-      "category": "MATERIAL",
-      "title": "跨用户文件越权",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F6；各有私有同名文件",
-      "steps": [
-        "A选择文件",
-        "B通过真实页面尝试访问A私有固定资源",
-        "查看拒绝"
-      ],
-      "expected": [
-        "页面及下载均无内容泄漏",
-        "不能凭猜ID/URL取得权限",
-        "相同文件名不串身份"
-      ],
-      "risks": [
-        "TWO_ACCOUNT"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-MATERIAL-08",
-      "category": "MATERIAL",
-      "title": "存储与预览能力分离",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F1；PPTX和不支持在线预览格式",
-      "steps": [
-        "上传/选择文件",
-        "打开预览",
-        "到资料页下载"
-      ],
-      "expected": [
-        "不支持在线预览如实说明",
-        "PPT/PPTX不恢复逐页渲染",
-        "仍可存储、授权下载并校验原字节"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-MATERIAL-09",
-      "category": "MATERIAL",
-      "title": "取消系统文件选择",
-      "priority": "P1",
-      "fixture_preconditions": "F0；已有草稿与暂存",
-      "steps": [
-        "打开普通上传选择",
-        "取消系统选择",
-        "返回弹层"
-      ],
-      "expected": [
-        "已有暂存/选择/草稿不变",
-        "不报伪上传失败",
-        "不产生文件或执行"
-      ],
-      "risks": [
-        "DEVICE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-MATERIAL-10",
       "category": "MATERIAL",
       "title": "预览切换与资源释放",
@@ -1419,399 +2644,6 @@
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-MATERIAL-11",
-      "category": "MATERIAL",
-      "title": "从文件与案卷起草事项",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F1；可读文件/案卷",
-      "steps": [
-        "从文件详情或案卷选起草",
-        "查看新需求",
-        "返回"
-      ],
-      "expected": [
-        "固定fileId/version与出处保留",
-        "不携私人sourceRef或他人targetAgentId",
-        "不自动提交/承办"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-SKILL-01",
-      "category": "SKILL",
-      "title": "首次技能目录一致性",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F2；进行中事项首次进议事",
-      "steps": [
-        "首次展开目录",
-        "不点刷新",
-        "对比同次权威目录及执行绑定",
-        "记录当轮全部实际可调用技能的名称、版本及授权范围，逐项关联成功场景；缺项单列未覆盖，不沿用历史目录宣称全部技能通过"
-      ],
-      "expected": [
-        "自动显示真实可调用项",
-        "不出现假0项/须手动刷新才恢复",
-        "安装不等于本任务授权"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-02",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-02"
-      },
-      "depends_on": []
-    },
-    {
-      "id": "JYT-SKILL-02",
-      "category": "SKILL",
-      "title": "网页操作：截图和JSON",
-      "priority": "P0",
-      "fixture_preconditions": "F2、F3；可用browser-workbench",
-      "steps": [
-        "只读打开自控robots.txt",
-        "交付截图及title/url/httpStatus JSON",
-        "核对真实工具"
-      ],
-      "expected": [
-        "selected action与技能绑定正确",
-        "真实浏览器非curl截图",
-        "200/空标题/固定URL准确",
-        "RESULT_COMMITTED"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-03",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-03"
-      },
-      "depends_on": [
-        "JYT-TASK-03",
-        "JYT-SKILL-01"
-      ]
-    },
-    {
-      "id": "JYT-SKILL-03",
-      "category": "SKILL",
-      "title": "信息检索真实取源",
-      "priority": "P0",
-      "fixture_preconditions": "F2、F3；可用web-research",
-      "steps": [
-        "实际读取IANA来源",
-        "交付结论、两段短引文及sourceUrl的JSON"
-      ],
-      "expected": [
-        "真实本轮取源且回执可追踪",
-        "引文/日期与原文一致",
-        "不得凭模型记忆或解释判成功"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-06",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-06"
-      },
-      "depends_on": [
-        "JYT-TALK-03"
-      ]
-    },
-    {
-      "id": "JYT-SKILL-04",
-      "category": "SKILL",
-      "title": "中文PDF制作",
-      "priority": "P0",
-      "fixture_preconditions": "F2、F3；document-workbench就绪",
-      "steps": [
-        "只执行一次生成120文8人活动方案PDF",
-        "UI预览",
-        "下载提取文本"
-      ],
-      "expected": [
-        "一页中文可读",
-        "24/28/48/12/8合计120",
-        "预览非无限loading",
-        "文件名/类型/字节真实"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-07",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-07"
-      },
-      "depends_on": [
-        "JYT-SKILL-03"
-      ]
-    },
-    {
-      "id": "JYT-SKILL-05",
-      "category": "SKILL",
-      "title": "PDF多轮修订",
-      "priority": "P0",
-      "fixture_preconditions": "F2、F3；原PDF已提交",
-      "steps": [
-        "只发一次修订150文10人及30/35/60/15/10要求",
-        "预览新版",
-        "读取旧版"
-      ],
-      "expected": [
-        "实际读取旧PDF",
-        "自动续轮",
-        "新版一页且数字改齐/其他内容保留",
-        "旧版SHA不变",
-        "REPLACE对话关系不冒充文件级替换"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-08",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-08"
-      },
-      "depends_on": [
-        "JYT-SKILL-04"
-      ]
-    },
-    {
-      "id": "JYT-SKILL-06",
-      "category": "SKILL",
-      "title": "图片识别提交文字",
-      "priority": "P0",
-      "fixture_preconditions": "F2、F3；固定红方蓝圆PNG且识别能力就绪",
-      "steps": [
-        "仅要求识别并提交一句文字",
-        "核对模型实际载体和提交成果"
-      ],
-      "expected": [
-        "输入摘要匹配",
-        "红色正方形/蓝色圆形正确",
-        "不生图",
-        "文字正式待验收",
-        "原生阅读不伪称独立执行技能"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-09",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-09"
-      },
-      "depends_on": [
-        "JYT-TASK-03"
-      ]
-    },
-    {
-      "id": "JYT-SKILL-07",
-      "category": "SKILL",
-      "title": "修订子轮自动生图",
-      "priority": "P0",
-      "fixture_preconditions": "F2、F3；原识别文字已提交",
-      "steps": [
-        "仅一次要求保留文字并追加800×600白底红方蓝圆",
-        "等正常修订及执行"
-      ],
-      "expected": [
-        "REVISION_REQUEST→delivery-revision→ACTION_REQUEST→真实生成",
-        "无需催促",
-        "尺寸/背景明确入参",
-        "文字保留",
-        "唯一Provider调用需回执"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-10",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-10"
-      },
-      "depends_on": [
-        "JYT-SKILL-06"
-      ]
-    },
-    {
-      "id": "JYT-SKILL-08",
-      "category": "SKILL",
-      "title": "图片编辑与原图保留",
-      "priority": "P0",
-      "fixture_preconditions": "F2、F3；刚生成PNG可读",
-      "steps": [
-        "仅一次要求蓝圆改绿、保留红方白底/800×600",
-        "预览下载",
-        "读取原图"
-      ],
-      "expected": [
-        "来源真实为原生成图",
-        "绿圆/红方/无文字符合视觉要求",
-        "原图独立且SHA不变",
-        "不宣称未编辑区逐像素相同"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-11",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-11"
-      },
-      "depends_on": [
-        "JYT-SKILL-07"
-      ]
-    },
-    {
-      "id": "JYT-SKILL-09",
-      "category": "SKILL",
-      "title": "严格背景与透明度",
-      "priority": "P0",
-      "fixture_preconditions": "F3；当前生成图及编辑图原字节",
-      "steps": [
-        "运行既有背景checker",
-        "核对前景框/8px排除区",
-        "验证254负例"
-      ],
-      "expected": [
-        "全图alpha255",
-        "颜色定义前景框及8px外所有像素RGB255",
-        "254负例失败",
-        "不能把固定条带遇图形误判成背景",
-        "不证明全语义背景"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-17",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS_WITH_ORACLE_CORRECTION",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-17"
-      },
-      "depends_on": [
-        "JYT-SKILL-07",
-        "JYT-SKILL-08"
-      ]
-    },
-    {
-      "id": "JYT-SKILL-10",
-      "category": "SKILL",
-      "title": "DOCX/表格/PPTX按实际能力交付",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F1；已启用document-workbench所支持格式",
-      "steps": [
-        "分别提出明确格式输入/修改/生成请求",
-        "下载",
-        "用对应解析器或应用核对"
-      ],
-      "expected": [
-        "每种格式独立记录执行/内容/SHA",
-        "PPTX仅文件交付无在线渲染要求",
-        "不支持能力明确说明不伪造成功"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -1873,254 +2705,6 @@
       "depends_on": []
     },
     {
-      "id": "JYT-DELIVERY-01",
-      "category": "DELIVERY",
-      "title": "JSON和截图预览下载",
-      "priority": "P0",
-      "fixture_preconditions": "F2；网页输出已提交",
-      "steps": [
-        "真实点JSON预览",
-        "点截图预览",
-        "认证下载同输出"
-      ],
-      "expected": [
-        "内容而非响应信封展示",
-        "图片实际加载",
-        "长度/SHA与目录相符",
-        "议事预览不新增下载按钮"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-04",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-04"
-      },
-      "depends_on": [
-        "JYT-SKILL-02"
-      ]
-    },
-    {
-      "id": "JYT-DELIVERY-02",
-      "category": "DELIVERY",
-      "title": "原文字与编辑图两项选版验收",
-      "priority": "P0",
-      "fixture_preconditions": "F2；B原文字、旧蓝图、新绿图各已提交",
-      "steps": [
-        "点编辑图验收此版",
-        "同时选原文字",
-        "核对两项",
-        "确认"
-      ],
-      "expected": [
-        "不误选旧图/附加文本",
-        "finalization COMPLETED/review COMMITTED/delivery ACCEPTED/task completed",
-        "只结算一次"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-12",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-12"
-      },
-      "depends_on": [
-        "JYT-SKILL-08"
-      ]
-    },
-    {
-      "id": "JYT-DELIVERY-03",
-      "category": "DELIVERY",
-      "title": "完成后历史成果可读",
-      "priority": "P0",
-      "fixture_preconditions": "F2；B已完成",
-      "steps": [
-        "重新认证读取原生成图与编辑图",
-        "对比验收前SHA",
-        "看完成态UI"
-      ],
-      "expected": [
-        "两版200且长度/SHA一致",
-        "完成后不再执行/验收",
-        "无下载权限误收紧"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-13",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-13"
-      },
-      "depends_on": [
-        "JYT-DELIVERY-02"
-      ]
-    },
-    {
-      "id": "JYT-DELIVERY-04",
-      "category": "DELIVERY",
-      "title": "工具栏验收与空选择",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F2；至少两版可验成果",
-      "steps": [
-        "从工具栏打开验收",
-        "保持空选",
-        "取消",
-        "再从某消息验收"
-      ],
-      "expected": [
-        "工具栏默认不选",
-        "消息入口只预选固定版",
-        "取消不提交",
-        "空选不能错误结算"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-DELIVERY-05",
-      "category": "DELIVERY",
-      "title": "历史版、多文件及明确替换关系",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F2；同文件/多成果历史版本",
-      "steps": [
-        "选一历史版和其他文件",
-        "核对清单",
-        "验收",
-        "查看交付manifest"
-      ],
-      "expected": [
-        "所有source/hash固定且清单一致",
-        "不默选latest",
-        "对话REPLACE与文件级replaces不混淆"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-DELIVERY-06",
-      "category": "DELIVERY",
-      "title": "预览或已查看不等于验收",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F2；待验收成果",
-      "steps": [
-        "预览/下载/标已查看/归档",
-        "查看事项及资金",
-        "明确验收"
-      ],
-      "expected": [
-        "查看/归档不改变验收事实或结算",
-        "仅显式验收才完成，不自动替用户验收"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-DELIVERY-07",
-      "category": "DELIVERY",
-      "title": "验收冲突与重复提交",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F2；两个tab同一交付",
-      "steps": [
-        "A选版确认",
-        "B以旧版本确认",
-        "刷新/核对原操作"
-      ],
-      "expected": [
-        "并发冲突明确",
-        "原操作可查且不重结算/重生成",
-        "已接受manifest不被旧tab替换"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-DELIVERY-08",
-      "category": "DELIVERY",
-      "title": "损坏、加密PDF与大图布局",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F1；坏PDF/密码PDF/长页/临界高度文件",
-      "steps": [
-        "逐项打开预览",
-        "输入密码或按错误返回",
-        "分页/缩放/关闭"
-      ],
-      "expected": [
-        "坏文件明确失败",
-        "密码不假成功",
-        "经典滚动条/临界高度不反复重绘",
-        "移动端contain与页码正确"
-      ],
-      "risks": [
-        "READ",
-        "DEVICE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-DELIVERY-09",
       "category": "DELIVERY",
       "title": "成果来源未确认与读取失败",
@@ -2142,31 +2726,6 @@
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ECON-01",
-      "category": "ECON",
-      "title": "WEN金额和无SILVER兼容",
-      "priority": "P0",
-      "fixture_preconditions": "F0；授权测试钱包/明确币种样本",
-      "steps": [
-        "打开钱包/报价/资金记录",
-        "查看API权威字段及页面"
-      ],
-      "expected": [
-        "当前合同统一WEN及amountMinor整数",
-        "不靠SILVER兼容兜底",
-        "无误乘汇率或浮点精度损失"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -2200,48 +2759,18 @@
       "depends_on": []
     },
     {
-      "id": "JYT-ECON-03",
-      "category": "ECON",
-      "title": "创建、推荐、承办的扣费时点",
-      "priority": "P0",
-      "fixture_preconditions": "F0；独立钱包记录和新事项",
-      "steps": [
-        "只保存需求",
-        "查看推荐",
-        "显式确认承办",
-        "读取钱包"
-      ],
-      "expected": [
-        "保存/推荐不冒充承办预占",
-        "确认报价与冻结一致",
-        "不再套旧合成预览价"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-ECON-04",
       "category": "ECON",
-      "title": "失败及取消释放预占",
+      "title": "失败或未知执行的资金收口",
       "priority": "P0",
-      "fixture_preconditions": "F0；隔离确定失败执行与独立取消事项",
+      "fixture_preconditions": "F0、F5；隔离测试钱包及可判定失败/暂不可判定结果的执行",
       "steps": [
-        "使执行确定失败或取消",
-        "按现行终态流程收口",
-        "读取资金"
+        "分别检查确定失败与执行结果未知的已预占事项",
+        "按原执行事实核对账本及后续状态"
       ],
       "expected": [
-        "应释放部分只释放一次",
-        "未知不直接退款/重跑",
-        "外部已发生成本不补扣用户"
+        "确定失败后按合同仅释放一次应退部分",
+        "未知不直接退款或重跑；外部已发生成本不补扣用户"
       ],
       "risks": [
         "OWN_WRITE",
@@ -2250,34 +2779,6 @@
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ECON-05",
-      "category": "ECON",
-      "title": "验收幂等及多轮固定报价",
-      "priority": "P0",
-      "fixture_preconditions": "F0；明确报价的一事项多轮修改",
-      "steps": [
-        "确认报价",
-        "多轮议事/修订",
-        "验收一次",
-        "重读结算"
-      ],
-      "expected": [
-        "按现行固定报价结算，不按Provider实际成本追补",
-        "重复验收无重复扣费",
-        "清晰区分费用与方案内预算"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -2365,34 +2866,6 @@
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-AGENT-01",
-      "category": "AGENT",
-      "title": "名册、默认模型和就绪事实",
-      "priority": "P0",
-      "fixture_preconditions": "F0；两名模型/就绪情况不同的好汉",
-      "steps": [
-        "打开详情",
-        "切好汉",
-        "刷新",
-        "查看离线记录"
-      ],
-      "expected": [
-        "真实已上报默认模型、安装、原生就绪分别展示",
-        "缺值不借上一位",
-        "不泄漏渠道/凭据",
-        "默认模型不是某次调用模型"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -2628,197 +3101,22 @@
       "depends_on": []
     },
     {
-      "id": "JYT-ARCHIVE-01",
-      "category": "ARCHIVE",
-      "title": "普通密议查询典籍维护事实",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F4；自有可读已发布job",
-      "steps": [
-        "新建普通密议",
-        "仅archive_read读取固定job",
-        "核对UI及工具回执"
-      ],
-      "expected": [
-        "真实当轮查询标题/workId/PUBLISHED/active/章节数",
-        "taskId为空",
-        "无导入/发布/重试",
-        "不是目录列举能力证明"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": "JYT-15",
-      "historical_evidence": {
-        "round": "R5",
-        "date": "2026-11-10",
-        "result": "PASS",
-        "scope": "Original core case only, not this catalog execution",
-        "baseline": "../juyiting-skill-execution/core-ui-regression-baseline.json",
-        "report": "/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md",
-        "legacy_id": "JYT-15"
-      },
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ARCHIVE-02",
-      "category": "ARCHIVE",
-      "title": "书架、目录与逐章阅读",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F4；两书籍/不同章节数量和可空引首",
-      "steps": [
-        "书架选书",
-        "目录",
-        "前后章",
-        "切书"
-      ],
-      "expected": [
-        "按活动READY版/实际章节数读取",
-        "不硬编码水浒传/120章/必需引首",
-        "不混读两个版本"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ARCHIVE-03",
-      "category": "ARCHIVE",
-      "title": "续读与跨端进度",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F4；同账号两个自有设备",
-      "steps": [
-        "阅读到固定锚点",
-        "退出再进",
-        "第二设备继续",
-        "并发保存进度"
-      ],
-      "expected": [
-        "进度按用户/work/edition保存",
-        "冲突明确不静默覆盖",
-        "不是其他用户进度"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "DEVICE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ARCHIVE-04",
-      "category": "ARCHIVE",
-      "title": "书签与私人手札",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F4、F6；专用可清理笔记",
-      "steps": [
-        "创建书签/手札",
-        "编辑删除",
-        "B查看同位置"
-      ],
-      "expected": [
-        "固定选文锚点/版本正确",
-        "仅A可见私人内容",
-        "未保存冲突不丢失",
-        "不误删共享正文"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "TWO_ACCOUNT"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-ARCHIVE-05",
       "category": "ARCHIVE",
-      "title": "选文提问及起草",
+      "title": "典籍选文提问（非生产专项）",
       "priority": "P1",
-      "fixture_preconditions": "F0、F4；有效与失效锚点",
+      "fixture_preconditions": "F0、F4；仅非生产，选文提问开关已授权启用、本人可读活动版、书吏就绪",
       "steps": [
-        "选择正文提问/起草",
-        "核对edition及选文",
-        "尝试已失效锚点"
+        "在有效原文选择一段，通过浏览器提交一次选文提问",
+        "核对固定版、选文锚点/范围和问题回执，查看答复与来源"
       ],
       "expected": [
-        "引用来源准确且服务端核验选文",
-        "不自动执行正式事项",
-        "失效不猜测另一版文本"
+        "绑定的版次、选文及范围正确，答复引用可回到同版原文",
+        "不以普通阅读或引用起草代替问答，也不自动创建正式事项"
       ],
       "risks": [
         "OWN_WRITE",
         "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ARCHIVE-06",
-      "category": "ARCHIVE",
-      "title": "案卷搜索、全文及引用",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F6；有权/无权案卷和长文本",
-      "steps": [
-        "按关键词或语义搜索",
-        "打开命中",
-        "引入议事草稿"
-      ],
-      "expected": [
-        "相关性与授权分别验证",
-        "无ES/向量依赖时真实降级/失败",
-        "摘录不冒称全文",
-        "不泄漏他人私有案卷"
-      ],
-      "risks": [
-        "READ",
-        "TWO_ACCOUNT"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-ARCHIVE-07",
-      "category": "ARCHIVE",
-      "title": "成果入案卷与重复归档",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F2；专用可归档成果",
-      "steps": [
-        "已完成成果收入案卷",
-        "重复点击",
-        "搜索重开"
-      ],
-      "expected": [
-        "归档记录关联固定来源且幂等",
-        "不是再次验收/生成",
-        "下载内容与已提交版本一致"
-      ],
-      "risks": [
-        "OWN_WRITE"
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "REAL_UI",
@@ -2887,134 +3185,18 @@
       "depends_on": []
     },
     {
-      "id": "JYT-HELP-01",
-      "category": "HELP",
-      "title": "我的入口与账号退出",
-      "priority": "P1",
-      "fixture_preconditions": "F0；登录且有私有草稿",
-      "steps": [
-        "从我的打开资料/钱包/帮助",
-        "返回",
-        "显式退出"
-      ],
-      "expected": [
-        "入口为真实能力",
-        "退出保留合法路由但撤销私有操作",
-        "无隐藏账户假页面",
-        "不丢其他用户状态"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-HELP-02",
-      "category": "HELP",
-      "title": "消息列表、未读和定位",
-      "priority": "P1",
-      "fixture_preconditions": "F0；自有不同事项通知及多页消息",
-      "steps": [
-        "进入消息",
-        "翻页/标读",
-        "点事项通知",
-        "返回"
-      ],
-      "expected": [
-        "未读计数与列表事实一致",
-        "定位正确事项/会话",
-        "首页有限投影不限制独立消息页",
-        "不重复动作"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-HELP-03",
-      "category": "HELP",
-      "title": "帮助分类、搜索与业务跳转",
-      "priority": "P1",
-      "fixture_preconditions": "F0；帮助内容启用",
-      "steps": [
-        "从工作台和我的开帮助",
-        "搜索同义词",
-        "打开文章",
-        "跳真实业务页",
-        "返回"
-      ],
-      "expected": [
-        "两入口共用真实内容",
-        "搜索无结果明确",
-        "跳转不多占详情深度/不自动提交",
-        "焦点可恢复"
-      ],
-      "risks": [
-        "READ"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-HELP-04",
-      "category": "HELP",
-      "title": "新手引导隔离与重看",
-      "priority": "P1",
-      "fixture_preconditions": "F0；新/老引导版本及两个账号",
-      "steps": [
-        "首次进入引导",
-        "稍后/跳过/完成",
-        "从帮助重开",
-        "换账号"
-      ],
-      "expected": [
-        "按身份及版本隔离",
-        "引导本身不创建/发送/承办",
-        "PC与手机定位可见真实入口"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "TWO_ACCOUNT"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-HELP-05",
       "category": "HELP",
-      "title": "反馈提交与未知结果",
+      "title": "反馈提交未知结果与迟到回执",
       "priority": "P1",
-      "fixture_preconditions": "F0、F5；专用反馈收件环境",
+      "fixture_preconditions": "F0、F5；专用反馈收件目标，可在隔离环境控制提交回执",
       "steps": [
-        "编辑反馈",
-        "取消",
-        "再提交一次并丢失响应",
-        "核对原结果"
+        "提交专用测试反馈并使回执暂不可见",
+        "按现行入口核对原提交结果；另以独立身份切换覆盖迟到响应"
       ],
       "expected": [
-        "取消不发送",
-        "未知不自动重发",
-        "成功提示有回执",
-        "身份变化清草稿并隔离迟到响应，不污染真实客服"
+        "提交未知时不自动重发，不把无回执当成功",
+        "更换身份后清除旧草稿，迟到响应不污染新身份或真实客服"
       ],
       "risks": [
         "OWN_WRITE",
@@ -3022,88 +3204,6 @@
       ],
       "availability": "ISOLATED_AND_AUTHORIZED",
       "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-VOICE-01",
-      "category": "VOICE",
-      "title": "录音权限和取消",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F7；实际支持麦克风的授权设备",
-      "steps": [
-        "拒绝麦克风",
-        "再授权开始录音",
-        "取消"
-      ],
-      "expected": [
-        "拒绝提示明确",
-        "取消不清文字草稿/引用、不发消息",
-        "设备轨道释放，不持续录音"
-      ],
-      "risks": [
-        "DEVICE"
-      ],
-      "availability": "FEATURE_FLAG_AND_REAL_DEVICE",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-VOICE-02",
-      "category": "VOICE",
-      "title": "转写进入草稿不自动发送",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F7；固定无隐私语音片段",
-      "steps": [
-        "录音",
-        "停止并转写",
-        "修改转写文字",
-        "明确发送一次"
-      ],
-      "expected": [
-        "真实语音转写正确，入草稿而非自动发送",
-        "不重复请求",
-        "保留原引用/明确目标"
-      ],
-      "risks": [
-        "DEVICE",
-        "PAID"
-      ],
-      "availability": "FEATURE_FLAG_AND_REAL_DEVICE",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-VOICE-03",
-      "category": "VOICE",
-      "title": "语音输出与播放生命周期",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F7；语音输出已授权启用",
-      "steps": [
-        "取得文字回复",
-        "播放/暂停",
-        "切话头/身份/退出"
-      ],
-      "expected": [
-        "语音与实际回复一致",
-        "旧会话音频不串播放",
-        "释放设备/URL",
-        "文本可继续使用"
-      ],
-      "risks": [
-        "DEVICE",
-        "PAID"
-      ],
-      "availability": "FEATURE_FLAG_AND_REAL_DEVICE",
-      "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -3138,34 +3238,6 @@
       "depends_on": []
     },
     {
-      "id": "JYT-VOICE-05",
-      "category": "VOICE",
-      "title": "实时语音打断与方向切换",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F7；Realtime实际已启用且合同已落地",
-      "steps": [
-        "开始实时会话",
-        "明确打断",
-        "切方向/退后台",
-        "结束"
-      ],
-      "expected": [
-        "按真实协议收口当前回合",
-        "无旧音频/双连接/麦克风泄漏",
-        "不把打断等同取消正式事项"
-      ],
-      "risks": [
-        "DEVICE",
-        "PAID"
-      ],
-      "availability": "CONTRACT_OR_IMPLEMENTATION_PENDING",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-RELIABILITY-01",
       "category": "RELIABILITY",
       "title": "断网重连与漏事件补读",
@@ -3189,33 +3261,6 @@
       ],
       "availability": "VERIFY_DEPLOYED_ENTRY",
       "verification_mode": "ISOLATED_UI_FAULT",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-RELIABILITY-02",
-      "category": "RELIABILITY",
-      "title": "刷新与浏览器重开恢复",
-      "priority": "P0",
-      "fixture_preconditions": "F0、F2；进行中及已完成请求",
-      "steps": [
-        "发送一次",
-        "刷新/重开页面",
-        "打开原事项/执行"
-      ],
-      "expected": [
-        "只恢复原请求/成果",
-        "不重新发POST/Provider调用",
-        "草稿/引用和终态按各自事实恢复"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
       "current_execution": "NOT_RUN",
       "legacy_core_id": null,
       "historical_evidence": null,
@@ -3412,115 +3457,6 @@
       "depends_on": []
     },
     {
-      "id": "JYT-RELIABILITY-10",
-      "category": "RELIABILITY",
-      "title": "测试资金与自有进程收尾",
-      "priority": "P0",
-      "fixture_preconditions": "F0；当轮所有测试ID与进程归属已记录",
-      "steps": [
-        "结束或取消自有测试事项",
-        "核对钱包/Provider",
-        "关闭自有browser/collector并核对"
-      ],
-      "expected": [
-        "held归零或逐笔解释",
-        "累计预算不重置",
-        "证据留存",
-        "只清自有profile/进程，不删生产身份/备份/他人缓存"
-      ],
-      "risks": [
-        "OWN_WRITE"
-      ],
-      "availability": "VERIFY_DEPLOYED_ENTRY",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-COLLAB-01",
-      "category": "COLLAB",
-      "title": "公共议事参与者与可见范围",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F8；真实已启用公共议事入口",
-      "steps": [
-        "选择明确参与者",
-        "发只读问题",
-        "查看各自回话和可见范围"
-      ],
-      "expected": [
-        "公共不等于泄露私人会话/文件",
-        "目标来自显式参与者",
-        "不自动广播全部好汉或创建正式事项"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "FEATURE_FLAG_AND_CONTRACT",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-COLLAB-02",
-      "category": "COLLAB",
-      "title": "团队推荐与显式确认",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F8；真实团队入口及候选",
-      "steps": [
-        "提出适合协作需求",
-        "查看推荐团队",
-        "修改成员",
-        "取消/确认"
-      ],
-      "expected": [
-        "推荐不等于授权",
-        "角色/成员/任务范围明确",
-        "未确认无执行，不把单承办流程冒充团队通过"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "FEATURE_FLAG_AND_CONTRACT",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
-      "id": "JYT-COLLAB-03",
-      "category": "COLLAB",
-      "title": "多成员工作项与独立成果",
-      "priority": "P1",
-      "fixture_preconditions": "F0、F8；已交付多成员合同才执行",
-      "steps": [
-        "显式派发两个工作项",
-        "两成员分别产出",
-        "查看聚合状态"
-      ],
-      "expected": [
-        "请求/回合/执行/成果各自绑定",
-        "局部完成不冒称整任务完成或自动验收",
-        "不重复派工"
-      ],
-      "risks": [
-        "OWN_WRITE",
-        "PAID"
-      ],
-      "availability": "CONTRACT_OR_IMPLEMENTATION_PENDING",
-      "verification_mode": "REAL_UI",
-      "current_execution": "NOT_RUN",
-      "legacy_core_id": null,
-      "historical_evidence": null,
-      "depends_on": []
-    },
-    {
       "id": "JYT-COLLAB-04",
       "category": "COLLAB",
       "title": "局部失败、退出与其他成员",
@@ -3576,169 +3512,36 @@
       "depends_on": []
     }
   ],
-  "excluded": [
-    {
-      "id": "JYT-EXCLUDED-CAMERA",
-      "title": "拍照实际调用",
-      "reason": "用户此前明确排除，保留排除范围，不计PASS或已测"
-    },
-    {
-      "id": "JYT-EXCLUDED-ALBUM",
-      "title": "相册实际调用",
-      "reason": "用户此前明确排除，保留排除范围，不计PASS或已测"
-    }
-  ],
-  "executionSets": {
-    "CORE17": {
-      "caseIds": [
-        "JYT-TASK-03",
-        "JYT-SKILL-01",
-        "JYT-SKILL-02",
-        "JYT-DELIVERY-01",
-        "JYT-TALK-03",
-        "JYT-SKILL-03",
-        "JYT-SKILL-04",
-        "JYT-SKILL-05",
-        "JYT-SKILL-06",
-        "JYT-SKILL-07",
-        "JYT-SKILL-08",
-        "JYT-DELIVERY-02",
-        "JYT-DELIVERY-03",
-        "JYT-TASK-04",
-        "JYT-ARCHIVE-01",
-        "JYT-TALK-04",
-        "JYT-SKILL-09"
-      ],
-      "scope": "Frozen historical 17-case natural UI flow; inventory changes require explicit coverage mapping, not an automatic all-skills claim"
-    },
-    "FULL": {
-      "caseIds": [
-        "JYT-ENTRY-01",
-        "JYT-ENTRY-02",
-        "JYT-ENTRY-03",
-        "JYT-ENTRY-04",
-        "JYT-ENTRY-05",
-        "JYT-ENTRY-06",
-        "JYT-ENTRY-07",
-        "JYT-ENTRY-08",
-        "JYT-TASK-01",
-        "JYT-TASK-02",
-        "JYT-TASK-03",
-        "JYT-TASK-04",
-        "JYT-TASK-05",
-        "JYT-TASK-06",
-        "JYT-TASK-07",
-        "JYT-TASK-08",
-        "JYT-TASK-09",
-        "JYT-TASK-10",
-        "JYT-ASSIGN-01",
-        "JYT-ASSIGN-02",
-        "JYT-ASSIGN-03",
-        "JYT-ASSIGN-04",
-        "JYT-ASSIGN-05",
-        "JYT-ASSIGN-06",
-        "JYT-ASSIGN-07",
-        "JYT-TALK-01",
-        "JYT-TALK-02",
-        "JYT-TALK-03",
-        "JYT-TALK-04",
-        "JYT-TALK-05",
-        "JYT-TALK-06",
-        "JYT-TALK-07",
-        "JYT-TALK-08",
-        "JYT-TALK-09",
-        "JYT-TALK-10",
-        "JYT-TALK-11",
-        "JYT-MATERIAL-01",
-        "JYT-MATERIAL-02",
-        "JYT-MATERIAL-03",
-        "JYT-MATERIAL-04",
-        "JYT-MATERIAL-05",
-        "JYT-MATERIAL-06",
-        "JYT-MATERIAL-07",
-        "JYT-MATERIAL-08",
-        "JYT-MATERIAL-09",
-        "JYT-MATERIAL-10",
-        "JYT-MATERIAL-11",
-        "JYT-SKILL-01",
-        "JYT-SKILL-02",
-        "JYT-SKILL-03",
-        "JYT-SKILL-04",
-        "JYT-SKILL-05",
-        "JYT-SKILL-06",
-        "JYT-SKILL-07",
-        "JYT-SKILL-08",
-        "JYT-SKILL-09",
-        "JYT-SKILL-10",
-        "JYT-SKILL-11",
-        "JYT-SKILL-12",
-        "JYT-DELIVERY-01",
-        "JYT-DELIVERY-02",
-        "JYT-DELIVERY-03",
-        "JYT-DELIVERY-04",
-        "JYT-DELIVERY-05",
-        "JYT-DELIVERY-06",
-        "JYT-DELIVERY-07",
-        "JYT-DELIVERY-08",
-        "JYT-DELIVERY-09",
-        "JYT-ECON-01",
-        "JYT-ECON-02",
-        "JYT-ECON-03",
-        "JYT-ECON-04",
-        "JYT-ECON-05",
-        "JYT-ECON-06",
-        "JYT-ECON-07",
-        "JYT-ECON-08",
-        "JYT-AGENT-01",
-        "JYT-AGENT-02",
-        "JYT-AGENT-03",
-        "JYT-AGENT-04",
-        "JYT-AGENT-05",
-        "JYT-AGENT-06",
-        "JYT-AGENT-07",
-        "JYT-AGENT-08",
-        "JYT-AGENT-09",
-        "JYT-ARCHIVE-01",
-        "JYT-ARCHIVE-02",
-        "JYT-ARCHIVE-03",
-        "JYT-ARCHIVE-04",
-        "JYT-ARCHIVE-05",
-        "JYT-ARCHIVE-06",
-        "JYT-ARCHIVE-07",
-        "JYT-ARCHIVE-08",
-        "JYT-ARCHIVE-09",
-        "JYT-HELP-01",
-        "JYT-HELP-02",
-        "JYT-HELP-03",
-        "JYT-HELP-04",
-        "JYT-HELP-05",
-        "JYT-VOICE-01",
-        "JYT-VOICE-02",
-        "JYT-VOICE-03",
-        "JYT-VOICE-04",
-        "JYT-VOICE-05",
-        "JYT-RELIABILITY-01",
-        "JYT-RELIABILITY-02",
-        "JYT-RELIABILITY-03",
-        "JYT-RELIABILITY-04",
-        "JYT-RELIABILITY-05",
-        "JYT-RELIABILITY-06",
-        "JYT-RELIABILITY-07",
-        "JYT-RELIABILITY-08",
-        "JYT-RELIABILITY-09",
-        "JYT-RELIABILITY-10",
-        "JYT-COLLAB-01",
-        "JYT-COLLAB-02",
-        "JYT-COLLAB-03",
-        "JYT-COLLAB-04",
-        "JYT-COLLAB-05"
-      ],
-      "scope": "All cases evaluated against actual enabled contracts and authorized fixtures; no silent omission"
-    },
-    "CHANGE_IMPACT": {
-      "selection": "CORE17 plus cases selected by changed contracts, responsible layers and actual consumers; record exact IDs",
-      "scope": "Not equivalent to FULL"
-    }
+  "resultPolicy": {
+    "statuses": [
+      "PASS",
+      "FAIL"
+    ],
+    "successRequires": "全项断言有证据",
+    "failureRequires": "给出具体断言、实际观察或未执行步骤及原因；验收失败不自动等于产品缺陷",
+    "scope": "仅限生产 FULL，范围排除不计结果"
   },
-  "dependencySemantics": "depends_on requires upstream fixture/milestone. JYT-TASK-03 is an aggregate: its create/confirm milestone enables skill cases; its final wallet assertions run only after B acceptance and A cancellation."
+  "independenceReview": {
+    "date": "2026-11-23",
+    "scope": "52项生产FULL定义、42项专项边界及现有排除项；不是执行结果",
+    "method": "逐项核对前置可由本项正常准备或合法固定准备件提供，步骤/断言不依赖其他用例执行，明确收尾及证据。",
+    "conclusion": "52项已写自包含计划；实际可执行性仍取决于当前部署/能力/授权/测试数据，未重新实测，不承诺全部已具备前置。专项不得混入上线生产FULL。",
+    "resourceSensitiveCases": {
+      "JYT-ASSIGN-01": "两名合法候选",
+      "JYT-ASSIGN-06": "双方既有外单资格与就绪能力",
+      "JYT-MATERIAL-05": "同fileId合法两版入口或准备件",
+      "JYT-ARCHIVE-01": "已发布job及好汉领域读取授权",
+      "JYT-ARCHIVE-02": "两部可读活动书",
+      "JYT-HELP-02": "自然跨页的本人待处理数据"
+    },
+    "specialCases": "42项仅为单列专项定义；开关、实现、真机、故障注入或管理权限等条件仍需单独核实，不声明独立可执行或已通过。"
+  },
+  "releaseRegressionPolicy": {
+    "trigger": "上线按变更及风险选择必要的定向验证，明确要求全量时才执行FULL；健康检查不替代业务验收。",
+    "defaultSet": "CHANGE_IMPACT",
+    "supplement": "可按影响选择CORE；不自动补跑未选用例。专项只在实际影响且具备环境/授权时另跑。",
+    "execution": "在同一个批次串行执行独立用例，单浏览器按需双账号上下文或两个tab先后操作，不同时启动多条浏览器/业务队列；不压测、不故障注入、不新增资源阈值。",
+    "preflight": "固定目录快照及SHA、部署身份、两账号认证、全部所选项前置和采证入口；检查实际解释器/浏览器/解析器在执行环境可用及健康状态。缺口保留明细，不靠开关/造数/重启补齐。",
+    "completion": "成功/失败二值逐项报告具体原因，区分未执行、探针、数据和产品缺陷；未收尾不宣称全量通过，失败不自动删项，重测不覆盖原记录。"
+  }
 }

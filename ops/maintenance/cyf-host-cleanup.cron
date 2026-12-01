@@ -1,0 +1,6 @@
+# Unified custom cleanup: daily 03:15 Asia/Shanghai, subject to idle admission.
+# No daytime/hourly pressure triggers. Busy nights defer to the next daily run.
+SHELL=/bin/sh
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=root
+15 3 * * * root /usr/bin/systemctl start --no-block cyf-host-cleanup.service
