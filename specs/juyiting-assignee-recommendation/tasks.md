@@ -1,8 +1,756 @@
+# 2026-11-29 停止开发交接：未完成事项总表
+
+> 用户决定交由其他人继续，本轮只整理交接，不再开发、合并或部署。**新报价算法尚未完成上线，不能验收为已交付。** 本节是交接时点的汇总；下方按时间追加的旧记录保留，但“待验证”等旧状态不能覆盖本节。详设正文见[shared-budget-detailed-design.md](shared-budget-detailed-design.md)，全文仍含历史评审与阶段状态，不得直接将其当成当前生产事实。
+
+## 2026-11-30 整单观察与事前研究已接通（本轮事实，尚非功能完成）
+
+- Runtime `a9195f8920bbdb41a197d8f9c0843d28bb95eb88` / tree `e14c75c096a68b6ef7fb71f31c61e686a0df44d4` 已经原锁/CAS、停止态一致备份及受控安装，六通道实际ready；1057测试通过、10既有跳过、0失败，构建回传238.005秒。包SHA `e28291b82742e4e14dc6b6b87e98ee005e9837dda139554d1dd96132b01925df`，安装1306.147秒另计。API仍`2d6a3e6`，Web仍`3905e3f`；不以健康代替业务验收。
+- TRAIN06/07/08自有事项#824/#825/#826均真实文件验收、一次1文结算、整单CLOSED且所有capture COMPLETE，原CLI三份review与observation导出成功。#825修订的四个成员成本全部保留，其他两单各两成员；没有剔除失败初稿成本。#824原ACK与异步关联分开核验，最终projection62完成；原wire实际31份而非此前误记33份，封闭原件未改、ACK未删。#821/#822不重放；#823仍排除TRAIN。
+- 首次价本导出发现原循环依赖：未注册组的域无book_epoch，但注册发布需先完成研究。API修复`15220bb`及测试修订后的固定候选`9e8f023e79d77c59a2ec8f9bece1bfa5f77e093a` / tree `ca1d533785518d60c06bee43ead8ddea86f58bc6`允许只读未发布参考价本，provenance真实记录null epoch，不创建domain/组/批准。指定worker第二批160项通过、0失败/跳过，分层/fresh JAR及回传127.078秒，JAR SHA `faaf7ddb720f8af4fe65a286e9850f63a99c57f9ae540c6ca3aa7db785512c0f`。第一批159通过/1失败保留：测试误把原费率删除触发器推进epoch归因给只读导出；纠正断言而非关闭触发器。
+- 使用该已验证维护JAR实际导出`study-reference-first-02`成功：价本`795f3b24d533c57bba455270172a156f65400ee2817acb1c14f0992083b575f6`，provenance`23109bf3fd857af6894dc840d2aba6b6108858b28bed48d37be5b234671f9755`。原Stale失败保留。只是维护进程使用新制品，线上API服务仍2d6，未把它说成已重启发布。
+- 独立HOLDOUT04/05自有#827/#828在全部TRAIN观察导出之后才创建、确认范围和登记；只读证明forecast前没有charge/sample/capture/native执行。原离线命令冻结计划`6c862c67c4d9acdb092d9353a9c4da2946b8721eab2cd3c96e719dffbca8b70c`与事前forecast`4c440e62569560196c6e436020c22af1a944daedb0cfda0ae55975f39b995352`，两单预测各6文。#827已真实文件验收并一次结算/闭包；#828首次取价QUOTE_STALE、未承办/未收费，按新鲜UI读回重试。尚无两单完整比较结果，不批准/登记发布或宣称误差达标。
+- #823原503意图用同一key恢复准入后，原DELTA因缺私有history合法换为BOOTSTRAP，但计量适配器误拒绝任何replacement。Runtime修复`373d6bbafdf1d377fedd3049a8e3466000ade591`保留原inbox的未执行证明/身份核验/归档，替换dispatch使用独立capture，不继承旧费用或重放旧运行。worker1059通过、10既有跳过、0失败，回传232.203秒，包SHA `a0b07528ec5502a61027de4c92d5d0a46f2f5df459d74321bb47c3c7c691a089`。首次准备因未设Git提交身份拒绝脏源码、没有运行构建；真实第二批保留。新Runtime尚未部署，不中断HOLDOUT在途工作，不清理旧inbox或强改turn状态。
+- 首轮两份HOLDOUT最终均真实COMPLETE/CLOSED、review及整单观察导出成功，forecast各6文未改。原比较报告`40f5489336d0ccde9dfbe2a11cc69d33e1a57f04dc3d7073692e5d958af95198`：实际合计0.087848241660元，绝对误差0.032151758340元，**WAPE36.5992053%超25%**、正成本P90 46.2645061%。因此明确失败，未生成批准/登记/发布。原TRAIN三单参考成本分别0.047640185586、0.064281553398、0.042125075730元，含修订的成本不删除；均值取整为6文导致本次高估。
+- 第二轮事前计划`560755377f4b126dd82bf60a87c7d264d9b730c9caeda51fd05461d5d1e9533c`：完整保留全部原TRAIN及修订成本，固定新增两个TRAIN11/12，再用全新HOLDOUT13/14；原HOLDOUT04/05不转训练或重复作新版验证。阈值、组/规格、费率和均价算法均不改，旧失败保留，不以凑够成功样本掩盖误差。第二轮尚未出结果。
+- 所有证据沿原任务`authorized-release-1130`，主线仍须第二轮HOLDOUT真实比较、批准后的均价发布、普通非兜底报价及一次结算。短TXT首组不推导材料/图片/替换成员全部验收；没有执行FULL。
+
+## A. 代码在哪里、线上是什么
+
+四仓远端特性分支均为 `codex/recommend-budget-review-20261128`，2026-11-29交接前已用 `git ls-remote` 核对。不要只检出develop；API/Runtime的最新实现尚未全部进入develop。本轮不替接手人合并新HEAD或部署。
+
+| 仓库 | 本任务最新源码（完整commit） | 核对到的远端develop | 安装记录中的生产commit |
+|---|---|---|---|
+| API | `c138908030a2912b36601db96d94c3212e5184be` | `21895d7d669108ee51b7b519ac0ba4a1653ced21` | `763856667b8026c7add74bb681759d70b3ee28d4` |
+| Runtime | `282283d23807fb0affc729fbfbc3942d7fe21a5c` | `dfe485c6fa1c18108f56d1a747b5edb334ded228` | `dfe485c6fa1c18108f56d1a747b5edb334ded228` |
+| Web | `89810f4a5056113e9c786efe9bf617f35b7d862c` | 同左 | 同左 |
+| 根文档 | 本交接提交的父版本为 `918f9b48b92a45c18c922dae679b99b5a4252a32` | `c92aa1f37ac5d3b8ed117df3e93f635e3c59d1ea` | 不适用 |
+
+安装记录：`/home/isp/state/cyf-api-flow/record.json`、`/home/isp/state/cyf-web-flow/record.json`、`/home/isp/apps/cyf-agent-runtime-v1/release-records/current.json`。这些是版本记录，不是本次重新跑过健康/业务验收的证明。Runtime正确服务名为 `cyf-agent-runtime-v1@unified.service`。
+
+当前任务源码目录：`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/{root,api,web,runtime}`；四仓在本交接写入前均干净。共享 `/home/isp/wsps/cyf` 及组件另有其他任务改动，不要reset/clean、覆盖或整体暂存。**任务区超过72小时无更新会自动退役，不是长期归档。以远端特性分支和本交接正文为长期入口；原日志/制品路径到期可能消失。** 接手时先核验存在性与摘要，不能复用已缺失的历史证据；需要时沿既有工具重建。
+
+## B. 已做但尚未形成上线闭环
+
+- API已有：已确认范围内部持久化/版本和授权；能力报价规格发布及安装绑定；成本配置/组匹配；固定报价/资金消费者；真实样本读取、研究导出、批准原件导入、策略选择与后台发布实现。**这些实现不代表真实生产数据/调用链已接通。**
+- 最新API补齐：原Chat准入冻结独立议事策略、Chat拥有的可信原始来源适配、议事与原生执行异构配置归集。仍主要限首轮无材料bootstrap。
+- Runtime已有：显式完整local多技能scope的一次联合配置测量；独立纯文本议事owner；测量、注册、实际执行、销毁引用同一owner；首轮/续轮原件采集及恢复不重放。未证明所有材料/付费工具组合可完整采样。
+- 最新API验证批次 `cyf-rb-1123-discussion-lifecycle-api-03`：276项实际测试，0失败/错误，141.318秒，包含真实MySQL来源/准入测试、分层和fresh JAR；仅worker包，未部署。
+- 最新Runtime验证批次 `cyf-rb-1123-cost-config-runtime-11`：1031项，1021通过、10跳过、0失败，209.223秒含证据。真实CLI+bwrap+本地TLS的已测量owner运行BOOTSTRAP与DELTA，每轮用量DRAINED；未测量负例仍SEALED_INCOMPLETE。**供应商响应是合成SSE，不能当真实付费样本或准确率。** 该包未部署。
+- Runtime11源码tree `39a16a2c5626da0883994fd3e6582c289ec1f8d7`；测试证据归档SHA256 `20c0ab451eb18cf5843c5433287ff055fcca736604bb652d69e5e3d261aab3fe`。worker包 `/home/isp/state/cyf-local-build/cc11/package/runtime-code-1.3.118.tgz`，SHA256 `6217206e7994ea1c4ecfce9a0e39605106fec986c7c68e4664ee4255c079c8cc`；路径是否仍有效须复核。
+- 普通页面曾跑通的1文是兜底，不是新算法实算证明；没有完整真实基准、独立精度报告或当前候选生产FULL通过证据。
+
+## C. 剩余工作：不是每项都要重新开发
+
+| ID | 性质 / 目前缺口 | 具体下一步与完成判据 |
+|---|---|---|
+| Q0 | **接入边界未定、缺真实消费者**：`confirmScope`只有声明/实现，`assignSponsoredForDeliberation`同样没有main调用方。现有requirements/current只读，requirements/edit只写正文/附件，维护CLI只导入/登记/选择/导出。 | 确定合法已澄清结果生产者并接入原事务。曾询问是否允许登录用户授权的结构化结果接口，**未收到同意，不是已批准方案**；也可按现合同接真实内部生产者。不得mock JWT、直接SQL补scope或把自由文本猜成确认。生产者/消费者端到端验证真实owner、版本、幂等、撤销及重确认。此项不是新增澄清UI。 |
+| Q1 | **真实配置与初始化未完成**：源码支持不等于生产存在有效报价规格/绑定/成本profile/路由价本。此前报告profiles为空，最新owner尚未安装验证。 | 复用技能管理发布真实quoteSpecs、新版本与安装绑定；以真实主体配置测量明确可执行scope，经原注册链登记。核对路由、模型/工具资源、单位、计价方式和当前价本映射；验证配置/安装/规格变动后的修订与失效。不手填假测量、不枚举安装组合、不增加报价时Runtime RPC。 |
+| Q2a | **完整计量生命周期仍有代码缺口**：API首轮无材料bootstrap可计量；后续DELTA、材料工具、替代dispatch未完整覆盖。Runtime单独DELTA测试通过不能代替API准入。 | 沿任务根锁与原Chat/outbox/member事务补足授权和来源。`reprepareUnexecutedContext`会将旧outbox置DEAD、创建replacement并替换turn snapshot；不能把旧capture身份套到新dispatch，不能漏成员或把未知费用当0。先设计原件保留/替代语义，再覆盖原派发、预执行拒绝、重试、恢复、并发与完整样本归集。材料/独立付费组合需真实完整来源；不能删text-only guard假装覆盖。 |
+| Q2b | **真实整单样本未取得** | 在自有授权测试事项上使用Q0明确范围，真实运行议事、原生/工具执行、交付及复核；逐成员核对完整capture、实际配置、完整资源数量与终态。只采纳完整可比的整单观察；不能拿局部生图token、单技能用量或合成fixture当整单。历史自有事项799/802有局部用量，但没有完整有效capture，不得直接晋升基准。 |
+| Q3 | **维护链有实现，真实登记/批准/发布未完成** | 沿原合法基准/付费准入收集真实case、manifest、sample、review、observation；复用SharedBudgetEnrollment导入/登记/选择、后台发布。核清sponsored入口的缺失消费者；使用付费路径也须实际授权与原钱包语义。先冻结策略/桶/minSupport、TRAIN/HOLDOUT计划，完成真实复核和批准原件，核对后台产生有效group/revision/head。不能伪造approval、把内容摘要当审批或自动降门槛。 |
+| Q4 | **固定报价到结算真实联合验证未完成** | 验证选Agent前批量候选报价、不同Agent配置的价格、需求/附件变化后重算、确认价格冻结、过期/重试/重复验收不重复扣款、执行/交付/验收及账单对账。必须读取实际发布基准并证明来源；结果恰为1文也可实算，但不能按金额判断成功。不能把旧兜底流程当通过。 |
+| Q5a | **精度/覆盖实测未完成** | 按详设§12冻结任务模板族/时间独立TRAIN与HOLDOUT，不能用留出调桶；真实执行并输出覆盖率、兜底原因/比例、成本误差和文价差额、分类低估率/亏损。沿WAPE≤25%、正成本P90相对误差≤50%；零成本单报绝对误差，域内留出兜底算覆盖失败。初始数据由执行方准备，不等用户积累；缺证据不得宣称算法准确。 |
+| Q5b | **性能/容量实测未完成** | 非生产按详设矩阵：候选6/108、G=1/N、并发1/5/10、工作项M=1/3/10、历史H=100/10000，包含换价/后台重算交叠。记录首请求和至少30次热请求P50/P95/max、锁等待、SQL扫描/写入；热单候选P95≤500ms，多候选SLO尚未实测冻结。证明在线无模型/Runtime询价，局部128项批读上界不冒充整个请求查询数。 |
+| R1 | **集成、部署尚未完成** | 比较特性分支与接手时develop，保留无关改动，解决真实冲突后固定候选；必要测试及制品在指定worker运行，按原事务安装并核对实际代码/配置/迁移/通道。已有数据库迁移不能从源码推断，安装前核查真实结构和原记录。不要照抄绑定旧候选的安装脚本常量。 |
+| R2 | **生产FULL未完成** | 沿现有全局回归手册，对最终部署版本重新固定目录与前置，串行执行每项准备/操作/断言/收尾。旧52项检查点为19成功、1行为失败、32缺证据，不是最终候选通过。不得删项、改旧结果或用单元测试/健康检查替代。 |
+| F1 | **已观察到的交付链问题，具体改动未定** | 原799/802动作产物仍需用户显式选父成果后正式提交。核清原动作完成→可提交成果关联的责任，补缺失关联/消费者并验证授权、父版本和幂等；不能把工具完成直接当用户验收，不写图片特判。 |
+| F2 | **退出行为与责任规格冲突，未修复** | ENTRY-01失败：当前设备只清本地身份，再进保护页由OAuth服务器会话自动登录。账号设计§31/164明确本地清理，FULL要求退出后保护操作不可继续。先统一责任合同/期望再修，不能用revoke-all冒充当前设备退出，不借报价扩大认证重构；旧失败保持。 |
+| F3 | **界面技术内容暴露待复核** | MATERIAL-11旧观察记录页面露出内部文件ID；返回/来源断言亦未完成。按用户“不展示无关技术描述”和Web规范复核并修复必要展示，不据缺证据推断整项产品都坏了。 |
+
+## D. 关键实现入口（仓库内路径，接手后用实际checkout根解析）
+
+
+**api**
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/impl/AgentTaskRequirementSnapshotServiceImpl.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/security/AuthenticatedRequirementConfirmationActor.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/impl/AgentTaskExecutionGrantServiceImpl.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/skill/CapabilityQuoteSpecJson.java`
+- `agent/jia-agent-api/src/main/java/cn/jia/agent/service/NativePricingProfiles.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/security/RegisteredPricingProfiles.java`
+- `chat/jia-chat-service/src/main/java/cn/jia/chat/service/ChatDeliberationService.java`
+- `chat/jia-chat-service/src/main/java/cn/jia/chat/service/ChatTypedDiscussionAdmissionService.java`
+- `chat/jia-chat-service/src/main/java/cn/jia/chat/service/usage/ChatUsageDispatchAuthority.java`
+- `chat/jia-chat-service/src/main/java/cn/jia/chat/service/usage/ChatDiscussionCaptureOrigins.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/usage/TaskDiscussionMembershipService.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/usage/NativeCaptureProjection.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/usage/NativeSampleResponseDecoder.java`
+- `agent/jia-agent-service/src/main/java/cn/jia/agent/service/usage/DiscussionScopedSampleCapture.java`
+- `economy/jia-economy-service/src/main/java/cn/jia/economy/service/impl/ConfirmedSampleEvidenceReader.java`
+- `starter/src/main/java/cn/jia/maintenance/SharedBudgetEnrollment.java`
+- `economy/jia-economy-service/src/main/java/cn/jia/economy/service/impl/DatabaseScopedGroupPolicies.java`
+
+**runtime**
+- `conf/codex-bridge/agent-client.mjs`
+- `conf/codex-bridge/typed-inspection-profile.mjs`
+- `conf/codex-bridge/native-skill-config.mjs`
+- `conf/codex-bridge/native-execution.mjs`
+- `conf/codex-bridge/cost-profile-report.mjs`
+- `conf/codex-bridge/metered-request-capture.mjs`
+- `conf/codex-bridge/metered-capture-closure.mjs`
+
+**web**
+- `src/composables/useAccountSecuritySession.js`
+- `src/stores/api.js`
+
+## E. 算法与范围约束：不要交接后重新走偏
+
+- 已澄清范围→能力版本/成本维度分桶→完整scope与Agent实际兼容配置归组→同一当前价本对每个完整历史事项逐项重价→整单成本算术平均→乘100后仅一次向上取整为文。不是平均token再套非线性价、不是累加单技能价格、不是风险/利润系数。
+- 报价在选择Agent之前批量返回；Agent上下文/工具/执行策略差异由提前登记的真实成本配置体现；在线不请求Runtime或模型。
+- 不限定图片、不按“生图”等自然语言写特殊规则；生成/编辑只能消费明确范围和能力声明。价格兜底1文保流程不代表实算或精度通过。
+- CLARIFY-01（模型交互补需求/澄清页面）明确延期，不应偷加进本次任务。用户没有同意最近提出的结构化确认HTTP；既有接口边界冲突应明确解决，不继续无限扩展研究工具。
+- 不恢复已删除的评级/artifact机制，不增加新的受理暂停开关；不以报价维护关闭线上正常受理。推荐/报价之外的历史需求如需复核，查现行spec及真实源码，不能从本次报价测试推断推荐全链通过。
+- 权限、任务绑定、资金幂等、事务、锁、原件完整性保留；不能为测试过关绕过真实用户确认、漏计成员或伪造批准。
+
+## F. FULL未完成逐项清单（旧检查点，须对最终版本重跑）
+
+来源：任务目录 `full-scoped-1128-01/case-results-1133.json`，catalog SHA256 `ec76d9193ad6033fa2e857d07f9d1b4260e61fe2e423ba95d5871da04175614a`。此处保存项目级缺口，避免临时目录退役后只剩“32项未测”的笼统说法。通过的19项也不自动继承给新部署。
+
+| 用例 | 旧结果原因 | 特别发现 |
+|---|---|---|
+| JYT-ENTRY-01 | 行为不符 | 当前设备退出只清本地token；再入保护页仍经OAuth服务器会话自动登录。未调用全设备退出规避，已单独登记。 |
+| JYT-ENTRY-03 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ENTRY-06 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TASK-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ASSIGN-06 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-01 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-02 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-03 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-07 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-10 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-TALK-11 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-MATERIAL-05 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-MATERIAL-06 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-MATERIAL-07 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-MATERIAL-11 | 缺证据 | 自有资料起草后固定fileId/v1保留、无自动提交；页面暴露内部文件ID，返回/来源完整断言未完成。探针错用旧组件按钮/容器的原失败保留。 |
+| JYT-SKILL-02 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-03 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-06 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-07 | 缺证据 | 未完成本项独立准备、步骤与收尾。图片专项不是本目录固定输入，不能换算通过。 |
+| JYT-SKILL-08 | 缺证据 | 未完成本项独立准备、步骤与收尾。图片专项不是本目录固定输入，不能换算通过。 |
+| JYT-SKILL-09 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-SKILL-10 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-DELIVERY-01 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-DELIVERY-03 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-DELIVERY-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-DELIVERY-08 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ECON-05 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ARCHIVE-01 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ARCHIVE-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-ARCHIVE-07 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-HELP-04 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+| JYT-RELIABILITY-02 | 缺证据 | 未完成本项独立准备、步骤与收尾。 |
+
+## G. 接手顺序、验证与停止状态
+
+1. 拉取上述四仓review分支；核对源码、已安装版本、工作区和临时证据是否仍存在。先读根AGENTS、统一文档入口、接口规范v1.4、技能责任边界及详设；不要先重新设计整套算法。
+2. 先解决Q0真实结果接入，再成套闭合Q1→Q2→Q3；并行设计可以，生产业务/浏览器/重型构建仍按项目串行要求。Q2实际发现的问题按原责任层修，不能无限增加合成测试代替真实数据。
+3. 完成真实基准与独立留出，Q4/Q5验证达到既定条件；同步处理明确的F1/F2/F3与FULL失败。任何范围调整/未覆盖域如实记录，不用小子集代替原目标。
+4. 固定完整源码候选，在自有SSH worker `203.32.84.239` 沿原编排测试/构建。单次600秒限制，失败归因后新批次；不自动用付费Flow、不回退控制机重型构建、不清缓存。API先读build.gradle并走原串行Gradle入口；生产安装/业务回归另计。
+5. 实际授权范围内受控安装，完成生产FULL与资金对账后才算上线。没有当前可证的总剩余工时；本表不把测试数量或历史构建耗时包装成完成时间承诺。
+
+现有控制脚本：任务目录 `api-budget-stage-delivery.py`（verify-only能力）、`verify-runtime-cost-config.py`（当前已完成runtime11/cc11）；**再次执行前必须换新的批次/output并固定候选，不能覆盖旧证据**。它们是阶段脚本，长期入口仍为 `ops/orchestration/README.md` 和既有local_release/runtime_build，不另造runner。原Runtime11/API生命周期03结果为终态；本轮没有启动新构建、部署、数据库修改或服务重启。
+
+失败记录须保留：API生命周期01在旧65文断言处失败（新普通未确认范围走1文），02身份fixture错标OPAQUE后修正为LEGACY_CANONICAL，03通过；没有证明旧端到端用例已经通过。不能把新独立源测试当旧失败闭合。更多原日志在任务批次目录，可能受72小时退役影响。
+
+文档检查：本次 `git diff --check`通过；在任务root运行`./sddw check-docs --all-docs`退出1，主要因任务组件为root的兄弟目录、root内没有api/web/runtime入口而报告跨仓路径缺失，另有既有导航缺项。未伪称全量文档检查通过，也未为交接更改工作区布局；日志为任务目录`handoff-doc-check-20261129.log`。本交接新增详设链接已核对存在。
+
+**本轮交接完成后停止执行。目标未达成，不标完成；后续执行与上线由新接手人推进。**
+
+---
+
+# 以下为原阶段记录（保留历史，不作为交接时点状态）
+
+## 2026-11-29 原始议事来源与真实组合测量（开发验证，未上线）
+
+- API `bb4f60cd4a`：原Chat准入冻结独立议事政策、可信原派发适配器、完整capture来源投影及整单读取；273实际测试0失败，132.143秒。维护上下文和G1问题已修复，失败批次保留。
+- Runtime `df83855`：独立实际议事配置与PLAN测量；1010通过/10跳过，210.089秒。均已推review分支。
+- Runtime `e9dfe23`：通过现有客户自有配置显式声明完整多安装scope，在真实执行适配器一次联合测量，非笛卡尔积、非单技能成本拼接。`cost-config-runtime-07`205.475秒通过，实际双安装CLI文件交付与PLAN一致断言通过；完整数量见该批test.log。真实供应商成本样本仍缺。
+- 新候选API `151cf0afa2`/Runtime `aeccde9`：移除休眠rollout开关，只有在线实测能力+原注册独立政策才初次登记议事capture；待验证。没有放宽后续DELTA/附件/续办边界。
+- 尚未完成：C2全部成员真实覆盖、实际计价配置和基准/独立留出、已确认需求结果报价联合验证、上线及FULL。普通入口暂存1文不算新算法验收；CLARIFY-01仍不夹带开发。
+
 # 推荐与预算实施入口 — tasks
 
-> **现行契约（2026-11-26）：** 推荐按检索证据展示，不再评级。旧章节、验收记录中的等级、阈值和校准文件要求不再适用。见[去评级契约](spec.md#evidence-only)。
+## 2026-11-28 20:48 C3观察导出与通用研究编码（主线仍未完成）
 
-> 2026-11-25现行修订：受理暂停开关及拦截全部删除，不兼容旧版不等于停收；以[主spec受理策略](spec.md#2026-11-25-受理策略修订)为准。下文旧暂停测试/发布记录保留其历史事实，不作为新运行目标。
+- `a359284380`新增真实scoped观察只读导出及现有维护入口装配：固定真实sample/revision、原件/终局/成员/完整资源数量，不制造scope/批准/用量。worker `cyf-rb-1123-scoped-export-02`156项实际通过，0失败，130.184秒含证据返回；未回传完整包、未部署。attempt01因误向固定工具快照ledger做transition，权威ledger仍旧源码，编译前拒绝；已修正权威ledger后另开02，保留01失败。
+- `1b19db807e`在既有研究命令实现通用scoped-forecast/scoped-compare、完整资源键价本、TRAIN/HOLDOUT与family/时间/完整roster核对、整单均价及精确误差；指定worker `cyf-rb-1123-scoped-study-01`180项实际通过、0失败，含证据返回126.991秒。非图片/组合数据都是隔离合成fixture，不计生产实测。后续`21895d7d66`加入真实当前数据库价本导出及原路由解码复用，worker `cyf-rb-1123-scoped-reference-01`181项实际通过、0失败，130.227秒含证据返回；已fast-forward推送develop至`21895d7d66`，生产仍`76385666`，未安装。最终包SHA `197892329a79e29cd3ecf5bb54f63bdc3e87d583a8d391932bbee5119b9676a9`只在worker。导航仍有原两条退役历史路径缺失，不新造历史证据。
+- 这些改动只补C3数据导出/研究工具，不解决C1真实组合登记、C2完整议事/异构计量或普通confirmed-scope生产者；没有新基准生产数据/组head，没有把全部1文兜底改称新算法成功。21:00主线交付条件仍未满足，不因工具进展宣称正常报价已上线。
+
+
+## 2026-11-28 20:20 C3原件维护编码推进（非整体报价交付）
+
+- 已在任务API工作区完成case/study/aggregate原件导入候选`9f24556807`；指定worker批次`cyf-rb-1123-original-import-03`124项实际执行测试通过，0失败，必要基线/分层/fresh JAR及回传共67.673秒。未部署、不用该批证明后续修改通过。
+- 后续候选`9013dc0b4c`补赞助原件和已验证terminal/closure关联review导入；不创建批准、scope、执行或实测成本，不激活赞助、不更改报价。固定候选04在原worker完成128项实际测试，0失败，含回传83.608秒；JAR SHA `996ce5008632f5c5d67bb46553889b93ca8fb45364386c8e2999ed306e16fc86`，仍未部署；详设§8.2.5记录字段/事务/导入与真实事实的边界。
+- 失败原记录保持：attempt01任务批次名不满足既有fixture前缀，0.186秒即拒绝；attempt02任务驱动误用了控制机tasks路径作为worker输出，worker根盘ENOSPC，同时旧fixture缺performance_schema/PROCESS权限造成三个既有策略锁测试失败。已保存93份非程序证据后仅移除该失败批次生成build目录（不碰源码、缓存、数据库和其他任务）；改回worker挂载数据盘state路径，并复用现有economy-cost-routes-mysql隔离fixture后attempt03通过。没有删除/改成通过任何旧结果。
+- 仍未实现完整正常报价：C1真实组合登记、C2议事/异构全成本、C3真实样本与独立留出、普通confirmed-scope上游以及上线FULL未完成；不把新工具/合成输入/1文兜底算作算法交付。
+
+
+## 2026-11-28 18:27 用户交付截止：北京时间21:00
+
+- 用户要求当日21:00前能正常报价。按实际时间18:27核对，剩余约2小时32分；这是用户截止要求，不是已经证明可达的工期或交付事实。
+- 验收固定：候选选择前返回有依据的固定报价；可追溯真实报价来源、输入/配置和基准；确认后金额不随内部成本变化；受控部署后实测报价与事项资金流程。价格数值为1文可能有效，但全部FIXED_FALLBACK不算新算法交付，合成成本也不算真实成本验证。
+- 只推进C1/C2/C3报价主线，不以退出登录等外围修复、重复安装、输入生成或评审替代。身份/事务/计量完整性/版本一致性不因截止缩短而移除。
+- 此刻源码再次确认普通入口存在独立缺口：`IndependentTaskQuotes`仅在confirmedScope非空时进入scoped分支；`confirmScope`目前只有服务定义与测试调用，生产消费者尚未接通。此前CLARIFY-01明确延期，因此“已澄清结果的算法可用”与“普通自由文本界面普遍非兜底”不能混称；24个自建需求不能直接充当已确认范围。该事实需纳入实际交付范围与风险，不到21:00才披露，也不得伪造用户确认来绕过。
+
+
+## 2026-11-28 用户授权主动构造初始数据
+
+- 用户明确“没数据就自己造数据”：主动构造测试需求与附件、通过实际基准执行积累成本，不等待有效用户历史。合成用量只能验证算法逻辑，不冒充真实供应商成本或生产精度证据。
+- 已生成原任务`develop-release-20261125-124421/benchmark-inputs-1128/inputs.json`及24份需求、20份附件，覆盖摘要、改写、图片生成、图片编辑、表格分析、摘要→报告六类，各4档规模。附件大小与SHA逐一回读一致；这是输入完整性检查，不是业务测试通过。
+- 当前全部NOT_RUN，measuredCost/measuredUsage均null，productionAdmission=false；未写生产数据库，未伪造已确认范围/配置/批准/研究/发布头。输入目录只是任务测试材料，不是新的产品JSON定价库。后续须绑定实际支持的规格和执行配置，复用既有准入/执行/采集链；C1/C2实现缺口不因有输入而消失，不将24个需求宣称24条有效成本样本。
+
+
+## 2026-11-28 18:05 本轮安装后回归检查点（不关闭主线）
+
+- 本轮独立目录 `full-maintenance-1128-02`：生产FULL固定52项，**18成功、34失败**。失败细分：**1项真实行为不符（ENTRY-01退出后OAuth自动重登）、33项尚缺本轮完整证据**，不是34个产品缺陷，也不是FULL全部执行完成。原失败及旧轮结果未改写；消息页首次缺适用前置的失败保留，纳入现有已承办待验收/终态只读事项后重新实测通过。
+- 18项成功覆盖四入口、键盘弹层、地图/名册隔离、需求创建、文字费用闭环、需求修改/无变化保存、并发迟到409、首页投影、推荐默认选中/手选、资料上传/原字节下载/选择/不支持预览降级、技能目录/Agent详情、钱包文单位、书架阅读、消息分页定位、反馈取消/提交。具体ID及断言证据沿原`jyt_regression_close.py`渲染的本轮`REPORT.md`，不按脚本退出码单独算通过。
+- #805/#806最终只读核账仍每单1授权/1预占/1首轮，分别CAPTURED/RELEASED、ESCROW为0。#807生图需求推荐HYBRID/READY，默认有“图片生成”依据的吴用，批量报价全部合法签名1文；仅验证选择，不声称本轮生图执行已完成。
+- 健康复核：Runtime新PID3260327仍6通道ready；API一次原5秒探针显示NOT_READY，随后原健康接口HTTP200/UP耗时2.948秒、原kit再次HEALTH=UP/ARTIFACT_MATCH。保留首次异常，不修改探针门槛、不将其推定为持续故障或已完成性能验收。
+- 生产只读再次确认：能力规格/技能规格绑定/费用路由/确认范围/基准case/scoped样本/研究/head均0；6份当前代次COST_PROFILES_V1均0条profile；新文字事项805/806各1执行成员但capture均空。因此C1/C2/C3剩余缺口未被本轮部署或1文闭环解决，不能宣称新估价算法完成。详设缺失的异构成员映射不得靠删除measurementSha/全成员完整性校验绕过。
+- API/Runtime/Web任务源码工作区均干净，分别为76385666/dfe485c/89810f4；共享根仓库历史脏修改未覆盖，未整体暂存。证据与原件仍沿既有任务保留策略，不重造已退役历史FULL证明。
+
+## 2026-11-28 17:40 已安装与本轮普通事项实测（完整估价仍未交付）
+
+- API `763856667b8026c7add74bb681759d70b3ee28d4` 已按原LOCAL受控安装事务部署，JAR SHA `a5e2b0542f42bc172b5e9bbdc4b789214041fcda3f95f6fc732c2149eed202cd`，健康UP、制品MATCH。Runtime `dfe485c6fa1c18108f56d1a747b5edb334ded228` 已完成备份/安装，新PID3260327的6个通道已用新鲜健康文件核验就绪，原发布记录已转installed。Web仍为89810f4。没有增加受理暂停开关。
+- 新独立批次 `full-maintenance-1128-02` 固定原FULL目录SHA与实际三端版本：普通文字#805从创建/推荐/候选签价/确认至交付预览/验收，CAPTURED 1文；独立文字#806确认后首轮完成，再取消，RELEASED退回1文。两单各自4笔账目、ESCROW净额0；原历史797/798等未重放。
+- 本轮费用来源仍为FIXED_FALLBACK，不能将两条普通流程或安装成功当作C1真实组合登记、C2异构全成员成本闭包、C3真实基准初始化已完成。FULL正在按原脚本串行执行，未完成不报全量通过。
+- 精确证据位于原任务 `develop-release-20261125-124421/api-maintenance-release-1128/`、`rt-instruction-1128-release/`、`full-maintenance-1128-02/`。安装/备份930.911秒不计入600秒构建上限；Runtime原测试/构建/证据回传213.226秒，实际包回传4.754秒。API原包首次回传失败保留，复用已验证字节basis的仅回传重试9.199秒，未重建或改写原失败。
+
+## 2026-11-28 16:49 连续编码与发布准备（未宣称主线交付）
+
+- 用户明确继续编码/部署，先前目标暂停状态已清除，不再作为停止理由。
+- Runtime新增`dfe485c6fa1c18108f56d1a747b5edb334ded228`（tree `af748e562a9f4e5d4f0b32239c0a0f5104033da7`）：登记与既有指令准备共享资源适配器，修复非图片安装包前后测量不一致，并禁止已匹配付费适配器因输出/私有配置不支持而默认为本地。真实本地技能执行夹具改为直接使用同一生产函数；没有增加报价RPC、编造组合能力或开启议事成本准入。
+- 指定SSH worker批次`cyf-rb-1123-instruction-adapter-runtime-01`：1035总数，1025通过、0失败、10跳过，测试/打包/证据回传213.226秒。已普通FF推送develop并读回一致。API仍为已验证76385666，Web不变。
+- 已开始回传精确已测API/Runtime原包，复用既有安装事务准备发布；不得把本段或合入当作安装成功。生产普通入口仍为1文兜底，C1实际组合生产、C2可信异构全成员核算、C3真实基准初始化尚未闭环，不称新报价算法可用。
+- 发布预检根盘约1.8GiB可用。仅调用既有24小时备份清理器，回收252665856字节；活跃硬链接节点保留。72小时任务plan与原产物清理沿既有锁；未改定时器、删锁或放宽备份要求。
+
+
+## 2026-11-28 15:28 议事后续回合与数量观察已验证（未部署，主线未完成）
+
+- Runtime `e3b6c48f0b58a393f74c866e4acd1d77f8f1426d` / tree `bbe666202f02bffa9f7597aa30bf97ea430b3257` 已在原任务工作区提交，并普通fast-forward推送`origin/develop`后读回一致。API仍为76385666，Web未改；没有安装新候选或宣称FULL通过。
+- 原`runClaimedDiscussion`/`openDiscussionAdapter`支持已绑定文本DELTA沿用原conversation状态和后端指定thread；缺状态在模型调用前返回原bootstrap信号。每轮独立capture，原引擎/egress停止及watermark封存后释放占用，不复用前轮记录或重放模型。仍未接通API后续准入/替换、材料、多成员等路径，不独立开启生产准入。
+- 原`requestCostScope`识别JSON schema文本输出，实际附件、未知类型、Provider工具和未绑定工具历史仍拒绝；原固定引擎/Responses适配器可记录议事实际文本数量，但整体CHAT_SOURCE_UNVERIFIED仍封存SEALED_INCOMPLETE，未知账单身份仍保留。没有删完整性校验、没有将部分token当完整任务成本。
+- 指定SSH worker批次`cyf-rb-1123-discussion-tokens-runtime-02`：**1034总数 / 1024通过 / 0失败 / 10跳过**，测试/构建/证据回传**213.437秒**。真实固定引擎/本地TLS夹具连续执行两轮同一thread，分别独立预写/响应并验证INPUT=12、CACHED_INPUT=0、OUTPUT=3；原件按原turn/dispatch分别归属。该夹具不是生产HTTP事项、真实供应商账单或完整样本资格验证。
+- 失败原样保留：前一e0e4fa4批次测试/打包212.186秒通过，但证据回传SSH握手断连；随后只回传证据，未重建，未将原运输失败改成成功。数量候选01在源码clone准备阶段SSH断连、未启动测试；02沿既有API工具的ControlMaster方式复用连接成功。没有付费Flow、控制机重型构建或删缓存。
+- 详设§8.2.2已同步以上真实边界。文档检查仍仅full-r5两条退役证据路径缺失FAIL；未重建历史载荷。
+- **仍然只剩原C1/C2/C3工作包及联合验收，没有新加需求**：C1实际组合计划生产；C2可信议事来源、API后续/替换成员、异构成员与整单配置对应；C3真实原件/初始化数据；精度/性能、发布及FULL。普通范围生产者继续按已约定延期，不能用本轮数量观察宣称新报价已上线。
+- 持续执行状态另有实际阻塞：本轮`get_goal`返回原目标“按照详设完成代码开发并部署”仍为`paused`；本轮没有修改该状态，工具不允许助手将其恢复为active。已向用户说明需要恢复目标，不把暂停状态当作开发完成，也没有以等待确认停止在途构建。
+
+证据：原任务`cyf-rb-1123-discussion-turns-runtime-01/{evidence-recovery.json,recovered-test-evidence.tar.gz}`、`cyf-rb-1123-discussion-tokens-runtime-01/failure-analysis.json`、`cyf-rb-1123-discussion-tokens-runtime-02/{result.json,test-evidence.tar.gz,discussion-tests.txt}`；汇总`full-scoped-1128-01/coding-verified-discussion-1528.json`。
+
+
+## 2026-11-28 14:05 本轮已编码并远端验证（未部署，主线未完成）
+
+本节更新下方13:46在途状态，不抹除失败批次。
+
+| 切片 | 固定候选 | 实际验证 |
+|---|---|---|
+| C3原维护CLI策略选择 + C2无技能本地成员读取 | API `763856667b8026c7add74bb681759d70b3ee28d4`，tree `533b0fd4d08589eda8b1423b6aaf83d990594536` | 446项通过/0失败，含17项真实MySQL策略测试、3项隔离维护入口测试、6项原生采集读取；分层及fresh JAR通过，测试/构建/证据回传264.361秒。批次`cyf-rb-1123-policy-entry-api-02` |
+| C1显式组合codec + 实际本地技能配置测量 + C2本地shell来源关联 | Runtime `f3fcc386ff8951d4e7bff98a7a1ae743537bf8b1`，tree `1e8294b05977208916d473915b7d02bc5c32a8f2` | 1033项中1023通过/0失败/10跳过，214.063秒；完整TAP及原打包证据在`cyf-rb-1123-local-cost-runtime-01` |
+
+**真实引擎夹具（不是生产用户流程）**：已安装非图片local-summary与无技能文件生成两条链均实际运行，四次Responses调用均归一化、关闭DRAINED，原包/工具/模型/上下文测量与实际PLAN逐字段相同。放行依赖真实commandExecution完成事件和当前execution/thread/turn/callId，不按事项文本或技能名识别收费；未知工具、外网/私有配置、多模态等未支持来源继续不能发布完整成本。注册已有本地单技能生产调用，不再只有图片入口；无外部报价RPC。
+
+**失败留存**：API01旧台账tree拒绝；Runtime composite01的7项UDS长路径错误。后者同源码短路径02以1020通过/0失败/10跳过通过，随后真实来源特征批次`78720be3e4`也通过；最终改动以f3fcc38独立重测。未把前次失败改成通过，未跳过必要测试。
+
+**仍未完成**：C1真实组合计划的注册（不会从单项并集推断）；C2议事/后续回合采集及异构成员与整单配置的对应；C3基准原件准备及真实初始数据。无有效scope/spec/route/baseline的生产事实没有被本轮夹具改变；CLARIFY-01/普通自由文本范围供给不偷加。后续仍须精度/性能及发布后的FULL。两个组件工作区干净、固定提交，当前没有部署新候选、不宣称用户已用新报价。
+
+**合入状态**：上述API与Runtime候选已分别普通fast-forward推送到各自`origin/develop`并远端读回SHA一致；未强推、未覆盖共享脏修改。两个任务组件工作区干净，根仓库其他任务修改未动。develop合入不等于生产部署。
+
+详设已同步维护入口、空快照、本地shell来源与本地安装包支持边界。文档检查仍FAIL，仅原full-r5两条已退役证据路径缺失；没有重造历史报告。机器汇总：原任务`full-scoped-1128-01/coding-verified-1405.json`。
+
+
+## 2026-11-28 13:46 连续编码进度（未部署）
+
+- Runtime候选`ed2951c89d940424a7007752b8daccc140757740`/tree `13917ad94b5ce4cc50d730430cfc607f754ca78f`：显式组合成本配置codec与调用方重命名，3个文件；新增组合绑定/依赖/规范顺序测试。尚未接通实际非图片/组合执行资源适配。
+- API候选`763856667b8026c7add74bb681759d70b3ee28d4`/tree `533b0fd4d08589eda8b1423b6aaf83d990594536`：含前一提交`89747987e6`的原维护CLI策略选择（Service拥有事务、原件推导输入、原CAS/锁序/幂等复用），以及原生无技能本地执行的明确空快照读取；共6个产品/测试文件。参数解析、真实MySQL维护选择、无技能读取等新测试已写，远端验证在途。对应详设已补充，不加HTTP或审批写入、不改资金逻辑。
+- API验证01：8秒内因任务台账仍固定旧tree被原编排器拒绝，未运行Gradle测试；完整FAIL和日志保留。已用原`transition`更新候选，不手改台账；02使用新固定候选，当前在途。
+- Runtime验证01：215.751秒，1030项中1013通过、7失败、10跳过；7项均在测试私有UDS路径121/127字节处报EINVAL，新codec测试通过但不能据此称整批通过。保留原TAP与`failure-analysis.json`；将同一构建入口输出改为短的独占磁盘目录，待API完成后串行重试，不删测试、不改生产配置。
+- 证据目录：原任务`cyf-rb-1123-policy-entry-api-01/02`、`cyf-rb-1123-composite-codec-runtime-01`及`full-scoped-1128-01/*attempt*.log`。C1/C2/C3均未整体完成，没有发布新候选，没有新增生产FULL成功。
+
+
+## 2026-11-28 C1开始编码（未测试交付）
+
+已在原任务Runtime工作区修改`cost-profile-report.mjs`、`agent-client.mjs`及对应测试：生产调用改用`installedCostProfiles`，保留单技能实际测量输入，并支持由真实执行适配器显式提供完整slots与一份整组configuration。不会组合独立profile/路线或从技能并集推断可执行性；逐槽核安装声明绑定，依赖沿既有codec校验，错误不推进revision。增加显式组合/依赖/绑定错误/调用方对象隔离测试。三个文件Node语法检查及git diff --check通过；尚未执行本轮单元测试、未提交构建或部署。当前真实适配器仍只提供原单技能输入，本切片不是非图片/组合执行已接通的证明，C1/C2/C3均未完成。
+
+
+## 2026-11-28 12:50 源码与生产只读核查收口（纠正“仅剩一项代码”）
+
+本节替代下方Q1–Q3中的“缺口尚未定位”状态，不删除历史记录。固定API `3d9e5f454c99cc1e15027f161dc2844f3a012d9b`、Runtime `bde95e8b2155745cc0fc53a326d230b1d8db15ec`；三个任务组件工作区干净。本轮只读源码/数据库并更新任务记录，未改产品代码、未构建/部署、未新增业务实测通过。
+
+### 已证实的阻断链
+
+1. **普通入口没有结构化范围供给**：`IndependentTaskQuotes.execute`仅在`fresh.confirmedScope()!=null`进入通用消费者；`confirmScope`在生产Java中只有声明/实现，无调用者。生产confirmed scope=0。详设§2/§14明确只开发已确认结果消费者，不新增绕过澄清的公开HTTP。因此“此次完成普通自由文本真实报价”不能作为当前范围的交付承诺，也不能用注库模拟确认。
+2. **缺初始化数据，不是注册传输失效**：生产`agent_capability_quote_spec`、`agent_skill_quote_spec_binding`、`economy_cost_route_head`均0；六份COST_PROFILES_V1报告均当前代次且profiles=0。Runtime `agent-client.mjs:6375`对无quoteSpecBindings的技能直接跳过。规格发布、安装交付和计费路由维护已有入口，须沿原入口准备真实数据，不能把新增配置数据算成重写功能，也不能只改报告JSON。
+3. **通用配置生产仍有图片限制**：`agent-client.mjs:6378`固定image/png并只调用comparePreparedImage；`installedSingleSkillCostProfiles`仅生成单slot。更深层`nativeCostConfiguration`要求带技能的配置必须有childRouteSha256，`nativeMeteringRoute`/实际布局仅认可无技能本地工具或固定图片路线；改掉外层函数名仍不能接通非图片技能。组合报告不能由单项并集伪造。
+4. **完整任务计量不成立**：`ChatDeliberationService:697`只对受限首个文本bootstrap申请capture，后续/带资料等回合不能据此得到完整计量；`NativeSampleResponseDecoder.openScoped`只委托`NativeScopedSampleCapture`，后者要求workspace执行且技能非空，不能消费议事成员及无技能本地执行。`ConfirmedSampleEvidenceReader:103`又要求每个执行measurementSha等于整单measurement，异构成员的组合不能靠合成测试宣称支持。必须修正真实成员适配与整单配置一致性责任，不能过滤掉议事成本、删成员或把未知当0。
+5. **维护链仅部分接通**：已有`SharedBudgetEnrollment --register-approved SHA`→`GroupPublicationEnrollment.register`，支持已批准TRAIN成员登记；已有`ConfirmedSampleRecovery`调度`SharedGroupMaintenanceService.runDue`，后台重价/发布无需重写。缺口是原件准备/受控导入、通用策略选择的实际维护调用；`DatabaseScopedGroupPolicies.select`只有端口/实现/测试，无生产调用者。生产benchmark case、scoped sample、study、group head均0，不是后台算错了价格。
+
+### 固定剩余主线编码：3组，不再称为1处小修
+
+| 编号 | 责任与具体修改落点 | 必需验收（不是本轮通过） |
+|---|---|---|
+| C1 | Runtime真实适配器成本观察及能力组合登记：`agent-client.mjs`、`cost-profile-report.mjs`、`native-execution.mjs`、`native-execution-profile.mjs`、`native-execution-runtime.mjs`；复用现有注册生命周期，登记与实际启动共享真实配置观察 | 非图片/图片/实际支持组合；安装/上下文/工具变化使语义更新；不支持的资源不假称完整；无在线报价RPC |
+| C2 | 全事项成员计量与样本读取：Chat `ChatDeliberationService`及原议事采集适配；Runtime原议事/原生capture；Agent `NativeSampleResponseDecoder`、`NativeScopedSampleCapture`/`NativeCaptureCoverage`；Economy `ConfirmedSampleEvidenceReader`的整单/成员一致性 | 从实际分派后的议事、技能调用至交付的成员不漏计；主/工具成本均有原件；支持的异构成员按实际配置归入整单；缺失/冲突不发布；不重复扣款。先在同一详设补齐成员角色与整单配置对应约束，不能简单放宽hash校验 |
+| C3 | 接完既有基准维护链：扩现有`SharedBudgetEnrollment`及所属维护服务，调用既有`ScopedGroupPolicies.select`；提供原case/复核/研究结果的受控准备与登记，保留原件及幂等/事务/域授权 | 真实TRAIN/HOLDOUT分离；批准/复核不得凭空创建；策略选择→成员登记→原后台发布→报价可读；撤回、冲突与重放测试。复用已有worker，不另造runner/后台 |
+
+**非编码但必做**：沿已有技能发布/安装/路由维护入口配置能力与计价；明确初始覆盖组、桶和minSupport，执行真实基准及独立留出。当前这些数量尚未冻结，不能把独立准确率结论保证在固定时限内产生；不临时降低门槛或填造审批/样本。Q4/Q5仍为联合验证/性能/精度，不计作重复开发算法。
+
+**本次边界**：CLARIFY-01及普通范围生产者不偷偷加入；报价算法/签价/资金事务不重写；F1成果关联与F2退出登录继续独立列账，不冒充报价缺口。不能同时宣称“上游延期”与“普通UI已用新算法”。18:30仍为执行截止，不等于已证实能在此时前完成完整交付。
+
+### 新鲜生产证据（12:48，只读事务）
+
+- 四项自有事项执行成员：797=1个非workspace成员；798=1个非workspace成员；799=3个非workspace+1个原生执行；802=2个非workspace+1个原生执行。上述全部capture_id为空，四事项`economy_usage_capture`行数为0。
+- 799/802已知原生执行的usage_mode/capture_protocol均NULL、无capture profile。因此先前图片供应商局部usage和钱包验收不能充当完整事项成本证据；“四流程已通”不等于新估价已通。
+- 证据：原任务`develop-release-20261125-124421/full-scoped-1128-01/source-audit-1250/`的`source-identity.txt`、`source-findings.json`（文件SHA与行号）、`caller-search.txt`、`readiness.sql`、`readiness.tsv`。SQL只读；不打印正文/凭据。调查中一条混合collation查询失败，显式BINARY连接后复查；未改schema。另一条猜测group表名查询失败，SHOW确认真实head表后重查；均不作为产品缺陷。
+
+
+## 2026-11-28 剩余工作拆分（替代无依据的8–16小时估算）
+
+以下是工作包/验收缺口，不等于同数量功能未编码；源码以已安装API3d9e5f4/Web89810f4/Runtimebde95e8核对。旧章节“当时未部署/未实现”不能累加为当前剩余量。
+
+| 编号 | 有限工作包 | 已核实起点 | 完成判据/责任 |
+|---|---|---|---|
+| Q1 | 技能规格绑定与真实成本配置登记 | 六份报告profiles为空；Runtime agent-client.mjs:6370–6382仅消费有quoteSpecBindings且实际可观察的配置，空报告具体触发原因未逐Agent定位 | 沿技能安装/Runtime配置生命周期产生真实匹配配置，API原注册链读取；不能手填假测量，不新增在线Runtime询价。先定位，再确定是否需改代码 |
+| Q2 | 真实完整任务用量闭合并形成样本 | scopedSamples=0；图片工具用量有记录，但不能当完整任务成本 | 在本项自有真实测试任务按已确认范围执行、交付、复核，归集模型与子工具完整用量；未知/缺失不当0。沿原采集/样本读者，不另造采集协议 |
+| Q3 | 基准维护入口、策略/样本登记及后台发布 | activeBenchmarkCases=0、readyGroups=0；已有领域/SQL/后台代码，但真实维护消费者尚未证明接通 | 复用合法维护链完成真实登记/批准/选择，后台发布可供报价读取的有效基准；核明现有入口缺口，只补缺失消费者，不绕过授权直接写库。初始样本准备属于本包，非等待用户数据 |
+| Q4 | 已确认范围→各候选固定报价→验收资金真实联合验证 | HTTP/SQL回归含合成范围/配置，普通UI仍1文 | 使用真实明确的测试范围及Q1–Q3真实结果验证非兜底来源；允许计算结果恰为1文，不能靠金额大于1判定。包含选Agent前批量报价、变更重算、确认冻结、重试/验收不重复扣款；不补开发澄清页面 |
+| Q5 | 精度和性能验证 | 无独立精度/容量结果，不能用439项单测替代 | 留出未参与基准的真实事项，分别报告覆盖率、误差、兜底比例；验证候选批读/查询数/耗时，无在线模型/Runtime询价。样本数和验收阈值沿现行详设/已批准策略，不临时降低；非生产做容量/压测 |
+| F1 | 动作成果到正式提交的关联问题 | 799/802均需显式选父成果再提交；API动作与正式提交责任分开 | 查完整完成/续办链，仅补已授权提交所需关联/消费者；保留任务/父成果/版本授权。不得图片特判、不得把工具完成直接当用户验收 |
+| F2 | 当前设备退出后重新进入自动登录 | ENTRY-01实测失败，前端只清本地身份 | 沿账号会话责任修复并复验，不以全设备退出冒充当前设备退出；非报价主线，但阻塞FULL全通过 |
+
+**范围依赖，不偷加功能**：confirmScope在当前生产main源码中仅见API声明和实现，没有普通入口调用者；CLARIFY-01已明确排除。因此本轮Q4是“已确认结果的报价消费者”的真实验证，不能宣称普通自由文本入口已使用新算法。普通入口暂走合法兜底；若要其自动形成确认范围，属于单列后续需求，不藏进本轮工期。
+
+**回归**：沿固定FULL52，19成功；1项实测失败ENTRY-01对应F2；32项缺完整证据，逐项清单在原`full-scoped-1128-01/case-results-1133.json`。32项按分类为入口2、事项1、外单1、议事6、资料4、技能8、交付4、资金1、典籍3、引导1、恢复1。不以缺证据推断需要开发，不删项缩小FULL。关联原核心验证优先，其他项仍须完成才可声明FULL通过。
+
+**工期依据**：已知固定候选实测API约243秒测试构建/证据回传，另约11秒制品回传；Web约192秒；Runtime约214秒。只是已完成批次，不是未来冷构建或修复总时长保证。Q1/Q3尚未固定具体缺失消费者/改动文件、Q2/Q5真实样本量与执行时长未落实、32项未记录逐项完成耗时，因此撤回8–16小时总工期，不再给无据小时数。三端安装和四条已对账流程不重复计入剩余开发。
+
+
+## 2026-11-28 11:35上线及主线对账检查点（不是整体完成）
+
+- 沿原09:37→11:37两小时时限，不重算。API `3d9e5f454c99cc1e15027f161dc2844f3a012d9b`、Web `89810f4a5056113e9c786efe9bf617f35b7d862c`、Runtime `bde95e8b2155745cc0fc53a326d230b1d8db15ec` 均已安装；本次重新核验三个任务工作区干净、远端develop与已装候选一致。API现用JAR SHA再次匹配，API健康UP；Runtime6通道ready。未重复构建或改共享脏工作区。
+- 四条普通UI主线已真实对账：文字#797验收CAPTURED、文字#798取消RELEASED、生图#799验收CAPTURED、编辑图#802验收CAPTURED；每单固定1文、一次授权/预占/首轮，终态均无剩余ESCROW。#799生成实际蓝天白云PNG；#802独立上传该不可变图片后编辑为淡紫天空，原图保留，两张PNG均实际预览下载并人工视觉核对。
+- **仍有交付体验缺口**：图片工具执行完成后未自动正式提交；普通无关联的“提交成果”消息未找到原成果。通过现有UI明确选择对应父成果，再发送一次仅提交消息，才进入待验收。两图均没有重复生图执行；本次不能宣称“一条消息自动完成生图至待验收”已通过。后续按成果关联/正式提交责任链处理，不在报价层补图片特殊逻辑。
+- #802双tab验收：A操作COMMITTED，B旧版本REJECTED/DELIVERY_REVIEW_CONFLICT，账本未重复扣款，成果及manifest内容SHA不变，两页刷新后均为已完成。原探针误要求验收前后batchSha完全相同，但该摘要含deliveryVersion，合法验收使0→1；保留原失败，只读核对两条原操作及全部不可变内容后通过，没有重复验收或生成。
+- 生产FULL52当前**19成功、33失败**；33中**1项已实测行为不符（ENTRY-01退出）+32项缺完整证据**，不是33个产品缺陷，也不是全量执行完毕。MATERIAL-11已观察到固定fileId/v1带入且不自动提交，但显示内部文件ID、返回/出处断言未完成。其余未测步骤不据其他用例或单元测试计通过。目录SHA不变，阶段报告沿既有`jyt_regression_close.py`生成。
+- **报价目标尚未完成**：普通入口实际使用已签名1文兜底，不能称为新估价算法已完整接通。6个COST_PROFILES_V1报告仍为空；生产scopedSamples=0、activeBenchmarkCases=0、readyGroups=0。新消费者的439项API验证不等于真实上游已确认范围、完整成本配置、真实批准基准和独立留出精度验证。CLARIFY-01继续只登记，不擅自增加澄清UI、不伪造生产数据或批准记录。
+- 11:37补核：`ChatActionFinalService`对ACTION_REQUEST只投动作事件，正式提交队列只接SUBMISSION_REQUEST或可交付ANSWER；`ChatTypedDiscussionAdmissionService.deliveryParent`无显式父成果时返回null。已解释无关联提交失败而选父后成功的机制，但未声称整条自动续办根因调查/修复完成；不删除关联校验、不把工具完成等价用户验收。源码定位另存`image-submission-source-findings.json`。文档全量检查仍仅两条full-r5已退役历史路径缺失FAIL，未恢复历史载荷或伪报检查通过。
+- 证据均位于原批`full-scoped-1128-01`：`closing-facts-1131.json`、`api-status-1133.log`、`algorithm-readiness-1133.json`、`case-results-1133.json`、`report-1133.md`及`image-generate`/`image-edit`。后续限定收口：完成剩余独立FULL；查明图片正式提交关联问题；补真实成本配置/批准基准并验证新估价。不要再以文档评审或已有测试数量替代这三类未完成事实。
+
+
+
+## 2026-11-28 10:42生产业务验证进展（FULL仍未完成）
+
+- 三端已安装：API `3d9e5f4`、Web `89810f4`、Runtime `bde95e8`，Runtime新PID3097919及6条通道全部ready已由原安装后检查实测。实际版本固定在本批`full-scoped-1128-01/release-versions.json`，不沿用前代验证。
+- 新建事项 **#797** 从真实普通UI保存、推荐、签名固定1文报价、确认承办、实际生成“欢迎共赴周末书香之约！”、正式成果预览至UI验收全部完成；账本`CAPTURED`、预占1文转TASK_FEE、剩余ESCROW为0。独立 **#798** 经过真实首轮后UI取消，`RELEASED`、1文全额退还、剩余ESCROW为0。确认前均charge/grant/firstWork/execution=0，确认后各一次预占/授权/首轮；刷新前后核对同一final turn。没有重放付费调用或直接改资金数据。
+- 事项验收脚本首轮错误使用`dialog[open]`，实际组件可见但未采用该属性；保留超时日志和只读预览诊断，改用同一可见dialog文字定位，原业务断言不减、正式验收只发一次。三项附件夹具漏复制失败保留；复制原不可变文件并记录SHA后，ENTRY-05、MATERIAL-04/08重测成功。MATERIAL-01上传3份、固定版本、原字节下载核对成功。
+- ENTRY-01实测失败：当前设备退出只清本地token，重新进入OAuth凭服务器会话再次登录，源码`useAccountSecuritySession.signOutCurrentDevice`只调用`clearIdentity`，未清服务器会话。未擅自调用全设备退出，未把该失败当成测试通过；与报价主线分开登记。
+- 首批已取得成功证据：ENTRY-02/05、TASK-03/08、ASSIGN-01、ECON-01、HELP-02/06、MATERIAL-01/04/08。尚未据此声称FULL52通过，图片实际执行与计量继续核验。
+- 新成本报告生产注册为`COST_PROFILES_V1`且6个Agent的profiles为空，旧按数组解析operations的核验脚本不适用，失败留存；不以旧数组或合成profile冒充新实测配置。普通文本入口仍为固定1文兜底，本轮不能证明scope估算准确或已具备有效样本。
+
+
+## 2026-11-28 两小时交付执行（10:26状态，尚未完成整体验收）
+
+- 截止沿用户09:37指令固定为北京时间11:37，不因接续/重试重置。依据用户“需求澄清先登记，按照已澄清结果设计费用预估”，本次不擅自开发澄清问答/表单，不把缺少真实范围生产者伪报成已实现；其缺失也不能无限扩张成本消费者开发。普通文本入口仍走原固定兜底，不宣称已使用通用scope均价。真实基准/独立留出准确率另记未验证，不能用合成fixture或全部1文证明估算准确。
+- 新增测试只改API既有两份测试文件：`QuoteHttpTestWiring.scoped`装配真实scope报价链；`AgentTaskBillingMySqlTransactionTest.scopedBenchmarkHttpQuoteReserveReplayAndAcceptanceUsesOneFixedPrice`实际JWT/HTTP报价与幂等、真实固定资料SQL、原分配预占及重放、应用层验收/结算。需求确认结果/能力/配置为显式合成端口，未声称供应商执行。API固定`3d9e5f454c99cc1e15027f161dc2844f3a012d9b` / tree `d833fe2561bc7a5e47d2a16c0d8dca1b59933c47`，指定worker **439通过/0失败/0错误/0跳过**，242.398秒worker、243.110秒含测试证据回传；原包后续合法回传10.914秒，原回执不改。前一438项审计亦保留，不重复构建冒充进展。
+- 实际生产迁移：固定8份SQL资源共16条语句，4张新表、15个可空列、2索引、5触发器及Runtime配置TEXT→MEDIUMTEXT；原触发器保留，备份、原API发布锁/DB锁及前代摘要校验保持。状态`SCHEMA_INSTALLED_NO_BUSINESS_DATA`；未插入scope/样本/批准，未改用户报价/钱包。首次预检JSON tuple/list比较、缺失协调锁已在DDL前止步，原日志/根因保留；实际锁按原helper独占创建，不替换已有锁。
+- API已由原LOCAL helper受控安装，JAR `06c7f7eb4b54a07d6e8e87224abbe9d9735d5578a0586cb0ef9f9545513683c4`，新PID3092569、健康UP、摘要MATCH；采用forward-only，不自动恢复旧reader。第一次仅因接收包父目录0755失败，尚未停服务；修复本任务目录0700后使用同一制品/未消费descriptor重试成功。Web固定`89810f4a5056113e9c786efe9bf617f35b7d862c`，复用334通过/2 pending/0失败原构建，原安装器269个线上文件核对通过。三端已快进合入远端develop，不改变共享脏工作区。
+- Runtime固定`bde95e8b2155745cc0fc53a326d230b1d8db15ec`已取回1017通过/10 skipped原包并完成同盘候选/依赖核验，尚在安装。旧进程在API重启后6条通道registered/connected且心跳有效、ready=0；保留严格前检失败证据，前修允许记录真实降级前代，不伪报ready，切换仍须锁内无在途任务、前代CAS、状态备份，切后6条ready仍须实际通过。空间不足前检未停服务；仅沿既有保留工具清理完成回传包/合规历史制品，缓存不动。
+- 生产FULL52目录已固定，尚未实测完成，局部测试/健康不替代FULL。发布证据位于原任务目录的`cyf-rb-1123-scoped-http-flow-api-01`、`scoped-schema-install-20261128`、`cyf-rb-1123-scoped-web-01`、`rt-scoped-1128-release`及`full-scoped-1128-01`；后续终态更新在本节追加，不覆写原失败。
+
+
+## 2026-11-28 固定资料字节数接入报价与基准准入（436项通过，未部署）
+
+- 前轮为PROGRESS（433项原始XML审计及真实数据来源核查）。本轮候选`66ec9754320da63b4c4bcf15967d9b049d074c25` / tree `abe67e60243ddebe5f20d09b3fe8ee6e01b36dd8`，API已提交且工作区干净。新增`PersonalWorkspaceInputMetadata.fixedVersion`统一投影原已授权固定版本的byteLength；普通`RecommendationMaterials.quoteMetadata`及`ScopedBenchmarkEnrollment.observe`共同消费。不增加Runtime RPC、文件解析、价格公式或数据库字段。合同见详设§3.3。
+- 元数据schema=`WORKSPACE_FILE_FACTS_V1`，生产者版本=`STORED_FILE_VERSION_V1`，仅提供`byteLength:INTEGER/unit/bytes`。真实0与long极值保持；负值为错误；不推导专业页数/时长。未知专业schema/字段仍按原COST_INPUT_MISSING处理，不能改旧发布声明以假装已覆盖。
+- 原`ScopedGroupQuoteInputsTest`增加3项：使用匹配存储声明的普通分组、版本/零/极值/损坏、共享投影与重复引用冲突；旧专业元数据缺失测试保留。复用原远端verifier及全量现有选择器，仅将本类预期数10改13。批次`cyf-rb-1123-storage-metadata-api-01`，session62025退出0；原XML436项通过、0失败/错误/跳过，分层/fresh JAR/sourceUnchanged及归档传输摘要通过，含回传247.465秒。audit.json保存原始审计，证据SHA `9a72b230e9a52f9e116d7244e55e714b15f0960993562f14eb5e6a53b941c98c`。
+- 文档检查仍仅两处TTL已退役full-r5引用缺失，无新断链；不伪造历史报告。尚未生产DDL/部署；本改动不表示专业解析、普通真实确认范围、赞助最终维护入口、SQL+原生HTTP闭环、初始基准/留出/容量或生产FULL已完成。
+
+## 2026-11-28 赞助scope来源与整单发布核验（API433通过，未部署）
+
+- 前一用户轮输出详设，未改变实现；本轮完成既有session3416的终态收集与原始证据审计（PROGRESS），没有重启构建。API干净候选`ccec2d7d885d971819a6b2e1ea6c2b517c455328` / tree `fee341c0d62ccd2f629251e7719ceede350c8418`，批次`cyf-rb-1123-sponsored-source-api-01`退出0。
+- 原始XML **433通过，0失败/错误/跳过**，其中Economy真实MySQL类40项、Agent资金事务类24项；核对XML测试节点与总数、归档传输摘要、归档内source、fresh分层/bootJar事件及sourceUnchanged。准备15.504秒、worker274.513秒、含回传275.359秒。证据SHA `ef90ccd627708b78e80cb1d38d001a72e1ad136f50b1f263ceb60272f1cc6d06`；JAR `eb0ab434bdef1f4639e1e5f7db5591931440a4496514bf8c25fce6a8abbdeeb3`；包 `4047e1b9ccb0a7e32055bc0a6083b9f11ecf12f8882fc3d03989cbfacc87cd64`。本批audit.json保留逐类结果；仅核对worker产物证明，未安装生产。
+- 原发布登记和实际用量读者已共同使用`ScopedSampleFunding`：付费核quote/charge；无quote核已ACCEPTED且无普通charge的精确赞助原件。新迁移使赞助原件/状态变化或删除在同事务失效关联组；withdrawn不抹除已验收历史支出。四项新增Economy用例覆盖无quote发布、删除/未结算来源失效、损坏原件、计算与发布间变更拒绝旧代；两项Agent用例覆盖实际验收/取消和无钱包流水的幂等。
+- 实际SQL/后台核算/发布/资金服务已验证，但review、闭合集合及该发布夹具decoder仍为合成数据，不当作真实供应商HTTP证明。最终授权维护入口、专业元数据生产、普通真实确认范围供给、原生解码+SQL+HTTP整链、真实初始基准/独立留出/容量、迁移部署与生产FULL仍未完成；不部署中间切片。
+
+## 2026-11-28 赞助scope实际分配事务（API427通过，未部署）
+
+- 上轮为PROGRESS（完整资源后台发布413项验证），本轮复核API干净HEAD后实现内部`assignSponsoredForDeliberation`，复用原付费分配实际事务，不新增公开免费入口。`ScopedBenchmarkEnrollment.sponsor`独立观察当前scope/安装/规格/路线；Economy `sponsorScope`消费原独立赞助授权，严格匹配task/agent/action/assignment/initialIntent，仅未撤回APPROVED首次创建quote=NULL样本并转ACTIVE。普通付款入口仍必需Payment，不造0文报价；正常重放读原资金/授权/outbox，不再次配置观察或建样本。私有初始意图编码、代码职责见详设§5.3.3。
+- 固定API `5f43733d947eb6c9e0d7b573b3f7aa56affe411d` / tree `23001053b84ae241a5fa737b8634fba9bfbcf96a`，批次`cyf-rb-1123-scoped-sponsor-api-01`（session46556退出0）：原XML **427通过，0失败/错误/跳过**，含22项实际Agent钱包MySQL用例（原8+新增赞助5+旧赞助资金9）。分层/fresh JAR/sourceUnchanged通过；准备15.390秒、worker294.736秒、含回传295.503秒。证据SHA `b490619f74e3ae2f3d6e1998fa527f2c87563f6380ff08f3baa012f3493f99fe`；JAR `2f4ab355d35505fd3d25d81831c70302fe401b307adac83d70dbd3e06b3bef67`；包 `67a425e570af515710e93527eb8a9cfd803d4469bb18d91f4aebd8c67a397193`。逐类与fresh日志审计在本批audit.json。
+- 新增实际分配用例：缺赞助或错首次意图零写、缺真实配置不能靠manifest通过、撤回拒新分配且普通入口不能省Payment、实际bootstrap写后抛错使任务/ACTIVE/sample/grant/outbox全部回滚、成功不写charge/transaction且相同动作重放不再读成本配置。样本保留完整scope身份、manifest原件引用及统一feature摘要，不授予聚合发布资格。夹具的需求/配置/原授权为明确合成数据；不是生产批准、真实Runtime网络或供应商HTTP证明。
+- 仍未部署/生产DDL。赞助source reader和GroupPublicationEnrollment当前仍只接受有quote的scope样本，必须补齐无quote来源及资金原件读取，不把本次准入完成等同可发布基准；还需最终授权维护调用入口和实际执行/验收闭环（本次验证直接调用真实应用服务，不是HTTP入口）。专业元数据、普通真实确认范围供给、真实SQL/原生HTTP联合闭环、初始基准/独立留出/容量、一致发布与生产FULL均保持未完成。
+
+## 2026-11-28 通用整单后台核算与发布消费者（API413通过，未部署）
+
+- 固定API候选`71640a2f97858319161412468f6a7197598fb1e2` / tree `441a004da62e853cf718e2616f047a0919cb82d3`。原SharedGroupMaintenanceService接通通用批准策略、固定成员、实际付费scope读者、完整资源费率和整单均值发布；沿原租约/epoch/generation/claim与发布事务，不新增worker。详设§8.2.3记录责任与代码落点。
+- 首批`cyf-rb-1123-scoped-worker-api-01`失败：TaskReferencePricing扩展必需freezeScoped后，遗漏旧测试的内联函数式夹具；第二批`-02`失败：修正mock名称与同方法原价本SHA变量重名。均保留原日志并归因，生产接口未降为默认空实现。修复两份测试夹具后以新固定源码复验，无盲重试。
+- 第三批`cyf-rb-1123-scoped-worker-api-03`（session73278退出0）原XML **413通过、0失败/错误/跳过**；含5项新资源重价测试、4项新真实MySQL worker用例、3项原发布回归和4项GroupBudgetQuotesService用例，全部原读者/钱包/授权基线保留。分层/fresh JAR/sourceUnchanged通过；准备15.378秒、worker210.265秒、含证据回传211.155秒。证据SHA `83310e000b3266ce15aba253a75cd4c2b43c5568bcdd5bd1157611d585b8aa26`，JAR `edd0e16f676c17f2b465cb4168756424db036f8c62552aed3d9dd2c692e681d8`，包 `636518ccc76254d9f72556c2836aa37c2fbfee895fd0e021340e688b10a9301b`。逐类审计在批次audit.json。
+- 新MySQL用例验证同kind/component不同模型0.1+0.5元发布60文、未变不重复发布、撤回复核使新报价失效但原1文charge不改、minSupport不足不读费率/用量、第二成员投影落后不发布部分成本、计算后换价拒旧epoch并下一代发布90文。研究/复核/关闭原件仍为合成fixture，仅原生decoder被替代；两模型夹具不是原生多模型能力证明，不代表真实供应商HTTP闭环或生产准确率。
+- 未部署或执行生产DDL；Runtime/Web未变，不重复构建。完整目标仍需赞助scope执行/源读者、专业INPUT_SUM生产、普通真实确认范围供给、真实SQL/原生HTTP整链、初始批准基准/独立留出/容量、最终一致发布及生产FULL。当前不是交付完成。文档检查仍仅原global-regression两条full-r5历史证据缺失FAIL，不恢复TTL退役内容。
+
+## 2026-11-28 通用付费样本实际用量读者（397项通过，未部署）
+
+- 前一响应只输出详设，对开发目标不算代码推进。本轮核对任务工作区，将已存在未提交的通用实际读者、原生来源适配和回归纳入固定候选；先提交`41be93dc4142433592d65bc602706397cf73cba9`，复验修正后API为`3682b83b8b6578d6205cb62503a786a7b4c5d301` / tree `0a869ded1f75095c518b469bd73678de8e924ab3`，工作区干净。Runtime/Web未改、不重复构建。
+- `measureScopedReviewed`使用真实sampleId与独立manifestSha，核原付费quote/同付款人HELD或CAPTURED charge、原件/复核/闭合成员及修订。成员与记录64条keyset读取保持缺失项；混配置、版本落后或任一不完整全部返回空成本操作，不能发布部分整单成本。新资源操作保留完整kind/component/namespace/modelOrTool/basis，不压成旧kind/component身份。
+- 原生适配沿真实准入及不可变技能snapshot/binding核身份与包语义，原采集PLAN/完整集合/父调用/子工具账本独立产生measurement和用量；不从报价配置推定执行、不查询Runtime或当前安装。不再要求新样本有旧图片dispatch_group行。详设§8.2.2同步具体字段、事务与责任。
+- 首批`cyf-rb-1123-scoped-reader-api-01`（session83300终态1）原XML233执行、230通过、3失败；4项新原生适配通过。三个MySQL读者用例均暴露JSON utf8mb4_bin与新增ascii_bin scope列隐式比较的1267错误。原编排器已登记根因，改成二进制精确摘要比较，不改表字符集、不删回归；原失败归档与audit.json保留。
+- 复验`cyf-rb-1123-scoped-reader-api-02`（session46547终态0）原XML **397通过、0失败/错误/跳过**；TaskBillingServiceMySqlTest29、NativeScopedSampleCaptureTest4，原选基线保持。分层/fresh JAR/sourceUnchanged通过；准备15.501秒、worker238.671秒、含回传239.331秒。证据SHA `4475c466ca42f24c1d5fe9c9b7a58256450f2bad1851d7a19c3a09bce10ae9f2`；JAR `0f7540ab7172a131c8f9334055cd79ffa102e5806697a27243a15163904a3bf7`；真实包SHA `3792c83cd4906ec268e97b11a2ef174870d44243f9648c7444f601f052aa8de3`。制品仍是验证候选，无生产安装/DDL。
+- 验证边界：MySQL/钱包/真实SQL与分页实际执行，两执行各65原记录跨页；review/closure及可信source decoder为显式合成fixture。原生适配另外验证原授权快照与真实协议结构，并不构成生产HTTP→派发→实际供应商→验收闭环。不能以397项局部回归替代生产FULL或算法精度。
+- **下一固定开发范围**：接`GroupReviewedUsage`通用消费者、`GroupStudyPolicy`已批准通用策略、保持完整资源键的逐调用价本/重价、原`SharedGroupMaintenanceService`整单发布与撤回。旧byKind计价无法表示同kind/component下两个模型，禁止丢弃resource或覆盖费率。此链完成前不部署。赞助scope、专业INPUT_SUM元数据、真实确认范围上游、HTTP/精度/容量/迁移及生产FULL仍在完整目标内，不重新定义成当前切片即可交付。
+- 文档检查仍只有原global-regression两条full-r5已TTL退役载荷缺失FAIL；未恢复历史载荷或伪报检查通过。交接：任务目录`scoped-reader-handoff-20261128.md`。
+
+## 2026-11-28 付费scope发布登记与撤回（390项通过，未部署）
+
+- 上轮仅输出详设，无代码推进；本轮复核API/Runtime固定HEAD后修复真实付费sampleId与manifestSha的身份关系。API候选`a7ebd7b66d0a0508ebca14322cfdad80363e086e` / tree `4e4e1a53cc67266d13baca406fe54fe956ed43fd`。原发布批准、TRAIN用途、完整域/任务/案例/组/策略、review及evidenceRevision保留；严格复用原ScopedBenchmarkManifest codec，核样本scope及原报价/付款人绑定，结算后CAPTURED仍可登记/重放，HOLDOUT不因发布批准自称TRAIN而准入。原旧样本关系不扩成通用伪造，未修改实际用量事实。
+- 新增显式`economy-scoped-group-source-invalidation-v1.sql`，仅附加FOLLOWS触发器和manifest反查索引，原触发器全程保留；新付费身份的case撤回/删除按原域/任务/所有者/manifest定位组，四个scope字段变化使组失效。登记只推进DIRTY/成员，不发布均价。详设§8.2.1同步；生产DDL、完整后台消费者及部署均未执行。
+- 首批`cyf-rb-1123-scoped-publication-api-01`（session15653退出1）保留：worker96.837秒，两项失败分别为Jackson3缺schema的asText()默认读取异常，以及合成ACTIVE组夹具缺必需tariff_sha；已由原编排器登记根因，修复源码并换固定候选。其余新付费登记用例不是整套已通过证明。
+- 第二批`cyf-rb-1123-scoped-publication-api-02`（session58673退出0）原XML **390通过、0失败/错误/跳过**，其中原TaskBillingServiceMySqlTest26项（原选20+新增4+追加旧登记/撤回2）。分层/fresh JAR/sourceUnchanged通过；准备16.087秒、worker210.947秒、含回传211.584秒。原XML逐类audit.json已保存。证据SHA `8e88d9dfec2e7e9f62324604ba7f32048032461a730106fbb42492444ebec99a`；JAR `1c6b65ece24a4b12eb83591ec556aecb3eba75163fa8d9bca60398b524abd966`。两批均在指定SSH worker；无在途构建、无安装，Runtime未改且不重复构建。
+- **验证边界**：真实MySQL与钱包/登记/失效事务；review/closure为明确合成fixture，不代表真实外部供应商采集、完整验收、样本核算或统计发布。后续必须改ConfirmedSampleMapper/reader的旧身份及旧配置假设，再接GroupReviewedUsage/GroupStudyPolicy/后台完整发布；赞助、专业元数据、真实范围上游、HTTP/精度/容量及生产FULL仍未完成。
+- 文档检查仍仅原global-regression两条full-r5历史载荷缺失FAIL，不恢复TTL已删证据。交接：任务目录`scoped-publication-handoff-20261128.md`，完整目标保持开发并部署，不把此切片当交付完成。
+
+## 2026-11-28 子工具实际资源引用闭环（API384通过、Runtime1017通过，未部署）
+
+- 上轮已完成通用派发匹配并验证383项，本轮复核两仓干净HEAD后继续原子资源证据链。API候选`5b5b4f6b48aaeff20ab2890b584e39541a81d7d5` / tree `bccf350934b36a662a5fb99a71b3d78808cae07e`，Runtime候选`bde95e8b2155745cc0fc53a326d230b1d8db15ec` / tree `2712d24192c7fb74ef4ee6f111135055228411f8`。
+- Runtime原预效果native-image-start中的实际costRouteReference沿原metered-image-reference进入CAPTURE_FINAL.imageInvocation，规范codec共用；不修改原provider-usage阶段账本、不新增协议/表。已封存历史final保持原字段集合，新的带引用final恢复须核原资源/阶段摘要，漂移不能重写或再执行。API原wire严格解析，原子账本核kind/operation/model/basis/完整用量；通用准入通过既有父+子适配器精确核两项资源、原关闭集合/组合路线、独立实际namespace及原账本。缺来源/额外资源/缺账本不能COMPLETE，未向报价核心增加图片分支。详设§4.1.10同步责任和边界。
+- API批次`cyf-rb-1123-child-reference-api-01`（session25605退出0）原XML **384通过，0失败/错误/跳过**，含15项采集测试及6项派发测试；分层/fresh JAR/sourceUnchanged通过。准备16.121秒、worker201.634秒、含回传202.270秒。证据SHA `36b7442baec2ec8019a58ad720d73ed82e20bfd50e7a57f72bfa871d523bb7f9`，JAR `fefd515a921082f990e08f8132c8063ca4db1c9c7e064a5be9ab6efb5f53ecb8`。逐类原XML见audit.json。
+- Runtime批次`cyf-rb-1123-child-reference-runtime-01`（session44476退出0）在API终态后串行执行完成：原test.log **1027项：1017通过、10跳过、0失败/取消**，新增原引用/恢复测试ok454；worker212.698秒、含回传214.185秒，PACKAGED_NOT_INSTALLED。证据SHA `0c38b1d9e80a97a29940680aabeb9704ed09968bf1bc47f8c070c053e24443fa`，包SHA `307b508d8e9e34c4d528e4bce9f8792ea335acf62b9dfe2e20aba9cfdf4fc682`；audit.json按原日志复核，不将10项跳过计通过，无在途构建。新增同fixture原引用/恢复测试不代表真实供应商整单验收。两端fixture `native-child-cost-reference.json`原字节SHA `8efd306949001df9be8837075c758038d8c5d6b276dfe48806784211bc5d8f39`，独立Python生成摘要、两端原消费者验证。
+- 未部署或执行生产DDL。剩余是通用付费/赞助样本实际身份、原PLAN及授权包配置归组、整单后台重价发布/撤回、真实范围上游/专业元数据、真实SQL/HTTP流程、精度/容量及生产FULL。不能把单个子资源适配完成说成完整报价核算交付。全库文档检查仍因原两条full-r5历史载荷缺失失败；交接`child-reference-handoff-20261128.md`。
+
+
+## 2026-11-28 通用派发配置匹配（API383通过，子资源覆盖仍未完成，未部署）
+
+- 上轮只输出详设；本轮复核实际干净候选后修复`DispatchCaptureBinding`旧数组读取。最新API `63b634a88e1ba0839da060dd7900596834f21f92` / tree `ea855f71f0a085a1d16d10ba7ebbeab8ce8f7958`，Runtime仍为`e5a069e94e229cea66e7be09e3015db219a22664`，两仓干净。未部署或执行生产DDL。
+- 原授权入口按严格COST_PROFILES_V1解析登记，精确匹配全部授权技能包/版本/摘要/安装集合；不拼接单项配置、不使用图片输出条件、不按报价priority猜派发配置。语义相同去重、不同则未知。新配置承诺使用独立摘要命名域；实际原PLAN须匹配并通过原完整关闭集合/根SOURCE/用量检查，配置不等于完整计量。详设§4.1.9已同步。
+- 首批`cyf-rb-1123-dispatch-config-api-01`（session42882退出0）虽BUILT且377项通过，审计发现6项新派发用例include放错source set，未执行；原结果及coverage-gap.json保留，不计完整验证。修正原Gradle source set并在既有验证器增加必需类计数，不新建runner、不删原测试。
+- 复验`cyf-rb-1123-dispatch-config-api-02`（session81506退出0）：原XML **383通过、0失败/错误/跳过**，其中DispatchCaptureBindingTest6、NativeCaptureEvidenceTest14、AgentTaskBillingMySqlTransactionTest8。分层、fresh JAR、sourceUnchanged通过；准备16.114秒，worker220.803秒，含回传221.483秒。证据SHA `c1d75ddec695b5f7b9797d94e3839d53cfdeb78244c1c00abac4344707c51bf2`；JAR `243d152f488d2b6ca2bc710f8feb7374a15349c28aadf3d8111671683d5b6f54`。逐类原XML审计在该批audit.json，无在途构建。
+- **下一真实缺口已定位**：Runtime原native-image-start已有实际costRouteReference，但metered-image-reference.mjs未把它带入原CAPTURE_FINAL，API样本读者尚未校验独立子资源来源。因此本切片的通用摘要只准原Responses单资源完整覆盖，有子供应商或未知额外资源保持INCOMPLETE；必须继续沿原引用+provider ledger补齐，不从报价或PLAN复制来源证明。后续通用样本/整单后台发布、赞助、真实范围上游、专业元数据、精度/容量/HTTP及生产FULL仍未完成。
+- 全量文档检查仍仅因原global-regression两条full-r5历史载荷缺失失败，不恢复已TTL退役内容。交接：任务目录`dispatch-config-handoff-20261128.md`。
+
+
+## 2026-11-28 实际成本观察写入PLAN（API377通过、Runtime1016通过，未部署）
+
+- 上轮为进展：真实启动独立测量已验证。本轮API `0143f4510662661312fe8d7bbf355c0884120057` / tree `ec700fc5ead8be6de8e6f3f679ed1a49948aa846`，Runtime `e5a069e94e229cea66e7be09e3015db219a22664` / tree `3998951999df0e87a3fc4fd0a57c6c0692623929`，两仓干净，未改变生产。
+- Agent core `CostConfigurationObservation`统一登记与实际配置语义约束；Runtime codec共用同一字段定义。真实启动测量写入原METERED_CAPTURE_V2 PLAN，绑定原snapshot、dispatchGroup和完整evidence/binding摘要。API严格解码、原coverage复核关联后的父SOURCE路线；恢复必须匹配原PLAN，改变上下文不能重开。配置事实不授予执行/计费/完整覆盖，不使用登记价格pin补造用量。详设§4.1.8记录完整字段、校验责任及剩余边界。
+- 两仓相同`native-cost-plan.json`是独立Python编码的合成互操作fixture，SHA `2d31359139482f2bc0425b443d3fa39015cf70ab7b2ce820b085968296e918d9`。Runtime真实startMeteredRoot输出与原件比对，API原parse消费相同字节与摘要；覆盖恢复漂移、额外价格/URL/登记字段、缺snapshot/group、重复/空/超限路线、父SOURCE冲突和仅PLAN不可COMPLETE。原真实native本地执行夹具增加PLAN独立观察断言；不是生产外部供应商或普通事项HTTP全链验证。
+- API批次`cyf-rb-1123-cost-plan-api-01`会话49843退出0，原XML **377通过，0失败/错误/跳过**；分层/fresh JAR/sourceUnchanged通过。准备17.243秒另计，worker280.968秒、含回传281.527秒。证据SHA `5391b2dbf863c3acc541b7cf02164db4ab326372a7fe0a8d5c947e507217f4e7`，JAR `3a89449f23db5763868c6e13f9515faea4e4cd13a62b0e8d4d565c1fac94a5d3`。
+- Runtime首批`cyf-rb-1123-cost-plan-runtime-01`会话40709在控制机源码归档准备时ENOSPC退出1，未启动远端构建；preparation-failure.json保留失败。仅删除本次失败的单链接部分runtime-source.tar（6643712字节），没有删除源码、缓存或测试结果。调用原clear_disk.sh clean会话14622按既有24h备份/保留策略回收；清理07:03:25退出3：24h备份阶段回收3865706496字节/21838文件，占用硬链接保留；部分阶段锁忙跳过，未绕锁。结束根盘可用3.9GiB，仍未达5GiB自动目标，不宣称全部清理完成；足以完成本次重试。
+- 恢复空间后同一固定Runtime候选第二批`cyf-rb-1123-cost-plan-runtime-02`会话39804退出0，原test.log **1026项：1016通过、10跳过、0失败/取消**，新PLAN对照/恢复测试ok453。worker209.115秒、含回传210.913秒，PACKAGED_NOT_INSTALLED；证据SHA `6dc1918c99c5d2d2fbf1e57ec0f69707f757a7d8d78d1f1457b6c9aa97b5f077`，包SHA `d8c3a6f8e4d94e3cb66bb53bfec0bc49f9e21f6478b3896fd68a0f2fce07f099`。未安装、无在途应用构建。
+- 剩余：DispatchCaptureBinding旧图片数组读者仍待改为通用登记与独立实际观察匹配；付费基准样本读者/完整组核算发布、赞助、真实范围上游、专业元数据、精度/容量/生产FULL未完成。不能把本次字段闭环说成通用计量全部恢复。全库文档检查仍因全局回归手册2条旧full-r5载荷链接缺失失败；本次正文无新增断链、不恢复TTL退役载荷。
+
+
+## 2026-11-28 实际启动独立成本语义（Runtime 1015通过，未部署）
+
+- 上轮只输出详设，无开发状态变化；本轮复核API/runtime干净候选及真实派发/采集消费者，确认DispatchCaptureBinding仍按旧数组读取，PLAN/coverage仍不能消费通用配置，未用报价pin冒充实际执行证明。
+- Runtime `ed94768f7d34944f2e0be46920beb3929187c618` / tree `5b83fe528b28ddc1627296ce18f94928cc8e31ce`将通用成本语义提取为`nativeCostConfiguration`。登记及实际启动共同调用，启动依据真实layout/binary/model/effort/instructions及资源适配器引用，记录于adapter内部isolation观察；未修改PLAN wire或宣称完整覆盖。未知网络/私有配置/search/business配置不伪装兼容。详设§4.1.7同步真实边界。
+- 原native-execution-profile测试增加实际layout与事前测量独立一致性、执行目录排除、上下文/包/路线漂移、输入引用副本隔离及不支持配置未知断言。原执行/安装/计量等必要回归同批执行。指定worker批次`cyf-rb-1123-launch-cost-runtime-01`，会话5039退出0；原test.log **1025项：1015通过、10跳过、0失败/取消**，新用例ok499。不是跨端实际计量验收；跳过项未计通过。
+- 含证据回传212.122秒，worker状态PACKAGED_NOT_INSTALLED；证据SHA `348ba9803a02d7d5089cd6d6604a74692fd32b4ceb2006e9fd6c32c8404b1f84`，原result/test.log与audit保存在任务同名批次，未回传重复安装包。启动前控制脚本误用了系统Python3.6导致候选替换失败，随后旧批次路径保护拒绝创建；没有启动远端构建/覆盖旧证据。改用Python3.11并绑定新批次后完成一次正式构建。
+- 下一步：实际观察绑定PLAN/snapshot、API严格解析及coverage/DispatchCaptureBinding成套切换，然后迁移quote关联基准样本读者与通用后台发布；赞助、上游生产者、专业元数据、精度/容量与生产FULL仍未完成。没有生产迁移、安装或服务重启。本轮全库导航检查失败：全局回归手册引用的历史full-r5/report.md、verification-summary.json已缺失；未恢复TTL退役载荷，也未改写历史结果。本次详设/tasks无新增断链，导航检查不作为业务验收。
+
+
+## 2026-11-28 实际分配中的scope基准准入（复验363项通过，未部署）
+
+- 上一目标轮为进展：付费准入/预占单样本725e8d已验证299项。本轮复核干净API及原终态证据后，接入实际AgentTaskExecutionGrantServiceImpl共用validator，而非仅新增Economy端口。新ScopedBenchmarkEnrollment为构造必需；直接分配与点将议事均在预占前消费，成功grant回放不再次查基准或测量。
+- 原economy_task_benchmark_case任务唯一索引发现批准。无case只一次索引锁读，零范围/配置/规格/路线读取；不使用pricing_experiment_sha作为普通报价门槛，不新增task标记。原详设“无指针零准入开销”缺乏真实指针来源，已修为准确SQL边界。Economy先验批准，再只给内部observer策略；Agent用冻结需求、授权资料、实际Target及RegisteredPricingProfiles原安装/认证锁读、规格和路线责任层形成独立scope/group，不复制manifest或伪造Fresh。专业元数据缺失不补猜，实际派发证据仍独立。
+- 首候选`09f1afebdfbd400e450ccfa8dab4a45a2423dcec` / tree `144a30d49a400246c5bb0b12ba42d399492386fb`，批次`cyf-rb-1123-scoped-assignment-01`退出1，worker101.934秒，原XML271项中5失败、0错误/跳过，未完成其余测试不冒称通过。4项是新fixture保留旧报价并新增scope报价却仍断言只1条；另1项发现直接GENERATE_TEXT_FILE首次动作可写入但原bootstrap/Chat都不支持，重放损坏。按原fail命令留根因及修复，不重标原失败。
+- 修复候选`dddd676ebeb82dc6a82dfd026036f01df50daddf` / tree `0b30c5bff2a4e80f5ba37afcfda19a18663654c7`保留旧fixture一条报价、新scope明确两条；原分配入口复用bootstrap支持集合，在预占前拒绝显式/自动选择的不支持首次动作，不放宽消费者、不撤销GENERATE_TEXT_FILE/EXECUTE_SKILL后续权限。直接通用入口测试使用实际支持的DELIBERATE，正常再选技能；新增错误首次动作无钱包/授权/outbox写入的回归。
+- `cyf-rb-1123-scoped-assignment-02`控制会话19120退出0，直接原XML审计 **363通过、0失败/错误/跳过**，包含57项原分配授权类，以及8项选中的Agent钱包MySQL测试。7项新增scope测试覆盖两种实际分配入口、唯一quote关联样本与原grant重放、真实bootstrap写后异常完整回滚、测量缺失、路线语义变化、批准撤回、普通无case跳过配置观察。需求/安装测量/规格/路线端口是合成fixture；实际assignment、Economy、钱包、grant/outbox和JDBC事务是真实实现，不等于Runtime网络或生产上游联验。
+- worker210.096秒、含回传210.847秒、准备16.078秒另计；分层、fresh JAR/sourceUnchanged通过。证据SHA `8bbc8d376086a264c98614ad6e76fe411a0e7fdc78c557445448b3086c9784dc`，JAR `c175265f3d57043be99e9770a6851a13d7e3cc3cddc4c1d6df2cb895a4144e72`，包 `d256e55163e44eaeca1d6e76e51cbf5511e4e64c5788846e31e19ec3e5dcd44f`。原result/XML/audit在任务同名批次，未回传重复大JAR。没有生产DDL或部署，无在途构建。
+- 下一步仍是完整采集与后台链：DispatchCaptureBinding还按旧图片数组解析新COST_PROFILES_V1，不能把pricing配置当真实执行证明；ConfirmedSampleMapper/GroupReviewedUsage/GroupStudyPolicy旧sampleId=manifestSha、quote_id NULL和图片假设待替换。赞助scope、真实范围上游、专业元数据、独立误差/容量、HTTP闭环和生产FULL未完成。详设§5.3.2同步当前边界，不发布中间候选。
+
+
+## 2026-11-28 付费基准与钱包同事务单样本（299项通过，未部署）
+
+- 上一用户轮只整理输出详设，无开发进展。本轮重新核对API未提交改动、相关构建文件及实际assignment调用点；固定API候选`725e8d85661ef75fa950b49908b6ae937974ca5d` / tree `b2217118fafe18d25102f88933cace4ed31e613a`，没有覆盖其他任务文件。
+- 新ScopedBenchmarkManifest严格绑定TRAIN/HOLDOUT、scope、策略、桶及真实兼容组；prepareScopedPaid锁原批准原件，校验SHA/严格JSON及独立观察，拒绝已有charge/sample/执行证据后的追认。返回原事务绑定能力，不创建样本或授予支出；reserve五参路径在原预占成功后只建一条quote关联基准样本，四参普通路径不变。scope成本样本四列显式维护，命名锁预检/部分续作/重复幂等，历史样本不回填。
+- 原TaskBillingServiceMySqlTest新增7项：新预占唯一样本/原charge重放；HOLDOUT真实零价；余额不足不留样本或charge；模拟外层分配失败整体回滚；跨事务能力/错误scope/错误候选拒绝；损坏/撤回/普通样本迟到登记拒绝；迁移续作/不回填/漂移先拒绝。夹具scope/config是合成数据，不能充当真实Agent测量或基准批准。
+- 指定worker批次`cyf-rb-1123-scoped-paid-01`，原控制会话66207终态退出0。直接审计原XML **299通过、0失败/错误/跳过**，其中选中的钱包实库类20项；分层/fresh JAR/sourceUnchanged通过。worker175.660秒，含证据回传176.184秒，准备16.508秒另计。证据SHA `bf92d8d618385bdbeb6a80e96cc8e9e2171e127596f8e6d709254203bc148cc6`；JAR `2b5a3441920abd390f013496a6cd806358ca31ae8ad405280788c1521fdc194b`。原result/XML及audit.json在原任务同名批次，未回传重复大JAR。
+- 详设§5.3.1同步实际实现。**未接通**：AgentTaskExecutionGrantServiceImpl共用validator仍调用四参reserve；必须接入独立范围/实际配置观察，不构造假Fresh、不复读manifest当实际事实。赞助scope、quote关联基准读者、实际执行/完整采集及后台核算发布仍未成套。真实范围上游、精度/性能、HTTP闭环与生产FULL仍未完成；没有生产DDL、部署或在途构建，不发布本中间候选。
+
+
+## 2026-11-28 策略维护迁移预检与续作（292项通过，未部署）
+
+- 上一目标轮为进展：API/Web SCOPED来源消费修复已验证。本轮复核两组件干净候选及原终态回执后继续，不重启已完成构建。沿实际后台链核实GroupStudyPolicy/GroupReviewedUsage仍图片专用、paid基准没有assignment准入消费者，以及旧sampleId=manifestSha/quote_id NULL读取限制；下一步需成套改准入、钱包单样本与后台读者，不用去掉NULL条件冒充接通。精确调用点记录在任务`generic-baseline-next-touchpoints-20261128.md`。
+- API `03a28f2c6319baae79a7a271e74b97bc740917c3` / tree `e1a12aefa5bd99c7b2dc76d9f74cb37aeee2a89f`新增ScopedGroupStudySchemaInitializer，复用原schema-maintenance与usage-cost开关；没有新报价/受理配置。原批准/研究基础表是显式前置，同连接命名锁内先核原字段/身份索引/FK及已存扩展结构，再缺列补列/缺唯一索引补索引，完整状态幂等。原件、历史NULL选择、触发器不改；异常保留DDL部分状态，可重验续作，不声称DDL事务原子。
+- 现有DatabaseScopedGroupPoliciesMySqlTest全量setup已从直接ALTER切到实际初始化器，新4项覆盖部分列续作/重复执行/原批准字节与触发器不变，错误索引在扩列前拒绝，错误列和原结构不自动破坏修复，以及两个实际JDBC连接在performance_schema观测到同时等待命名锁后顺序收敛。不是只用mock检查SQL字符串。
+- `cyf-rb-1123-study-schema-01`原控制会话74859退出0，原XML审计 **292通过、0失败/错误/跳过**，其中15项策略MySQL用例；分层/fresh JAR/sourceUnchanged通过。worker210.281秒，含证据回传211.129秒，准备16.719秒另计。证据SHA `c02323fa1d2495d73e7ee4003e7efaa9ef5a2e4ba6c4a07d1e81e0f05557f784`，JAR `26ae5ae0bbc35a6db5feedde5925d5c7ff0b6956858831094a6daebaf1333e47`；原result/XML及audit.json在原任务同名批次，未回传重复大JAR。
+- 只读生产information_schema确认研究/批准/组头基础表存在且原研究表只有4个旧字段，scope_input_sha及新索引尚无；证据`study-schema-production-catalog-readonly-20261128.txt`。没有读业务正文、没有执行生产迁移或部署。新维护类通过不代表正式策略选择入口或通用后台发布已完成。
+- 整体目标保持：真实范围上游、通用准入/用量核算/发布、实际HTTP→预占→派发闭环、精度/性能及生产FULL仍未完成，不发布中间候选。
+
+
+## 2026-11-28 普通scope报价消费（275项通过，未部署）
+
+- 前一用户轮输出详设不产生开发证据；本轮首先轮询原进程62859，确认既有批次终态BUILT，未因观察中断重启。候选API `2790c253d6211f823c9a0e6cee12265344fbb736` / tree `c4b1f64a45499fce50436106ebed996b87b4c36e`。
+- ScopedGroupQuoteInputs将真实确认范围、独立能力、已登记测量、真实资料、解析路线与已批准策略接入普通IndependentTaskQuotes；仅scope分支移除experiment依赖。finish复核相关事实及采用依据；新出现的兜底成本依据不临时改价。CandidateGroupOffers消费真实minSupport；未知/损坏/无权不变1文。详设§7.2.3记录代码责任及未接通边界。
+- `cyf-rb-1123-ordinary-scoped-01`原XML审计275通过、0失败/错误/跳过；10项ScopedGroupQuoteInputsTest使用真实应用和模拟权威ports，11项策略MySQL测试包含NOWAIT锁冲突；不得合称实际普通HTTP闭环。worker174.723秒、含回传175.227秒、准备17.558秒另计。分层、fresh JAR、sourceUnchanged通过。证据SHA `471af45c813812cee0eab44f18ad0a3b473ed84e9e9534c4a9d41b9c6a39c127`，JAR `f8bdb67bf3ff67bcb3d0a273c0b7cff8d0768022a61484f7a713ecf91ce7603b`；原证据在任务develop-release-20261125-124421下同名批次，新增audit.json直接汇总原XML。
+- 后续查到真实confirmScope存source=SCOPED，但原读取controller与Web点将只接受CREATE/RECONFIRM。API `b99a663211563e68fa4ce30723222dad7f68e14d`、Web `89810f4`精确增加该已定义来源，并保留未知来源拒绝；新增HTTP与前端实际消费者回归。API批次`cyf-rb-1123-scoped-read-01`原XML288项通过，0失败/错误/跳过（新增选入的需求类13项）；分层/fresh JAR通过，worker227.197秒、含回传227.823秒，准备17.006秒另计，证据SHA `11066a3fc5e39855e844c4c25fa796315ed2ae9da624455fc350eab7639070ff`。Web串行批次`cyf-rb-1123-scoped-web-01`worker已BUILT，原mochawesome 336项/334通过/2既有pending/0失败，新SCOPED承接与未知来源拒绝均通过；worker47.229秒，包SHA `322feb6e5a9ae4af3196fdc9ef4b67d2ed2b92f5d8517ed47aedbc20caf08f88`。原控制进程83981已退出0，含完整回传191.893秒；本地外层包、内部制品SHA及原result/mochawesome字节已复核，audit.json保存结论。不代表生产FULL或上线。
+- 真实范围生产者、专业元数据、通用后台核算/准入/维护、SQL/HTTP资金派发闭环和性能精度/FULL仍未完成，无生产迁移部署。
+
+
+## 2026-11-28 通用已批准策略发现（264项通过，未部署）
+
+- 上一目标轮仅输出详设，归类无开发进展；本轮先复核API干净HEAD `99a766c017`后实现策略发现，不重复旧构建。候选`488582fba58dbe4a9f2803b5e30ac6da499c29c8` / tree `9599f4ef0d25b604b4e68e81a92410370f16435b`。
+- 新ScopeInput基于实际范围形状/桶/解析配置生成不含policySha的查询身份；旧scope-group-1向量不变。ScopedPolicy固定声明集合/形状/规则/minSupport，桶定义摘要明确绑定不可变规格SHA集合，不填默认策略。原ScopedCostInputs/ScopedPrepared提供该输入，缺成本数据不伪造组。
+- Economy内部ScopedGroupPolicies及DatabaseScopedGroupPolicies按128项索引批读原研究选择/批准原件，严格重算原件/策略/输入/组摘要，验证完整留出覆盖与既有误差门槛；损坏非兜底。维护select只消费已有批准，原事务CAS/delete+insert触发旧/新组失效，相同选择幂等；没有新增HTTP审批或批准生成器。原研究表显式扩scope_input_sha及唯一索引，旧行NULL，不回填、不改原触发器。正式维护迁移的预检/续作及调用入口仍未接通，不冒称生产DDL可直接运行。
+- 指定worker批次`cyf-rb-1123-scoped-policy-01`已终态BUILT/退出0，原XML **264通过、0失败/错误/跳过**，包括10项新真实MySQL策略发现/选择/撤回/替换/回滚/批读/旧行迁移与锁等待用例，另新增1项纯领域身份测试。129输入确为两次读取且EXPLAIN使用study_by_scope_input；原任务、能力、钱包等必要回归仍运行。分层/fresh JAR/sourceUnchanged通过，worker250.393秒、含证据回传251.149秒，准备18.076秒另计。
+- 证据SHA `ba7d14f59e3138fe157ff6022eeca63c346ccf968c1a924d65254944d49544cb`，JAR `099965bbb80e758d6b6ab85605a5e33d2d87e5103c047413f98c1519f1801f10`，包`f0bfeb8e58ce21cd1d008a2d8091b0bbdf763e7ce412c5f21a9c72166e70a916`。原result/XML/审计在既有任务develop-release-20261125-124421下该批目录，未回传重复大JAR，无存活构建，无生产迁移/部署。
+- 详设§8.1.1同步字段/选择/全零误差规则，并纠正普通Fresh已携scope却仍写“未携带”的过时正文。此轮解决查找策略的循环依赖，但普通IndependentTaskQuotes新消费者、真实范围上游、通用基准/完整核算/后台发布与性能精度/生产FULL仍待完成。下一步必须将实际能力/规格/元数据/登记配置/策略发现接入普通报价prepare/finish，不宣称单个发现服务已构成完整报价。
+
+
+## 2026-11-28 成本无关的能力事实与注册身份读取（复验253项通过，未部署）
+
+- 首候选`e79d38ce425e9e0e5c095aa5ba710c1d2a63315b` / tree `9bcb5305aaf1a3377b45ccafaecbc71f1b7b58b7`：原SkillManagementService提供quoteCapabilities/lockQuoteCapabilities，原costProfileBindings改为复用同一实际安装/批准规格投影。按原件中的真实技能名锁managed-state；已启用且原安装交付过的能力绑定不依赖成本报告。禁用/失效/撤回不提供能力，单项集合不证明组合执行。ScopedPrepared.configuration暴露同次选中且完整解析的成本配置，便于真实configSha签价追溯。
+- `cyf-rb-1123-capability-facts-01`真实worker终态FAIL，原XML168项/1失败/0错误/0跳过；失败发生在新增夹具重新启用技能之后仍断言能力为空。实际正确语义为能力恢复而此前撤回的成本报告保持撤回，不能为让该错误断言通过而让代码继续抹掉能力。已保留原失败、XML及归因，证据SHA `b3f12e66f7cc660e1451d692ac2c5fbde97d0d0b101f636507cc5c45e2d6b058`；控制总worker阶段176.129秒，原构建result148.543秒，不冒充整批通过。
+- 后续候选`99a766c017a893f36acc72f03225b6323aa9442e` / tree `4625d431af07635d1728dfa8a98658e2799be725`修正上述测试，同时新增RegisteredPricingProfiles.readCapabilities，复用每128候选的有序Runtime身份SQL但不引用pricing字段。返回身份/fence及能力集，成本报告缺失/空/撤回不影响；成本原读取仍校验hash并拒绝损坏。精确provider/binding及域隔离保留；原能力锁、注册读和成本读都使用同一技能责任层。
+- 扩展原真实安装→认证登记用例：成本迁移前查询能力、错误provider/binding/client、空候选、无事务锁读拒绝、报告撤回/损坏/空报告不抹能力；技能重新启用恢复能力但不复活旧成本序列。技能状态/规格撤回/产品批准撤销三类MySQL实际等待锁断言分别作用于成本读、独立技能能力读及注册能力读，不将一个测试内新增断言算作多个测试。复验批`cyf-rb-1123-capability-facts-02`已终态BUILT/控制退出0，原XML **253通过/0失败/0错误/0跳过**，分层/fresh JAR/sourceUnchanged通过；worker229.710秒、含证据回传230.429秒，准备18.772秒另计。证据SHA `e2d0d9026f57a949a1d9022456dbd96e7f83b9c1c3f44cf133f802618e75f5e3`已复算，JAR SHA `b5d4198a62100efd50f8f4f2f551401447c46e00ef014a1d22bf64d4310f6e92`；测试覆盖数据库及原注册消费者，不是普通报价入口已接通。
+- 未生产DDL/部署，普通IndependentTaskQuotes仍未替换experimentSha旧输入；能力投影是通用消费者的必要权威输入，不等于已完成在线签价、策略发现、基准准入、通用实际计量、精度/性能或生产FULL。详设§4.2.1同步边界。
+
+
+## 2026-11-28 Web固定价文案及有效报价默认选择（候选已测，未部署）
+
+- Web `a29a5e19a504f136f32b69988e06a2fb51c2cd3f`统一固定价文案，CAPABILITY_MISMATCH显示不能承办，其他无价不泄露模型单价/计量/样本等技术原因；不构造客户端1文，不改服务端报价有效性校验。原型移除首次交付方式及其模拟状态，既有规格改为选人前批量取价。
+- 后续候选`f18ab8c72ba810c90f809fb0541bedc9d372e195` / tree `04693c20405269c01bd062696b06193bea00a642`使默认推荐只消费当前READY批次有效报价；完整候选保留，手选不被刷新覆盖，无价不确认。budgetIds仍独立于选择；移动matterAgent观察器到预算computed声明之后避免初始化时访问未声明变量。
+- 原四组业务回归及Web必要基线在指定worker验证：文案批`cyf-rb-1123-quote-copy-01`原mochawesome共274项，272通过/2 pending/0失败，构建打包成功，worker44.877秒、含回传183.872秒。包SHA `769ee23a2faea83999c20ce8fe5d296568a16e621e3db1d9246510d109370f43`，外层传输SHA `e7544e675d2ddafe409ff493ecbcc3975d20770ed5066c52a1e984f85a8045cf`均复算一致。
+- 默认选择批`cyf-rb-1123-quote-selection-01`远端原报告275项，273通过/2 pending/0失败；新增实际Vue挂载用例验证第一位无价改选第二位、保留无价候选、手选/换选不重取价、旧版本失效、全无价不默认、不派发。两项pending均为既有原生横竖屏入口测试，不能算通过。远端result已BUILT；控制等待进程退出143（信号来源未查明），已按原systemd单元确认终态成功，仅接续同批回传，不重跑、不改写原中断事实。回传已完成，逐项核对原报告275测试/273通过/2 pending/0失败；worker 44.783秒、按原启动时间累计含回传217.822秒。包SHA `7700a11027d5f304ec5181f42b13300ca7f042b23413a68d6a80b4e4dbb08651`，外层传输SHA `6acf02bbf76ee9eb3ff34fbba94fda982e339ab3fcce3b74329bba2daa9a0971`与原回执复算一致；sourceUnchanged=true。原中断记录保留，没有重置本批计时。
+- 本地Chromium真实打开离线原型：桌面正常固定价、390×844移动端首位不可承办改选下一位及全不可承办禁止确认。CDP测得innerWidth=scrollWidth=390，无横向溢出；DOM断言确认文字/disabled及无首次交付方式，保存截图。初次CLI窄窗口截图发生视口裁剪，未拿它冒充移动布局通过，改用真实device metrics复验。这里只证明原型，不是生产页面或真实API闭环。预览服务已停止。
+- 证据位于既有任务根`develop-release-20261125-124421`下上述两个批次及`quote-ui-preview-1128`；详设§10.4同步实现边界。未迁移/发布生产，未执行生产FULL。普通报价仍从experimentSha选择旧输入，prepareScoped尚无生产调用；下一步必须贯通通用配置/权威策略/普通报价消费者，而不是继续以UI切片声称整链完成。
+
+
+## 2026-11-28 配置锁读接入技能状态与已发布规格（253项通过，未部署）
+
+- API候选`80b0c1a817`：原RegisteredPricingProfiles锁读调用SkillManagementService.lockCostProfileBindings，原调用方事务内有序锁采用的技能managed-state；已批准版本/不可变绑定/能力规格以原连接SQL批量FOR SHARE复核。prepare与注册继续原非锁读取，不新增外部请求、安装授权或报价服务。
+- 新锁读复用原installedAuthorization/validInstallation及版本绑定解码，不另建权限规则。Mapper复用同一SQL常量提供锁/非锁两个入口；128项批读保留，非法版本/损坏规格仍沿原责任层错误处理。外层任务/关系/Runtime身份锁和完整普通报价接入仍未完成，不能以此切片声称整链已核实。
+- 既有真实安装→认证登记测试增加锁读竞争：分别启动另一个MySQL连接停用技能、撤回规格、撤销产品版本批准，读取performance_schema确认请求连接真实等待锁，再释放原事务并验证竞争更新完成及回滚。另覆盖无事务锁读拒绝；mock资金夹具同步显式模拟新增责任方法。worker批次`cyf-rb-1123-scope-auth-lock-01`终态BUILT，原XML **253项通过、0失败/错误/跳过**，上述3类实际锁竞争断言随原安装/登记用例执行，不将新增断言膨胀为独立测试数量。分层/fresh JAR及sourceUnchanged通过；worker207.902秒、含回传208.634秒，准备20.828秒另计。证据SHA `34b0432dc0b4867ab270fcd83fb88887163c5ad4245fddd4757e0b7c6b8e9263`，JAR SHA `ae11fe6ec75f869866089cb009bb0c9d20e9bd1cc4b54a857ef1e42b5d80d06b`，包SHA `bf7e2d7157f974bee6fa1f6ea8cbe8f7394683f11b5dd1d6497d98fa9b6f0765`。完整候选`80b0c1a817404f71103f653d938b467d8a17a89c` / tree `759ecb59b4897e831cd6e4b78a3367834e54c423`；控制进程退出0，未生产操作。
+
+## 2026-11-28 原批量报价器接通用scope快照（253项通过，未部署）
+
+- API候选`6834255172c697210dfa41ea7c10f74d01ee0f0d` / tree `bc1ff3c7e483c02ec0fcc04a86df7c02bfe49186`。原CandidateGroupOffers扩展ScopedGroup和Unavailable，仍用原GroupBudgetQuotes及TaskBillingService，不新建报价服务。prepare按完整候选集合、scope能力版本/依赖形状检查，去重组键一次读取；新scope禁止采用旧图片ComparableGroup。
+- issue为有scope的均价和1文写ScopedWrite，私有scopePin、完整均价依据及配置追溯保持，不制造执行承诺；只锁实际均价pin。不可承办项无报价/金额，完整响应顺序不因少写价格行错位；全不可承办批次不读统计、不写价格行，原intent事务保存批次。
+- 新增两个实际应用服务测试（mock价格/钱包port）：组合整单均价共享一次查询、混合不可承办/缺成本1文/均价、scope快照和无假执行承诺、锁先于写、不可承办不写、部分形状/缺scope拒绝。与已有13项真实MySQL钱包用例一起由worker批次`cyf-rb-1123-scoped-offers-01`验证，原XML **253项通过、0失败/错误/跳过**，TaskQueryVectorsTest共13项含两项新增实际执行；分层/fresh JAR和sourceUnchanged通过。worker225.268秒、含回传226.175秒，准备23.801秒另计。证据SHA `b672d8a0fbb0fe292abcd3417d24789128ab3a4eb8803e07e18ff87d4edeacc8`；JAR SHA `54c6aa70b093cc473ad99b714eac8925bacf47a18ad226557c0a210325d8a42b`；包SHA `ff7716f1aeb686dd7c4c4323e075c989f20de7e7aa46d604f060d0048f46e25b`。控制进程已退出0，API工作区干净。不能把端口测试说成真实跨模块事务联验。
+- 新CAPABILITY_MISMATCH业务原因的前端文案尚待同步；普通IndependentTaskQuotes仍旧实验输入选择，授权scope输入生产、真实策略批准/发布及finish锁未完整接通。该候选不能独立部署，整体上线/FULL仍未完成。详设§7.2.2同步实际职责和边界。
+
+## 2026-11-28 普通报价上下文保留已确认范围（251项通过，未部署）
+
+- API候选`9b0448bf045a0a1bd899dee7589be6fa55f48aca` / tree `2c3ed6bce5516a2f0b8be57a97246b1eeae3bfd2`。`TaskQuoteIntentService.begin`把任务锁内读到的ConfirmedScope传给Fresh，withFacts保留原范围；finish沿原任务/批次事务核对范围未撤销或替换，再进入writer。原`QuoteFeaturePreparation.localFacts`唯一检查范围与需求修订/摘要、固定资料目录的一致性，不重新抽取正文、不调用Embedding或Runtime。
+- 新回归经过真实begin/finish方法和模拟原事务port，验证范围传递、正常签发、同版本错误投影丢scope时writer不执行、资料摘要变化拒绝及损坏修订拒绝；这是应用编排测试，不冒称真实MySQL范围变更竞争验证。原TaskQueryVectorsTest全部11项本批执行，包含原重放/冲突和报价批次回归。
+- 指定worker批次`cyf-rb-1123-scope-intent-01`原XML **251项、0失败/错误/跳过**，分层/fresh JAR及sourceUnchanged通过。worker194.899秒、含回传195.492秒，准备34.037秒另计。证据SHA `fd070dc5345f947261ef3ac528d4abe1b62a038690a03bcf6cbbcf25d7b81334`；JAR SHA `228207092d43df893a10ac8d3493b189bdc36e0e2df2833d13027b07908d2c03`；包SHA `cce03f207784fff021dd79de071bb903efce590b93d24ffc130ee54c23d49fed`。控制进程退出0。
+- 仍未切换IndependentTaskQuotes的旧实验选择及CandidateGroupOffers写入；本切片不将普通文本伪造为已确认范围，不新增生产阻断或执行资格。下一步为现有报价消费者接ScopedWrite、当前能力/规格授权与通用策略/基准的真实读取及finish复核。整单采集、基准准入、真实上游、精度/容量、整体发布和生产FULL仍未完成，不部署此部分链路。
+
+## 2026-11-28 scope固定报价与原钱包/样本事务（最终240通过，未部署）
+
+- API首批`422dbd3f0f5afd8fecb60943335de2dd1cd42df0` / tree `3015730c2eb46ceb00fc71e9c1faf27422444af8`：新增Economy私有`ScopedTaskQuoteSnapshot`，完整scopePin、显式mean/fallback联合依据、测量追溯pin与独立可选执行承诺。真0与1文同schema，均价只最终取整，金额/binding不一致、未知依据或DECIMAL溢出拒绝，不降为1文。内部新增COST_INPUT_MISSING分类不作为用户文案。
+- 原OfferWrite/storeOffersBatch接入ScopedWrite，继续原分块写和事务；reserve按实际存储schema选择样本而不是按传入ID前缀。scope快照解码验证金额/绑定后才动钱包，沿原payer/修订/charge幂等；新样本与HELD同事务，scope规范事实摘要替代伪向量，history_group为空，不自动共享/训练。原resolved视图对新JSON原样返回。
+- 原heldInitialCommitment/ConfirmedSampleMapper读取新executionBinding，无该字段则无承诺/未知配置，不从pricingProfilePin或均价拼造图片执行依据；capture后的样本仍可读。新增真实MySQL覆盖108报价、均价/兜底/真零、预占重放只一条样本、验收锁价、释放退款、独立承诺及第4分块重复键导致整批回滚；错误payer/绑定、存储金额损坏零扣款。
+- 指定worker`cyf-rb-1123-scoped-wallet-01`原XML **231项通过、0失败/错误/跳过**，其中新scope资金3项及旧inlineMean1项均真实执行；分层/fresh JAR通过，sourceUnchanged=true。worker218.872秒、含回传220.066秒，准备28.935秒另计；证据SHA `ee8cf5ba7d8877bbf29feff8f47f9b17555cd579b58f118b62eabdc4ff7e663c`，JAR SHA `440f4852135f48a6a2664f24daba24402705511a55fcb6f5d32023352216b80a`，包SHA `1e2f6f39aaf2eeb6914efeeac7bee7cd10eeaf5c080e8b8245982a7d2a77d004`。
+- 后续候选`780e89a831`补充组键/最终均价不符、错误兜底原因及超过30位小数边界断言；第二批同时扩大原payer/零价/重放/并发接受等9个资金回归。第二批已终态失败（worker82.760秒），扩大原资金回归发现新增schema读取调用Jackson3 MissingNode.asText()未提供默认值，历史无schema的原权威快照无法读；不是新scope快照测试失败，也不能因不兼容旧客户端删除历史资金测试。已记录fail归因，候选`1ab2c821b547aca8f21a01f64dbbc40544b012db`在两处读取明确采用缺省null，不重写旧快照；第三批沿原全部扩大选择器复验240通过、0失败/错误/跳过，含回传136.538秒；原失败证据保留。后续损坏防护已提交为`3c91702f0e7608c60e8b50ea4ff2d1595bfd50ad` / tree `18d262ad4158758651c18fd6ed1c56a808db318e`：已存tq_s1快照丢失/改变schema不得冒充历史记录；真实MySQL断言零扣款/零样本。第四批`cyf-rb-1123-scoped-wallet-04`终态BUILT，原XML **240通过、0失败/错误/跳过**，保留13项钱包回归，分层/fresh JAR及sourceUnchanged通过。worker148.052秒、含回传148.889秒、准备32.140秒另计。证据SHA `0f5e61887fbdaef614367b5efd5d39a811690ead2780d6a3b989d63ec63c2c12`，JAR SHA `15af67d51cd95eacd7b36cf52354b91af756a7a7b5af111c077495322238d6f5`，包SHA `eba9384f110734e8bd4f6d5a7ea4ffe905fd342d895dda2d57000bcf92407e01`。两批原证据均已校验摘要与XML，第四批控制进程已退出0，无在途构建。
+- 未生产DDL/部署。尚缺普通scope报价编排、上游真实确认、通用基准准入专用列/消费者、完整实际采集与统计、性能/精度及生产FULL；本样本登记只沿已有字段引用scope快照，不宣称§5.3基准迁移或完整READY核算已经完成。详设§10.2.1同步实现/未完成边界。
+
+## 2026-11-28 通用整单范围分类及批量路线消费（扩大验证227通过，未部署）
+
+- 上轮Runtime报告切片已验证，本轮转向详设§4.3/新增§4.4的普通报价准备基础，不继续扩张图片实验输入。API首批候选`f5b4245435af340cc261bb22092962101cfa3d38` / tree `cc4f6c3c8d14f8c2c51c2fb6594dbfd265ac94c6`新增Economy `GroupMeanPricing.ScopeSlot/ScopeGroup`及Agent `ScopedCostInputs`，复用已有规范编码、能力声明分类、profile优先级及后端解析配置；无模型/Runtime/历史样本读取。
+- 组键绑定完整有序能力/规格/依赖形状、每项桶、策略与真实配置语义，不含事项/item/owner/安装身份；Python独立编码461字节向量冻结于详设。缺成本元数据不提前结束后续业务字段校验；完整组合不能由单项profile并集替代，规格SHA漂移拒绝，实际上下文变化分组。
+- 指定worker原构建入口`cyf-rb-1123-scope-classification-01`：原XML **224项通过，0失败/错误/跳过**，含6项新ScopedCostInputs和6项GroupMeanPricing（新增1项互操作/不可变性），保留原217项覆盖；分层/fresh JAR及打包通过，sourceUnchanged=true。worker226.537秒、含证据回传227.246秒，准备29.330秒另计；证据SHA `55da708db32ee16565449fad6054b953aa5118668503b6bbe863c42ce65b98ab`，JAR SHA `73b3332af3c63e0896aecb04c4181c076c724d9efb17aa7b9c0644f5345ee9d4`，包SHA `b77040724a9636c0ee52fd0ecc6fa24285845ba105272e2ff76d37816255be22`。未部署。
+- 后续候选`ca6e00c635`在原`ResolvedCostProfiles`增加prepareScoped/group/recheckScoped消费，把已确认范围分类接到真实原路线port；新增108候选共享一次路线读取、无测量候选保留、未选配置不锁、所选路线缺失不换计划及分布外零路线读断言。最终固定候选`ca6e00c63595034082f872e730df70bfcceb180a` / tree `1ddc50b925647e283f7c8228829569bc9e96f5dd`在新批次`cyf-rb-1123-scope-classification-02`验证完成：原XML **227项通过，0失败/错误/跳过**，其中原ResolvedCostProfiles扩为9项，三项新增批量消费断言实际执行；分层/fresh JAR通过，sourceUnchanged=true。worker190.104秒，含回传192.043秒，准备26.858秒另计；证据SHA `5cee5283575a37c0327082368b27f525c0e276cfaa1994fe92f64023a594a1ae`，JAR SHA `caf2548ca3a7de3d79a0be81c716a19768ed7ad7222f284221dddbe85f1a7217`，包SHA `05ce48b046691fb4375a88247544d44b60b1c0a3b441b80c30c8398bb23c4129`。两批均终态成功，未生产操作。
+- 普通TaskQuoteIntentService/IndependentTaskQuotes尚未携带新scope，基准与新钱包快照未成套接入；本轮不是完整普通报价通过。详设明确领域/服务局部与最终调用链边界，不发布半链。
+
+## 2026-11-28 Runtime通用测量报告生产及注册传输（1014通过/10跳过，未部署）
+
+- 上轮只输出详设，无代码推进；本轮复核保留的Runtime修改后完成原资源适配器测量→已安装单槽位profile→原认证注册报文的切换，未新增报价RPC。固定候选`3f4c1d1fd2a7ea014907448dc6f38204cb5dd8fe` / tree `086ec550af816e4a033f5579448f220e5cd99b6a`。
+- 通用报告不再上报图片定价channel/tier或四种输出执行proof；真实派发仍保留原输出绑定验证。单槽位生产者验证稳定排序、配置修订、移除/恢复及完整容量，不凭技能并集推导组合。原注册适配器使用COST_PROFILES_V1与会话内sequence，非法/不可用测量发布空报告，重连重置；成本证据撤回不等于执行权限撤回。
+- 新增真实传输适配器测试消费与API相同的不可变fixture，验证报告完整字节语义、同内容不升序列、变更/非法测量/恢复、主体隔离及新会话代次。socket/HTTP/引擎测量是合成夹具，不是实际API网络联验。原适配器测试继续验证四种输出的真实派发绑定。
+- 指定SSH worker原builder批次`cyf-rb-1123-measured-producer-runtime-01`，短同盘输出`/home/isp/state/cyf-local-build/mp01`：原TAP **1024项，1014通过、0失败、10跳过**；新注册测试1016.821ms，完整测试208.071秒，worker测试/打包212.935秒，含证据回传214.871秒。证据tar SHA `094cc7087110e78200750fea112c777cda20b39e6cd8589927d04ced248467ef`；包SHA `95fce098ea921a8f65dfb02ea7694196f8b0cd93e3fa26797a3f8a8fb15b8fc8`，604241字节。构建已成功终态，包未安装、无生产DDL，旧失败与跳过不重标。
+- 详设§4.1.6同步实际落点和限制，专题文档检查通过。仍缺其他资源/组合完整采集、普通scope报价消费者、整单基准与新资金快照链路、真实上游及发布FULL；当前只有原完整资源适配器能提供真实测量，不把通用codec等同于任意技能已接通。禁止发布半链。
+
+## 2026-11-28 通用报告接入原认证登记（扩大原链217通过，禁止半链部署）
+
+- API固定候选`233780ac31e8b890fbb3b3760e3a928720c5a031` / tree `7c17c70b04d28405566fbad204c969072f850c7e`：原WebSocket认证事务沿原port进入新codec与安装授权投影；未新增注册路由、持久状态机或旧wire兼容分支。
+- 原序列/fence/同代冲突不可复活保护保留，增加完整报告的当前安装能力绑定消费；批读同时验报告语义SHA和行sequence，offline不撤回，不接受Runtime自报channel/tier。
+- 实际技能发布→升级安装测试新增真实认证注册与SQL读取、低序列忽略、同序列冲突、恢复、错host/owner、格式错误不抬序列、事务失败回滚、禁用后同序列不复活、规格撤回、损坏拒绝及空声明；包/Runtime在线探针仍零交互。原大报价测试夹具改新报告构造，明确新测量不能伪造旧图片执行proof；其整个实验/计价消费者仍待迁移，不宣称已通过。
+- 核实原TEXT不足1MiB协议容量，新增显式MEDIUMTEXT扩列SQL及>64KiB合成报告实库/重复扩列检查；未生产DDL。整链切换还须明确退役旧私有配置缓存。
+- `cyf-rb-1123-measured-registration-01`在指定SSH worker经原plan-only/串行入口完成：原XML **216项、0失败/错误/跳过**，包括新增真实安装→认证登记的大报告/事务断言（合并在原发布实库用例中，不虚增测试数量），分层和fresh JAR通过。worker229.942秒、含回传231.134秒，准备45.969秒另计；证据tar SHA `7b3160df0ce5bd1239faf6a56f7352904be4b14f93f44209e53c18067ccc2a71`，JAR SHA `4526e8415e7f9bfcd00f0c8bff099605ab13a6acb62a57ce1d1284d1f2cbf427`，包SHA `4ce964d01f0b3be747cd2d04984dce4317838828f7378276c691c10e6ab37073`。原大报价fixture不属于首轮selector；源码复核补齐其Collection import后，候选`8948574378`在第二批增加原`explicitNativeTaskIntentFreezesOnlyExactOpenInputsAndCandidateWithoutDispatch`，验证原注册epoch、任务意图及相关HTTP流程。第二批固定候选`8948574378185045ec9c65ab438b5854d047c5d7` / tree `cbe517acd9ee6fe20f8f5fb9d082fd2bcaf1b9f3`完成 **217项、0失败/错误/跳过**，新增原完整意图/注册隔离/HTTP回归17.617秒，分层及fresh JAR通过。worker161.507秒、含回传162.122秒，准备29.877秒另计；证据tar SHA `4d06cb106e11b3d63a505320a7cae760317fba75f646a751508ff781b4fafb03`，JAR SHA `9c4d1c7d522fae826b8628661c0283aa215d896a10b96cee16b476daa442a436`，包SHA `c9f48bf728192a80c5e17e5231d0bb0b0f8c3fcaece160332234bad3ff3331dc`。没有运行中的本批构建；API/Runtime工作区干净，未生产迁移或安装。Runtime实际报告生产/发送、普通scope报价、采集及资金链尚未成套接通，不发布本中间候选。
+
+## 2026-11-28 Runtime资源引用交付缺项修复（1011通过/10跳过，未部署）
+
+- 上次目标轮仅输出详设，没有推进代码；本轮重新核对实际失败证据、工作区及现行责任边界后继续开发。
+- Runtime候选`3e4623b45043c16c889df0effacd93053ac6d5b5` / tree `e37987b6ac57d06700efb8039c2f9f69825ce8ea`：将`metered-cost-route.mjs`补入原`EXECUTION_PAYLOAD_FILES`，保留载荷导入闭包校验。原统一目录测试实际导入collate后的模块并检查来源引用字段、namespace归一化及不可变性，不以直接源码导入替代交付验证。
+- 复用原Runtime builder与选择器，在指定SSH worker新输出`/home/isp/state/cyf-local-build/sr02`执行`cyf-rb-1123-source-route-runtime-02`；原sr01失败和证据不覆盖。该批已终态FAIL：1021项中1010通过、1失败、10跳过，含回传211.098秒，tar SHA `a269daf7b321c61cffcb7d2a936f66331792d1970137b65e62a251b175f7632c`。原12个载荷闭包失败已消除；新增动态导入断言放入原无依赖目录夹具，转递导入需要ajv，故失败。已登记原失败，将动态导入移至原带依赖链接的collate引擎夹具，目录测试仍保留清单断言及无依赖/私有文件保护；未删测试断言。修正候选`03ea74cb41d57a609527405fa3c07e5af8f16e06` / tree `0587baff326ff6acd48f8f73c4ab64bd3a6d0001`在新sr03输出复验：1021项中**1011通过、0失败、10跳过**。实际collate模块导入两种引擎夹具和目录闭包均通过；原跳过不冒称通过。worker208.958秒、含证据回传213.931秒，证据tar SHA `b0ea8164af8a9e3c11826d81098e6fea4dffccfe0e7702a0dcfe965b0f9eb13d`，Runtime包SHA `e739439e1481bfdb971d6298d6bbb1559371e0148d97dbc8994f2b188b553492`。本机只回传证据，未迁移、未安装，原两批失败保持FAIL。
+- 文档检查更正：前两次全局check-docs均为FAIL，而非PASS；全局回归手册引用的历史`full-r5/report.md`、`full-r5/verification-summary.json`已缺失。专题check-docs为PASS，仅证明本地导航；不重建过期证据、不改无关文档掩盖失败。原日志在任务根`source-route-docs-check.log`及`skill-cost-binding-docs-check.log`。
+- 后续仍需完整接通真实测量生产者、认证登记、普通范围报价、执行采集及资金消费者；本修复只恢复候选交付闭包，不授权发布半链。
+
+## 2026-11-28 安装规格批读及实际资源引用来源（API通过，Runtime验证中）
+
+- API候选`9ccea7c393aed1cf633487850f206d17e294e0f7` / tree `7f24a5e1b9529336b565c5df85048c67153ea961`：新增原技能规格责任层`bindingsForVersions`及Mapper批读，单版本原入口委托；costProfileBindings先筛合法安装槽位再按唯一版本128项一批读取，未增加每候选Runtime请求。保留摘要/身份/撤回/32绑定上限，页面内复用解析，不缓存跨主体私有响应。
+- 批次`cyf-rb-1123-binding-batch-01`原XML **216通过，0失败/错误/跳过**，分层及fresh JAR通过。包含15项确认范围实库（新增129版本真实MyBatis分页/精确域及撤回/损坏验证）、6项规格单元、真实发布升级安装消费者及5项retained专项。选择器不再重复执行子类继承的84个父类测试，本轮实际修改落点和原189项核心/存储/HTTP/鉴权基线仍覆盖；没有把上轮失败或跳过改成通过。
+- worker197.996秒、含证据回传198.730秒，准备30.220秒另计。证据tarSHA `bec00ac3dac86c2ee5340530a431fde5eb0ba4e5a2d81ecfdc6eefeae4f4ad41`；JAR SHA `c827b0c4388a5aa0c5822eb361469beb616f00ea065e555896d98cb3e6ba211d`；包 SHA `cd62dbb3fd6c1ab635adcdf8668a835ff0cf798d15e687b2ab49d989fa348abd`。未生产迁移/安装。
+- Runtime候选`78defc7`：统一真实计量namespace生产，保留原始摘要字节；固定资源适配器在既有调用前预约写入真实CostRouteReference，不带权威计费channel/tier，不新增请求/fsync、不改现有外部回执。新增源引用与旧codec组合及实际私有store/模拟网关调用测试。批次`cyf-rb-1123-source-route-runtime-01`已失败：1021项中999通过、12失败、10跳过，含证据回传208.993秒；失败均为实际collate载荷缺少新模块触发`RUNTIME_PAYLOAD_IMPORT_MISSING`。证据tar SHA `7bc7c9759e61188e49954a7678c54055a590afbaf9b1436a8f44678ef5e68f8f`，原FAIL保留，已通过编排器登记归因。
+- 详设§4.1.3/4.1.4明确边界：当前认证登记、普通报价及通用采集消费者尚未整体切换。新的来源事实不是全收费覆盖，原特殊适配器不会因换标签变成任意技能通用采集。仍不得发布半链。
+
+## 2026-11-28 安装语义成本绑定复用技能原权限（362项通过，未部署）
+
+- 固定API候选`3c768c847f76144d70eeb934bc1900b3561554b4` / tree `d6210fb0e7c8a207cab88b05fb9b0640a95768dc`。`SkillManagementService.descriptors`与成本准备投影共享原安装授权判断；后者不做包/manifest IO，不读Runtime目录、不等待在线状态。原描述符真实消费者继续使用相同校验，不另建报价侧授权体系。
+- `costProfileBindings`精确核对已安装槽位、原交付quoteSpecBindings及当前批准有效规格，拒绝错误owner/client/runtime/host/包/版本/规格SHA、禁用及pending状态；当前职位来源沿原责任方法。只证明槽位安装与语义，不证明组合、采集覆盖或会话fence。注册/普通报价消费者尚未调用，批量及finish锁复核仍须随原链路接通。
+- 真实MySQL发布→升级→安装测试增加上述断言、离线不撤回、规格撤回不撤销descriptor、零包/Runtime探针交互检查；原retained安装/权限测试随共享方法回归。批次`cyf-rb-1123-skill-cost-binding-01`在指定worker完成：原XML **362项通过、0失败/错误/跳过**，其中SkillManagementTransaction84、RetainedInventory89（含继承的84项）及原189项核心/存储/HTTP/鉴权基线；validateLayering和fresh JAR通过。证据根沿原任务目录。
+- worker587.943秒、含证据回传589.100秒，准备26.058秒另计；未超过600秒单批上限，但未达300秒性能目标。实际计时定位到技能实库套件484.919秒（两个类重复运行继承用例），非模型请求或下载慢；未减断言/重标测试，本批不再重跑。证据tar SHA `5cfae0b822ab2fff090a1015842198c747e9abd8ce242253d3a4b4ebf9d094fd`，JAR SHA `c4a29187fc7a9b1914e4c16116c41757e3dd8dc595ea4b779cee6ac286bb4372`，API包 SHA `6fff72d78870d299106e2e94130745caf50eaab6e9eaa395db4ba999b1b7771f`。只回传验证证据，productionAuthorized=false，未迁移或安装；构建session已成功退出。
+- 详设§4.1.3记录实际职责与仍未接通边界；文档导航检查完成，不代表全链验证。下一步接原认证登记/真实测量生产与采集消费者，保持原序列/fence保护，不把槽位通过当组合能力或全收费覆盖。
+
+## 2026-11-28 测量报告与已解析成本配置分离（未切换实际登记/报价链）
+
+- API `85a03f3046bd4e9dcf99c85ca1d8652a615a15a3`增加`MeasuredCostProfile`承接真实测量引用、完整槽位匹配和measurementSha；`CostProfile`改为后端解析结果，路线为`Route(CostRouteReference,CostPricingRoute)`，支持TOKEN/UNIT/有合同ZERO，不再要求所有机制具备channel/tier。完整路线集合必须与测量相等；私有摘要与公共语义摘要分开，映射改渠道改变已解析配置但不伪装Runtime测量改变。
+- 原`CostProfileReport/CostProfileReportJson`与Runtime `cost-profile-report.mjs`同步改为routeRefs/measurementSha，不增加旧草稿wire兼容分支。两端读取相同合成fixture，文件SHA `3419557500d09cf52e7b0ea8e3c1811b06e389baff612c981e36353ed3d60acb`，规范编码1042字节；详设§4.1/4.1.1正文同步，不只追加覆盖条款。该fixture证明互操作，不是真实测量、认证或上线数据。
+- 新`ResolvedCostProfiles`消费既有Economy批读port；prepare跨候选去重引用，缺任一引用不形成完整配置、不撤销承办能力。只锁定实际采用的映射，finish比较域/修订/摘要及路线；改版/撤回走原Stale，准备后新映射出现不追改兜底金额。存储损坏由Economy原责任层校验并传播，未重复实现摘要验证。普通报价入口尚未调用此服务，未将“有service”当作真实消费者整链已接通。
+- 首轮API `cyf-rb-1123-measured-profiles-01`失败保留：两处新测试夹具错误分别是Mockito已有thenThrow时用when重新设桩触发异常，以及verifyNoMoreInteractions漏验证预期prepare读取。已通过原fail命令登记归因；修复仅测试、未删除断言或减少selector。新候选`2e462a5cbaf02ffeadca614f9adae77f3562e5f9` / tree `62163cd8037455950a0231d1b6235f7f9e5fa47c`复验。
+- API第二轮`cyf-rb-1123-measured-profiles-02`：原XML **189测试、0失败/错误/跳过**，含测量领域6、解析领域4、codec6、批量resolver6及原路由存储/HTTP/回执/重价/鉴权基线；validateLayering/fresh JAR通过。resolver6项使用mock port，不能冒称其完整事务实库集成；原Economy MySQL映射/锁测试仍真实执行。worker61.873秒、含回传63.068秒，准备26.077秒另计。证据tarSHA `5cad3e774906d5a23644bbf1187f7ba4288ffc5f8f4430f717d0d3be8546a751`；JAR SHA `6442f88cf287be0e04de37e1fb27003684b921b9d3146770b7a42f8491177e36`。
+- Runtime候选`c214e11811d5f32936d611c5e634cfb1eac5a6cd` / tree `cd938da2bd75dee9886596fce9a61d5fabb089c2`，批次`cyf-rb-1123-measured-runtime-01`串行在指定worker完成：**979项，969通过、10跳过、0失败**；跨端新fixture通过(ok313)，实际collate后模块导入仍通过。原10跳过边界不变（工具链/app-server opt-in、M3跨端ACK未接入）；worker190.259秒、含回传192.039秒，未将跳过记通过。证据tarSHA `50cd960e851f633e4e36c3c2eb799d13fd48b6c91a9ad20be9603957c4bb6954`；包SHA `a56204c2a47d880b12d47997f2c62f12de3fe2ee780d4f4d2b5105f3ddbe3c93`。
+- 证据根为`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/`上述同名批次。没有运行中的本批构建；没有生产DDL/安装/发布，API/Runtime工作区已提交且干净。
+- 下一步必须成套接真实生产者、认证登记与报价/采集：`agent-client.pricingProfiles`仍只产生旧图片proof；`execution-adapter.pricingReport`仍旧wire；`RegisteredPricingProfiles`仍旧parse/digest；`RegisteredGroupQuoteInputs`和`DispatchCaptureBinding`仍图片专用。`nativeMeteringRoute`完整覆盖目前只证明localArtifact和固定图片，不能改标签冒充通用覆盖。安装授权/已批准语义核验应复用SkillManagement原责任方法，不能仅凭activeRecommendationAuthorizations查询有行就认定权限/完整安装。D3–D5及实际上游/整单基准/性能精度/生产FULL继续未完成。
+
+
+## 2026-11-28 计费联合类型收口到Economy core（登记整链继续开发）
+
+- API固定候选`818fb8430df50b343b9d8bf6398bf745506bd404` / tree `740035afcf2fe9da275df17e43b2acb1a2f5415b`。将原TaskReferencePricing内的TOKEN/UNIT/ZERO类型归入Economy core `CostPricingRoute`；API继续负责价本快照读取。真实路由映射、维护入口、参考重价、组价本与历史估价消费者及其测试同步改用同一类型，未增加兼容别名或另一套路由类型。维护/存储重复解析改用领域canonical/fromCanonical，原业务字段/摘要语义不变。
+- 4项新核心测试覆盖三种机制、原规范字节不变、未知/混合/缺字段拒绝和直接构造约束；新增实际参考价服务测试：明确免费合同不查询价目，但缺用量不能变成免费事实。并未修改运行配置报告，也未把引用映射补成实际供应商账单身份。
+- 沿原`api-verify-route-maintenance.py`增加新核心selector，未新建runner。指定worker批次`cyf-rb-1123-route-core-01`原XML **167测试、0失败/错误/跳过**：含新核心4项、参考价服务18项、路由MySQL13项、维护5项、HTTP4项及原MySQL回执4项，另保留必要基线；validateLayering/fresh bootJar通过。worker81.946秒，含证据回传83.124秒，准备46.883秒独立记录。
+- 原XML/log归档SHA `83a466855eb4a1acd88e5d5d0299024d333beb145ee207a8eb8b6433621f1340`；JAR SHA `94a8c75accf3f08b5745e1687f68a94f7d0c77b466db95dc132fe918c78f4327`；证据目录 `/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-route-core-01/`。仅回传证据，未生产迁移或部署。
+- 下一步仍为同一D2链：CostProfile测量/解析分离并采用该联合类型、真实Runtime routeRefs生产及认证登记，再同时替换报价/实际采集消费者。当前CostProfile平铺route仍要求channel/tier；本次移除的是核心层复用障碍，**不是该字段问题或整个D2已完成**。后续D3–D5、真实上游/基准/精度/性能/生产FULL仍待完成。
+
+
+
+
+## 2026-11-28 原授权维护入口接入路由映射（报价/登记整链仍未完成）
+
+- API候选`1a1712f35d34c962cf0a5108b239da79f3da3a00` / tree `5c30f662de8eea1f5a619f49d8145799ec4ec752`：`ExecutionCostRouteController`沿原`ExecutionDomainController`鉴权、安装选择、model-maintenance发布权限、同owner变更与私有回执，新增cost-route-bindings的lookup/commit/receipt。`CostRouteMaintenanceOperations`将明确的TOKEN/UNIT/有合同ZERO或撤回映射到Economy原事务，禁止默认渠道/档位/零价。
+- Economy新增维护专用inspect读取撤回修订；报价批读仍省略缺失/撤回。类型化Corrupt使损坏映射为503，冲突409。基于已迁移验证的utf8mb4_0900_bin，移除路由主键谓词上的BINARY函数以保留索引可用性；实库证明锁住采用映射时其他映射仍能提交，原大小写/域隔离保持。
+- API批次`cyf-rb-1123-route-maintenance-01`：**162测试、0失败/错误/跳过**；13项映射MySQL、5项维护业务、4项真实HTTP适配器测试（执行权限服务为mock）及4项实际MySQL回执事务测试（含2项映射/回执原子提交与失败回滚），另含既有价格/鉴权/制品基线。分层与fresh bootJar通过，worker108.473秒，含证据回传108.870秒。JAR SHA `aa22cad69ed6dc2f6c3592bc38ad626bed38aeefadf1a9a64c3e52c26912bdb5`；原XML/log归档SHA `c66495cf5bee97922ac9fac7b658ae93b16969378d5d4e58830965f2d7775c4e`。无生产数据操作/安装。
+- Runtime候选`22c391f57b1dacc4becda78d5b0cf6c1edcf6a45` / tree `c448c651317c547c4245c2ff2755565debe26ea9`：model-maintenance升级1.2.0，原lookup.py增加route-lookup/route-commit/route-receipt，经原execution socket；不读凭据、不用请求JSON作权威本地配置、不自动重试未知写入。增加真实隔离socket CLI用例及包安装测试版本更新。`cyf-rb-1123-route-maint-runtime-01`已在指定worker完成：**978项，968通过、10跳过、0失败**，新route CLI隔离socket和1.2.0包安装用例通过；原10跳过仍为原生工具链/app-server opt-in及M3 HTTP ACK跨端未接入边界，不称全量原生验证通过。worker193.750秒，含证据回传195.458秒；原日志/清单归档SHA `79b10d917e46a4e34de30f7b26bd1f8b82d73c23788326285e6093592a4f1327`，Runtime包SHA `94de675b888fb92864d59c88f05439a055e1404c49ffb8842ef479ee377ce6fd`。未回传安装包、未发布技能市场版本或升级生产安装。
+- API与Runtime同一业务请求fixture原字节SHA `056156016f5888264063c85b5f59953ae90c547468084e3995842b5cf671a941`，分别由HTTP及CLI测试读取；不改冻结历史fixture。该事实不替代真实注册/报价跨端链路。
+- 下一项是D2实际测量routeRefs→认证登记→批量解析→报价/采集消费者成套切换；目前仍存在旧图片登记及采集消费者，不能只换parse宣称完成。真实整单基准、普通范围生产者、精度/性能及生产FULL仍未完成，未部署。
+
+## 2026-11-28 路由映射存储与显式迁移（切片开发，完整链路未完成）
+
+- API提交`efb4005de080cb67c1eca7688e398d12ffbd47c3`新增Economy `CostRouteReference/CostRouteBindings/CostRouteBindingMapper/DatabaseCostRouteBindings`及两表SQL；`18e47cc08890951e79407e9d8fa29ea82fed9952` / tree `5588fb5ef49dcbf5b77cf58d58494d9b57deedbd`接入原schema-maintenance入口并补迁移预检。不增加owner键、本地JSON、模型默认渠道或隐式零价。
+- 实库回归12项：命名空间/数据域隔离、不可变修订/撤回/幂等、TOKEN/UNIT/显式ZERO、129项两批读取、损坏/归一化依据错误、事务回滚、共享锁对撤回、竞争发布CAS、SQL与初始化器重跑、部分创建续作、字段漂移零新增DDL、外键缺失拒绝。两项并发回归检查performance_schema中的真实head锁等待，不用超时猜测竞争发生。
+- 原失败保留：`rb-cost-routes-1128-01`任务夹具拒绝错误批次前缀，Gradle未启动；`cyf-rb-1123-cost-routes-02`SSH握手关闭，准备未启动，随后只读探针确认无活动unit；`cost-routes-03`JUnit泛型重载推断造成测试编译错误，显式Long期望修复，原XML/log已回传。
+- `cyf-rb-1123-cost-routes-04`原XML证明135项测试通过、0失败/错误/跳过（其中新MySQL12项），分层通过；但调用脚本错误沿用控制机任务输出路径，worker根盘写满，bootJar及result/evidence落盘失败。**整个批次FAIL，不可发布**；Gradle异常末段因磁盘写满截断，不伪补结果。原XML/log通过流式回传恢复；仅本次已关闭失败JAR（110268416字节）校验SHA后移至worker任务数据盘留存，释放源文件，不清其他任务或缓存。
+- `cyf-rb-1123-cost-routes-05`复验改用worker既有`/home/isp/state/cyf-local-build`数据卷，固定同一API候选、必要测试/分层/fresh JAR不减。**135测试通过，0失败/错误/跳过，其中新MySQL12项；validateLayering及fresh bootJar通过**。worker53.905秒，含证据回传54.235秒，准备另计16.347秒。原XML/log归档SHA `536292907b35d84d44411826db9cf00ed3159a26d697de83f115f50b5d474f9a`；worker JAR SHA `72d19775455ebc2d348ed514fe66f1e0db1a400b4bc6bc53998ed3d6f331da4b`。包未回传安装，生产授权标记false；切片测试通过不等于整链可发布。
+- 证据根：`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/`下各同名批次；任务区仍受72小时退役规则。当前原维护操作消费者、真实Runtime routeRefs生产/认证登记、报价及实际采集整链切换未完成；D3–D5、真实上游和生产FULL继续待办，未部署。
+
+## 2026-11-28 真实登记生产者核实出的路由缺口（待实现，非发布证明）
+
+- 核实固定Runtime`34ce3413c3d99ceeea3d4a838e7877550067ba17`与API`c8765269f21ef66367b15b3207ddc95f1b942c41`：父模型只测得provider namespace/model；最终channel/tier来自旧`PinnedReferenceRoutes`私有JSON且含owner。现有model默认价目表不能区分同模型不同provider来源；实际Responses观察仍不提供供应商账单身份。
+- 这是详设真实生产者字段来源缺口，不是补一个默认字符串即可解决。已在详设§4.1.2明确修正：Runtime报告实际routeRefs，Economy按域内完整引用解析受版本约束的计费路由；owner不参与。真实测量摘要和已解析配置摘要分离，未知身份不能伪装实际计量完整；缺合法成本路线不影响执行资格。
+- 下一步固定为同一D2链路的路由引用存储/批读与维护、Runtime真实生产/认证登记、报价和采集消费者成套切换；不要继续仅增加无消费者codec后宣称D2完成。现有互操作和956项Runtime通过仍只证明原候选/范围，没有替新路由映射背书。本轮仅源码追通与详设纠偏，没有运行新应用构建、修改生产或部署。
+
+
+## 2026-11-27 已安装私有配置测量与真实执行同源（完整登记仍未接通）
+
+- Runtime候选`34ce3413c3d99ceeea3d4a838e7877550067ba17`，tree`f7ea90f5e5ed8fe7ab4b7aff2af72345ba0fa645`。原`resolveNativeSkillConfiguration`先核原命令中每个安装ID/skillKey/packageSha，再委托`resolvePreparedNativeSkillConfiguration`；注册准备可以沿同一个只读投影读取当前已选descriptor的配置，不构造假执行命令。此投影只返回内部私有配置、origin、search和摘要，不产生capability、组合能力、报价或执行权限；不得将含私有凭据的对象放入登记报文。
+- 新增4项回归：准备与执行配置完全一致、调用方修改不改来源；准备成功不绕过执行绑定；仅选中的安装可读、不根据名字推测能力；网络/搜索/非法配置语义一致。保留原文件读取权限、scope、symlink、配置更新以及执行恢复基线。
+- 指定worker批次`cyf-rb-cc01`：**966 tests，956 passed，0 failed，10 skipped**；worker178.196秒，含证据回传179.621秒。新增selector包括原native-skill-config与native-execution完整文件，不将增加的44项都称作新测试；10项跳过边界不变。受控打包完成，未部署。
+- 证据目录`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-cost-config-runtime-01/`，证据tar SHA `0841009bd6f2661c3eeb6b24079730a31c98b7fb11fdf954294596415739dba6`，产物SHA `093a1efde16f249d3e8c0992d624546915ae4a82e447ba5e6c6b3339f491dc15`。
+- 本轮消除了配置提前测量依赖假执行命令的问题，**尚未替换旧图片注册生产者和消费者**。下一步仍是D2同一完整链路：真实适配器测量/能力计划→COST_PROFILES_V1→原认证登记及安装规格复核→报价/实际计量读取；D3–D5、真实范围上游及上线FULL均未完成。不以本轮通过宣称通用定价已上线。
+
+
+## 2026-11-27 Runtime通用成本报告编码与制品闭包（登记切换未完成）
+
+- Runtime候选`1182839978a284049f67932f5dda053964d57265`、tree`777dce4aa32d5c73d59ea9dc37732ed36ed219b8`新增`cost-profile-report.mjs`：严格通用profile字段、规范数字字符串、完整有序槽位、去重路线/优先级、摘要、32/128/1MiB边界；纯内部生产codec不推测能力或授予执行权限。单会话reporter只在语义报告变化时推进sequence，无效输入不改变前代，空列表显式撤回。
+- JS实测匹配API固定编码向量：配置SHA `8065776bbe21d93d2c0b4f7547921b7dc34238bcda64c12078273ee0e427a432`、报告SHA `4d5508e8c8cf0e02cfabbad11422e7a747f9a15e0e12dba90db17bc66721fed1`、规范编码1051字节；sequence不进入配置摘要。新增8项测试覆盖跨语言摘要、UTF8排序、异常后序列、依赖/安装变化、拒绝隐式转换/超界/稀疏列表与整体容量。
+- 首轮候选`fc461efcd67fab05e0aab102484fec413727f4cd`922项（912通过/10跳过）但制品清单未包含新增codec，不能当作已交付。随后沿原`EXECUTION_PAYLOAD_FILES`补入模块，并在原真实collate夹具内动态导入输出模块验证；没有另造打包器。
+- 指定worker第二轮`cyf-rb-cw02`：**922 tests，912 passed，0 failed，10 skipped**，worker176.249秒、含证据回传177.709秒；原34文件基线与安装管理3项selector保留，另加成本报告测试。10项跳过仍是原工具/opt-in及M3未集成项，未升格为全通过。
+- 证据目录`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-cost-wire-runtime-02/`，证据tar SHA `e5b1754453e175cd8c44b29de5c32b95334537ee916d6dcd4c972a50ea5b9791`；产物SHA `595e57efcc7f2e13a51e288aeef03f6dacbc689480c099ef1f62f35cf7c6f525`。产物清单中的codec SHA与固定源码字节一致。只回传证据，未部署。
+- **仍未切换实际注册链路**：`execution-adapter`旧pricingReport、`agent-client`真实测量、`RegisteredPricingProfiles`及原报价/计量消费者尚待成套替换。不能把codec通过当成真实配置生产、认证登记、通用报价或上线。后续从真实适配器配置/安装描述产生声明，不导入合成fixture作为生产证明，D3–D5完整目标不缩减。
+
+
+## 2026-11-27 能力语义绑定真实安装交付（未部署）
+
+- API候选`c8765269f21ef66367b15b3207ddc95f1b942c41`将已批准规格绑定接入原`SkillManagementService.describe`、升级目标、不可变授权和派发命令；Runtime候选`1ee93b10181e638a0ceae51145c64fcb3f22c6ff`沿原安装target保存并独立复制至descriptor。Web候选`4daa0e3f6f57c1449656ad8be264bd8c5f95fc9b`严格解析可选绑定但不展示技术字段。冻结跨端fixture保持原字节，活动schema只允许明确的附加字段差异。
+- 指定worker批次`cyf-rb-1123-capability-delivery-01`：API原始XML **399 tests，0 failures/errors/skips**，含原84项技能管理事务及6项codec测试；分层和fresh JAR通过。worker429.133秒，含证据回传431.563秒，超过300秒性能目标但未超过600秒硬上限；事务测试211.624秒、bootstrap编译56.502秒，未以删测试掩盖目标未达。
+- 同批Web **153 registered，151 passed，0 failures，2 pending**；两个pending为原小程序横竖屏入口用例，不能写为全通过。worker41.623秒，含回传42.688秒；API+Web共474.250秒。两端均未回传发布包、未部署。
+- Runtime首轮已终止FAIL：914 tests，899 passed，5 failed，10 skipped；含回传180.510秒。5项均由测试UDS路径`.../cyf-rb-1123-capability-delivery-runtime-01/t/tmp/gss-hosting-owned-*/socket/control.sock`过长导致listen EINVAL，其中一项因此未到达原凭据断言。保留所有原测试和业务实现，后续使用既有builder的短磁盘输出路径重新验证，不重写原失败。
+- 原始证据在`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-capability-delivery-01/`：API tar SHA `b57c754b52205626bb5e64a548bbfe3b7072d9c4886a8036e45baa6ad2cdf3a2`，Web tar SHA `4079dd7419a2bcf08e93287156a2c70b8bf99c4dd32c7a6d1c19da42816b167d`，Runtime失败证据tar SHA `df5ccd6fc645036d9310eb3b9c0c6e6b52301aa81793993f6f472164ffda5364`。这不是完整报价或生产FULL证据。
+- Runtime第二轮短路径`/home/isp/state/cyf-build/rb-cap02`在测试前失败：既有builder硬链接依赖与该路径跨设备，原始错误`Invalid cross-device link`，含回传2.364秒；证据为同任务`cyf-rb-1123-capability-delivery-runtime-02/`，tar SHA `a96d35aa849ce64fc1caaa4fb06dd211ab47df7640fc772a9fd3cbc990893aee`。第三轮改为原依赖同文件系统下短路径`/home/isp/state/cyf-local-build/cap03`，不改builder、不删除依赖、不减少测试。
+- Runtime第三轮`cyf-rb-cap03`已实测完成：**914 tests，904 passed，0 failed，10 skipped**；worker176.257秒，含证据回传177.627秒。真实ZIP安装→ACTIVATE→descriptor→重启保留语义绑定及防调用方篡改用例通过。首轮5项UDS失败全部消除，源码与测试selector未改。跳过项包含原工具链/原生app-server opt-in测试和未集成的M3 HTTP ACK项，不能称所有原生隔离或跨端用例已通过。
+- 第三轮证据目录`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-capability-delivery-runtime-03/`，tar SHA `50b64a9e5c2ab8f50b77c18b2a095bb2c396bd53425f0373b9268c46aef27eae`；worker产物SHA `703edbfa391fef249733a6fbbae7427d79b9f9f71015080101b1552eccaa9076`，状态PACKAGED_NOT_INSTALLED。仅回传证据，未部署；task返回implementing继续完整登记及消费者。
+- 后续仍需真实通用配置生产/认证登记、原报价及计量消费者替换、D3–D5和真实确认范围上游接入。旧无语义绑定安装不能靠技能名补造，须走实际安装/升级生命周期。
+
+
+
+## 2026-11-27 通用成本配置领域与严格wire（登记链路尚未切换）
+
+- API候选`6440a9c20f019fe9bed8dc0ea6ca98afe0c9e013`，tree`06914a837c64f898a3ae52f0eb3599bc37ef7fb6`。新增core `CostProfile/CostProfileReport`及service `CostProfileReportJson`；完整工作项匹配、优先级选择、私有/共享摘要分离、规范路线排序及有界wire解析均有代码和测试。没有将单项技能并集推成组合计划，未改推荐排序或在线调用Runtime。
+- 指定worker批次`cyf-rb-1123-cost-profile-01`原始XML **308 tests，0 failures/errors/skips**（新增6项领域及5项codec）；125.212秒，含证据回传127.333秒；分层与fresh JAR通过、sourceUnchanged=true。证据目录`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-cost-profile-01/`；原始tar SHA256 `1b6f72d973443689b782b191031d68f32f9a8e15d1606d0c51135ca6355c7b82`。未转移发布包、未部署。
+- **实际消费仍未接通**：`AgentWebSocketHandler`的原认证`agent.register`事务调用`NativePricingProfiles.observe`；其当前parse仍是旧图片协议。Runtime `execution-adapter.mjs`登记包装及`agent-client.mjs::pricingProfiles`仍只生产图片配置。不能仅替换服务端解析就宣称完成，会使实际生产者全部失去价格依据。
+- 查明上游字段缺口：`SkillManagementService.candidate`保存原安装target/details；Runtime `SkillInstallManager._descriptor`与`SkillRegistry`当前只保留包/安装/版本，不含capability语义绑定。后续须沿原受认证生命周期交付已发布能力映射，并从真实启用适配器测量上下文/工具/路线；不能由codec fixture或技能名生成假绑定。`DispatchCaptureBinding`及`RegisteredGroupQuoteInputs`仍有旧图片消费，须随完整登记/计量迁移更新，不能将新报告当旧数组直接读取。
+- 本轮只完成D2配置领域与wire子项；D2真实生产/注册/绑定复核、D3–D5及普通范围上游仍未完成。完整目标保持不变。
+
+## 2026-11-27 已发布规格确认消费与授权撤回（未部署）
+
+- 候选`3d3692e5771726a62c28441b47bd12c8577d29e4`，tree`694940e173734c2287d542c7639e257e449bef33`。`PublishedCapabilityQuoteSpecs`批量读取已批准技能绑定的规格并验证SHA/身份；新确认在原任务事务共享锁读，历史幂等回放不因后续撤回失效。原技能管理授权事务提供不可逆语义撤回，维护与原生执行两入口使用原授权/信封/回执机制。
+- 指定SSH worker批次`cyf-rb-1123-capability-consumer-02`：原始XML **297 tests，0 failures/errors/skips**；worker90.253秒，含证据回传92.145秒；`validateLayering`及fresh `bootJar`通过，源身份未变。包含14项原生需求MySQL、11项规格发布MySQL、3项规格读服务、9项维护入口及3项原生发布/撤回入口测试。真实双连接观察规格共享锁阻塞撤回；事务失败零确认写入；授权撤回不删历史绑定；129项规格分两批读取。
+- 证据目录：`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-capability-consumer-02/`，原始tar SHA256 `f08d2beb9ab83781aa28f8790b59ca2cc5a94b567637c99e06538c41785ef3a7`，`worker-result.json`及`verification-summary.json`绑定原结果与XML。未回传发布包、未部署，不代表完整报价或生产FULL已通过。
+- 首轮`consumer-01`候选`685cad3528`编译失败：跨包测试访问父夹具package-private scratch。已保留失败日志和原始证据；修复为本用例独立JUnit TempDir，未放宽共享夹具权限，随后才执行新候选。
+- 后续仍需：D2真实Runtime通用配置生产/认证登记与组合匹配；D3通用整单基准真实授权入口；D4在线报价/资金/Web闭环；D5独立留出、性能、真实范围上游及生产FULL。不可把本轮局部测试升格为全部开发完成。
+
+## 2026-11-27 用户决定：需求澄清登记，固定报价重新设计
+
+本节覆盖下方历史“0个待开发功能/开发冻结”的当前完成性口径；历史候选及测试结果保持原样。前序仅登记需求和修订设计；用户随后恢复“按照详设完成代码开发并部署”目标，当前进入D1–D5实施。不得将此前暂停记录当作现行停止指令；真实模型支出和生产操作仍沿实际授权。
+
+- **CLARIFY-01｜待办、未开发、不纳入本轮报价实现**：自然语言与附件输入 → 按技能声明按需补充必要信息 → 用户可修改并确认结构化交付范围。优先复用元数据；模型仅整理和澄清，不计算价格、不产生执行/扣费授权；不写死图片或业务类别。大小模型选择、界面及实际接入另行设计验证，不新增独立审批或服务。
+- **PRICE-01｜开发中**：以已澄清、已确认的结构化范围作为报价边界；契约、通用算法和待验证项见[详设§0–14](shared-budget-detailed-design.md#confirmed-scope-fixed-price)。不声称普通入口已能生产该输入，不用实验输入证明生产覆盖。
+- **设计复评｜设计基线已形成；当前实现进度见下节**：[四稿及复评附录B](shared-budget-detailed-design.md#confirmed-scope-rereview)，7项初轮问题及追加事务/复杂度问题已在文档层修正，逐链源码事实见附录B.1/B.2；D1–D5与S1–S12按下节逐项实施/验证，不把设计关闭当作应用测试通过。初轮记录保留附录A，不沿用旧图片测试结果。
+- 本轮设计交付：明确输入生产者/版本绑定、技能成本规格、Agent配置、基准用量与定价；保持固定价确认与结算一致。基准样本、字段级消费接入和性能/误差实测仍是后续工作，不计为已完成。
+
+### 2026-11-27 恢复实施：D1范围契约首批
+
+- 用户已恢复完整开发与部署目标；本批不是仅文档任务，不缩减为单独模型类交付。
+- API候选`dbd5f2b51f`：新增`agent-core/cn.jia.agent.requirement.ConfirmedScope`，含不可变范围/工作项/类型化标量、规范化、前序依赖约束、私有摘要和已存范围完整性检查；敏感内容不进入toString。
+- 新增`ConfirmedScopeTest`8项：477字节固定向量、键顺序/类型/单位、集合与工作项顺序、依赖、数值、不可变/日志、非法输入、存储摘要绑定。
+- 本批指定worker测试/构建/打包成功，耗时79.528秒；8个新范围测试及96个必要基线测试共104项通过，分层与fresh JAR完成。完整交付尝试因控制机盘满时rsync退出11而FAIL，保留原失败，不改写为发布成功。已删除本批单链接未验证回传包释放约241MiB，未动其他任务、缓存或生产。远端原测试XML和result已单独回传校验（8份XML），未重复构建；生产未部署。证据目录`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-scope-contract-01/`。控制端首次误用Python3.6在SSH前失败，已留证并改用配置的Python3.11；不是应用构建失败或测试通过。
+- **D1尚未完成**：确认事务、存储迁移、范围生产者/读取消费者尚未接通；D2–D5未完成。新模型构造不产生业务确认或资金授权，不接入线上替代旧链路。本批不部署半成品。
+
+### 2026-11-27 D1范围持久化与鉴权边界验证
+
+- API候选`0fd7cb87c7454430b6df6a0bd1d4b705111df3ff`（tree `1cb428805350a745058555f80892badda6eae638`）：在原snapshot/current表添加五个范围列，内部confirmScope沿原任务根锁追加不可变快照、CAS更新current及taskVersion；历史幂等回放优先于当前版本/资金检查，成交后禁止覆盖范围。
+- 身份适配由`AuthenticatedRequirementConfirmationActor`安全边界实现，业务服务只消费框架无关的`AgentTaskRequirementConfirmationActor.Owner`；保留JWT、请求上下文与请求scope的一致性，缺适配器失败关闭。未添加分层基线豁免。
+- 迁移入口先检查snapshot原有结构再扩列；新鉴权测试与原结构漂移时零DDL测试已覆盖。完整current表迁移结构、原生MySQL及并发验证仍待补，不把H2替代原生JSON证明。
+- 指定SSH worker批次`cyf-rb-1123-scope-storage-03`：200测试、0失败/错误/跳过；含10项新scope事务回归、3项schema合同、旧需求/授权回归与必要安全基线；validateLayering及fresh bootJar通过。worker记录38.409秒，含小型证据回传39.374秒。没有打包回传生产制品，没有部署。
+- 保留前两次原失败：`scope-storage-01`为业务服务直接读取SecurityContext触发G2；`scope-storage-02`分层通过，但6项事务夹具因Map.of混合参数推断Long而在SQL前失败，显式Map<String,Object>修正后原断言全通过。没有删测试或重标旧结果。
+- 证据：`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-scope-storage-03/verification-summary.json`及同目录原worker XML归档/result/gradle.log。
+- **下一步**：D1原生MySQL迁移、真实mapper事务与并发验证；接入D2已发布规格校验，再完成D2–D5。当前confirmScope尚无公开入口，不能把结构合法当已通过已发布能力规格校验；typed错误映射、真实范围生产者及普通报价消费者尚未接通。控制机根盘约125MiB可用，实际制品回传/部署前须按既有授权清理边界解决，不能盲重试大包。
+
+### 2026-11-27 D1原生MySQL迁移与事务验证
+
+- API候选`fd0e3238f57b5ef2d83780eb361081753f6a282b` / tree `335e50ff2231e9d6bd120ce71a67624557572ecf`；修复迁移原先只先检查snapshot而后检查current的顺序：两表所有已有基础结构和scope列先检查，之后按表合并扩列，支持合法部分迁移续跑。旧记录不回填，字段原件及已签事实不变。
+- 新增`ConfirmedScopeMySqlTest`10项，沿现有`SkillManagementMySqlFixture`在worker启动独占MySQL 8测试进程，使用实际MyBatis mapper和Spring事务，不接生产库：旧行迁移/重启保留、独立SQL迁移、已有scope列错误时零扩列、current原结构错误时零扩列、合法部分迁移续跑、三种范围的原生JSON、外层事务回滚、最终版本写入故障回滚、托管后只读幂等、大小写不敏感根表上的精确版本CAS、并发同键回放。组合项由部分用例一并覆盖，不将检查点数当测试数。
+- 并发回归通过performance_schema确认第二连接正在等待本测试库的真实任务根锁，再提交第一事务；结果同一快照、版本只加一次、资料目录只读取一次。故障用例仅在自有测试库创建临时trigger，并在finally清理，不在生产注入故障。
+- SSH批次`cyf-rb-1123-scope-mysql-02`：**217测试、0失败/错误/跳过**；含全部10项新MySQL测试及7项原租户/根锁MySQL回归，分层和fresh bootJar通过。worker66.271秒，含小型证据回传67.233秒；未回传发布包、未部署。
+- `scope-mysql-01`原失败保留：旧mock未提供current表存在性结果、测试手工分号拆SQL误拆注释；修复为显式mock及Spring原ResourceDatabasePopulator后重跑，不改原迁移SQL、不删除断言。
+- 证据目录：`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-scope-mysql-02/`，原XML归档、worker-result、gradle.log及verification-summary均保留。
+- 仅清理本轮已完成4个批次的8份已验证重复源码上传tar，共70,717,440字节；逐份核对transport SHA/长度和保留Git的commit/tree，检查无打开/映射后unlink。未删源码仓库、Git、缓存、构建/测试证据或生产文件。审计`scope-source-upload-retirement-20261127.json`，根盘约112MiB可用，完整发布空间仍未解决。
+- **下一交付项固定为D2**：已发布能力规格/技能版本绑定及确认时消费，通用成本配置真实生产→认证登记和组键；D1本批验证不代表真实范围生产者或报价入口已接通。D3整单基准、D4报价资金链路、D5真实精度/性能/部署FULL保持未完成。
+
+### 2026-11-27 D2通用规格领域与编码证据
+
+- API候选`c37c3ea24d99dd103215ad7f8b632312928ae59c`，tree`a7e80f58644de7ee88745cfd714597381617314e`：新增`CapabilityQuoteSpec`、共享`CanonicalValueEncoding`并复用到ConfirmedScope。能力字段、有限成本维度、互斥多维桶、缺值/显式零、元数据完整性和语义摘要均为纯领域逻辑，无模型/网络/数据库依赖。
+- 指定SSH worker批次`cyf-rb-1123-capability-spec-01`原XML逐份核验：**234测试，0失败/错误/跳过**，含17项新规格测试及D1 MySQL回归；分层与fresh bootJar通过。worker169.365秒，小型证据回传在内173.553秒。源码未变，未打发布包、未部署；`publishable=false`，不能当上线制品。
+- 证据目录：`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-capability-spec-01/`，原归档与source/result/XML、verification-summary保留。
+- **未完成**：领域构造不是规格发布授权；发布持久化/技能版本绑定、撤回、confirmScope已发布规格消费、真实配置生产与认证登记仍待接入。当前继续实现发布/私有存储共用严格codec及资源边界，再接上述消费者，不能将D2领域测试冒称D2交付完成。
+
+
+### 2026-11-27 D2声明codec验证
+
+- API候选`0f9d9d8caa924d91311753c5594e62fc0e6e5af0`，tree`45772f0c85dc73182024ab27325d3085fde35e89`。新增技能责任层`CapabilityQuoteSpecJson`，发布输入与私有存储共用严格解码；UTF-8字节、深度、字段/桶/维度/集合上限在领域桶交集检查前验证；拒绝重复键、尾随JSON、未知语义字段、数值/布尔隐式转换和非法Unicode；存储读回复核语义SHA，损坏与输入错误分离。
+- 指定SSH worker批次`cyf-rb-1123-capability-codec-01`：**242测试，0失败/错误/跳过**，含8项新codec测试、17项规格领域测试及D1回归；validateLayering、fresh bootJar通过。worker89.347秒，含小型证据回传91.452秒。没有打包/部署，原result明确`publishable=false`。
+- 原始归档SHA`8fd96e60c16c85ed0abe166867d655554b97488a2954a4256eb0abe04c46fc14`；目录`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-capability-codec-01/`保存原XML、worker-result、gradle.log与汇总；不是整条新报价链路通过。
+- **下一项不变**：在`SkillPackagePublicationService`原授权/锁事务中落规格和版本绑定；同时接普通维护与原生执行两条发布入口（后者必须纳入原intent/receipt），再接`confirmScope`权威规格校验。codec目前尚未成为在线消费者，不新增绕过发布授权的公开入口。D2完整交付、D3–D5仍未完成。
+- 控制机磁盘紧张，本轮只退役前一已完成批次的两份重复源码上传tar，SHA/大小、保留Git commit/tree和进程占用均先核验；回收17,694,720字节，保留原源码、测试证据、缓存、生产。审计`capability-spec-source-upload-retirement-20261127.json`。未扩展到其他任务清理；发布制品回传前仍须解决实际可用空间。
+
+### 2026-11-27 D2已接入技能发布事务与两条入口
+
+- API候选`039ff4a4ad48c3ec9985fdd5b58227091ef41412`，tree`75c4e9c59b7f376be2df2e8cc00ed9609b085ddd`。`SkillPackagePublicationService`在原prepare/commit授权与产品锁事务接入`CapabilityQuotePublication`：新版本、不可变规格、语义SHA绑定、原产品CAS和升级策略同事务；重放完整比较绑定集合，省略声明不能删除或替换旧绑定。新增`CapabilityQuoteSpecMapper`及两表显式迁移，没有新增公开发布旁路。
+- 两条真实API生产入口均已传递quoteSpecs：维护multipart metadata、原生执行产品版本payload。后者将声明纳入原intent/receipt；receipt-only不执行prepare/commit，修改分桶不能读回旧成功。输入仍需原身份/岗位授权；没有依据平台角色绕过授权。
+- `CapabilityQuoteSpecSchemaInitializer`仅schema-maintenance启用；依赖已有可选基础技能迁移完成，固定命名锁内先检查两张已有表的引擎/字符集、列类型/空值、主键/语义唯一键和外键，再建缺表；合法部分迁移可续作。不改线上数据库、不回填旧技能规格。
+- SSH批次`cyf-rb-1123-capability-publication-01`原XML核实：**286测试、0失败/错误/跳过**；包括10项新原生MySQL发布/JSON/FK/原子回滚/跨域/撤回状态防复活/迁移用例，2项原生发布producer与receipt用例，8项维护controller、15项原发布service、9项codec、8项原生HTTP取消/权限回归，以及D1原回归。分层、fresh bootJar通过；worker137.811秒，含小型证据回传140.245秒。
+- 原证据：`/home/isp/tasks/cyf-recommend-budget-1123/develop-release-20261125-124421/cyf-rb-1123-capability-publication-01/`，归档SHA`9763ea4e6dd0e19d74e712b21ae63b6ea15a018c0b272dc6bd9a2c0022a56245`。result为BUILT、sourceUnchanged=true、publishable=false；未打发布包、未部署。
+- **仍未完成/下一项固定**：①规格权威批读与confirmScope真实消费；②技能规格撤回管理消费者；③Runtime通用成本配置的真实生产→认证登记→组合能力/分组；然后D3–D5。新两表已有发布消费者，不等于需求确认/在线报价已经读它；撤回状态测试由隔离fixture置状态，不冒称管理撤回入口已完成。原技能升级大事务测试的新增构造依赖仅源适配，本批未执行该整套suite，交付前仍须覆盖其原真实升级用例。控制机本轮观测可用约1.6GiB，只说明即时容量恢复，不代替发布容量预检。
 
 ## 现行入口（2026-11-23，第二轮问题已修订回读，开发中）
 
@@ -967,23 +1715,667 @@ B86 优先处理真实目录与认证的重复观察：区分会话、所有者�
 原交接中业务/性能未通过的样本继续保留；诊断候选输入、输出和页面链路后才能判定是否修复。安装健康或静态Prompt断言不能关闭模型语义问题。新模型联调/发布按相应实际授权，不因为补齐本文件而启动。
 
 
-## 2026-11-25 剩余工作定界（生产检索恢复之后）
+## 2026-11-28 用户审阅快照（未完成、未上线）
 
-不继续把“已部署”描述为“主流程可用”。根据生产调用链核实，剩余**一条功能开发链**和**三类验收/启用工作**：
+特性分支：`codex/recommend-budget-review-20261128`。保留历史，不合入develop、不部署。以下范围按11月23日零点前最后祖先划定，包含期间集成的其他改动，不代表本需求独占提交数量。
 
-1. **功能开发：真实基准的首次派发与赞助闭环。** `TaskBenchmarkAdmission.enroll` 仅有隔离测试调用，没有Agent生产入口。须沿原任务根授权和幂等链绑定事前manifest、需求/输入、当前目标与实测配置和初始动作；复用原执行登记及用量闭包。赞助任务必须在取消/验收时与普通报价预占分开，不创建假报价、零价或LEGACY_FREE来绕过。普通受理走正常业务链；此入口不得绕过普通报价及资金保护。接通入口而未完成正常/重放/撤回/错误回滚及真实闭包验证，不算此项完成。
-2. **校准与数据启用。** 推荐缺少已固定的独立人工盲标与校准制品，不能把检索返回与能力证据等同适配。费用需真实整事项训练/校准/留出、参考路由和用途许可；用户已允许基准费用“不限制”，不再重复申请费用确认。当前conf/state与本任务中未发现可直接启用的独立标注制品；只采集授权候选及技能快照，不生成伪标签、阈值或用量。
-3. **性能验收。** 生产只做串行正常请求和有界诊断；非采样三次2.092/0.943/1.078秒均HYBRID，无降级，不当P95达标。采样窗口与普通窗口分开；JFR深度仅5的等待栈不能认定具体SQL/供应商耗时。不得扩大连接池、移除授权/版本复查或切模型来代替归因。
-4. **核心与FULL。** 满足前置后按原受控事务恢复受理，逐项独立验证报价、确认、执行、交付/验收及取消退款，再完成固定生产FULL。旧52项10成功42失败保留；当前没有新的FULL通过证据。
+### api
 
-本轮候选API `3ccda06a8bb6ebc0693626a861aca7dd30913bd0`仅修正有证据但未校准的说明，不改变UNKNOWN、排序、API字段或受理/费用。SSH必要测试117项通过，构建及回传154.325秒；上线与界面实测另记在acceptance，不由该数字代替。
+基线 `e881e87137cf577924515f246cf6f7bede16b076` → HEAD `ee9ff4873cd1081fbed708b4ad6be0e3eacd0c4b`；祖先范围436个提交。
 
-### 基准功能链内的资金原语进展（2026-11-25）
+432 files changed, 27130 insertions(+), 2081 deletions(-)
 
-API `ff07269857a35e4e82914646f32553f930d7b7b8`已实现独立赞助批准/激活/重放/撤回/互斥结算，同任务根回滚，不造quote/0元/LEGACY_FREE。Owner回读收紧追溯激活与case→sample锁序后，指定SSH必要测试109项（新增9项真实MySQL）通过，构建回传174.069秒。仅合入develop，未安装；无生产新表、批准或执行。
+<details><summary>提交列表（含集成历史）</summary>
 
-剩余功能仍为原一条链的三个连接点：①Agent事前准备/真实配置及首次派发，不能依赖已有估算器才能采第一条样本；②原首动作、重放与验收/取消接入赞助边界，普通收费保留原保护；③维护准入/撤回与真实Chat→Runtime用量闭包验证。独立数据、性能、恢复受理/FULL仍沿上面三类验收，不重新拆为无边界任务。
+```text
+b23b55efe0 2026-11-23T22:36:03+08:00 Implement gateway task-feature adapter and candidate rank fusion
+ecbdd48ccd 2026-11-23T22:40:23+08:00 Prepare scoped task retrieval text and coalesce bounded query vectors
+0e4c65bb72 2026-11-23T22:43:33+08:00 Batch authorized recommendation installation observations in skill owner module
+4fd5bee6e9 2026-11-23T22:47:18+08:00 Bind skill citations to authorized installation and current capability facts
+99ba4bdeb4 2026-11-23T22:53:58+08:00 Add independent content-addressed capability documents and authorized PIT search
+41209fa3ad 2026-11-23T22:56:15+08:00 Use canonical ES sort and filter forms verified on the wire
+c80522cbf5 2026-11-23T23:06:02+08:00 切换承办推荐为授权检索并退役生成式判断
+d62a99ac9f 2026-11-23T23:17:11+08:00 核对能力事实而非临时编号，复用单次观察的确切资料元信息
+0717110c0c 2026-11-23T23:25:52+08:00 逐页投影授权候选公开状态，绑定不匹配时不披露运行信息
+0f48257e1d 2026-11-23T23:31:44+08:00 按批读取自有承办能力，复用身份和审计别名校验
+326c006572 2026-11-23T23:37:43+08:00 Observe authorized executor readiness in one session scan per candidate page
+c1ff19a99c 2026-11-24T00:23:00+08:00 Persist scoped metered evidence, submissions and immutable ACKs in Economy
+7bd6b18417 2026-11-24T00:25:39+08:00 Validate six metered source record shapes and verify canonical evidence against shared fixtures
+6e5011e62a 2026-11-24T00:31:36+08:00 Freeze metering protocol on original execution admission and reject legacy turn totals
+1e6750d185 2026-11-24T00:43:01+08:00 Register authenticated capture evidence under the original fence; replay immutable ACKs and invalidate linked samples
+1e2424cac4 2026-11-24T00:48:41+08:00 Reject evidence rebinding across disjoint capture revisions
+3b31ed1a89 2026-11-24T00:53:41+08:00 C15 bind provider response identity to original capture before ledger application
+a9621d4b2b 2026-11-24T00:58:23+08:00 C16 independent cost ledger commit with durable response ACK and CAS recovery
+a313be90af 2026-11-24T01:04:30+08:00 C17 linked response revisions, immutable source history and original-run record readback
+f5780af059 2026-11-24T01:09:37+08:00 C18 preserve nonzero reconciled ledger price on evidence supplements and isolate conflicting quantities
+77f5bcce57 2026-11-24T01:13:08+08:00 C19 verify immutable revision read/append distinction and real nonzero supplement recovery
+71ca02e046 2026-11-24T01:29:43+08:00 C22 incremental bounded source lineage association before response settlement and complete quantity consistency
+d7b599b086 2026-11-24T01:38:24+08:00 恢复原收件来源关联及独立账本投递
+62b528787d 2026-11-24T01:40:37+08:00 显式依赖Task调度API，验证定向恢复
+b89b77f2fd 2026-11-24T01:48:37+08:00 自有本领按原事实增量编码与分区分页修复，保留授权边界
+f4d806c7cb 2026-11-24T01:57:59+08:00 按会话节点异步修复技能用途，复用权威可引用事实
+15158a16d9 2026-11-24T02:00:50+08:00 修正准入调用并验证隔离MySQL安装/禁用后技能索引用途
+ad316d9aac 2026-11-24T02:13:55+08:00 C25 verify Responses counter partitions before association and freeze closed source count
+5190d29637 2026-11-24T02:19:32+08:00 C26 associate ordered metadata revisions and recover missing dependencies without mutating delivery ACKs
+bb6c44b8e1 2026-11-24T02:26:21+08:00 C27 project exact capture closures from scoped paged heads with transactional invalidation and compare-and-set
+c1ab40d985 2026-11-24T02:31:30+08:00 C28 skip evidence paging until the associated final exists and verify concurrent projection CAS on isolated MySQL
+9ff1f6cfb5 2026-11-24T02:34:23+08:00 C29 run the concurrent capture and atomic wakeup tests on the existing owned MySQL fixture
+669782f135 2026-11-24T02:41:46+08:00 B15 compile isolated Elasticsearch candidate recall regression; standalone cluster run remains separate
+e16c6277b9 2026-11-24T02:47:01+08:00 D01 measure per-operation whole-task reference prices without aggregate tiering or inferred tool counts
+d8c3d5e481 2026-11-24T03:05:37+08:00 Register formal native runs under task root before dispatch; fence closed membership
+850fb2b5b3 2026-11-24T03:09:29+08:00 Exercise immutable native-run membership rollback and duplicate protection on owned MySQL
+fbbfc3e712 2026-11-24T03:14:52+08:00 Freeze task execution set commitment and durable pending fact in terminal root transaction
+ac95d7636f 2026-11-24T03:25:29+08:00 Deliver closed task membership in resumable verified pages without calling Economy during acceptance
+7e8b601f4c 2026-11-24T03:27:19+08:00 Use explicit Task scheduler API types for membership discovery and delivery; verify exact dependency boundary
+bb96e5fc75 2026-11-24T03:33:46+08:00 Persist scope-bound immutable quote intents under original task lock; replay before preparation
+c767c2f654 2026-11-24T03:41:38+08:00 Authorize and replay quote intent before shared feature preparation
+922b6f0097 2026-11-24T03:46:24+08:00 Reprice selected whole tasks under one reference and normalize weights before exact wen ceiling
+7272fb71ea 2026-11-24T03:53:07+08:00 Persist measured fixed quotes and seed waiting samples only on atomic reservation
+8c6f67726a 2026-11-24T03:58:20+08:00 Attach confirmed sample membership in bounded pages and exclude cancelled outcomes
+345bda6ca2 2026-11-24T04:05:37+08:00 Validate immutable Runtime dispatch configuration commitments separately from per-run binding
+2dcd81bc20 2026-11-24T04:14:18+08:00 Persist typed dispatch facts atomically with the capture revision without granting coverage
+023a369527 2026-11-24T04:20:52+08:00 Compare confirmed configuration against every current capture in the verified task membership
+b560f0673c 2026-11-24T04:26:39+08:00 Read complete whole-task measured response lines from immutable evidence without duplicating raw usage
+c3b345a26c 2026-11-24T04:33:00+08:00 CAS publish whole-task sample revisions and invalidate old selections when coverage changes
+c192338845 2026-11-24T04:38:57+08:00 接入既有Task调度按索引恢复整事项证据投影，不触发资金或业务状态修改
+4aa35b6924 2026-11-24T04:41:37+08:00 修正Task公开契约的精确导入，复验整事项恢复及架构分层
+4e54391bb6 2026-11-24T04:47:36+08:00 实现Economy按归属、配置和特征代次选择当前READY样本，原事务锁定所选修订
+ee9f6db6e5 2026-11-24T04:52:20+08:00 在后台样本修订固化逐操作实测量，报价只读取选中的预汇总事实
+0f8ddad0bb 2026-11-24T04:59:12+08:00 开发验证（非交付包）：同组流式近邻、冻结参考价重算及留出隔离判据；保留正式打包待后续候选
+5ee7a87c8d 2026-11-24T05:04:40+08:00 验证训练尺度/校准集选参/留出一次评估，防止按留出结果换参，不注册生产分组
+80072486da 2026-11-24T05:09:11+08:00 验证私有校准凭据、候选局部失败和锁内再验版本；不激活任何生产配置
+e7f8ee0048 2026-11-24T05:15:12+08:00 按选定ID批量读取报价授权绑定与策略修订，在幂等赢家确定后重验需求/资料/授权
+3e513ae472 2026-11-24T05:18:36+08:00 实现独立报价HTTP与原子批次组装；无可信事前配置如实不可用
+928643a14b 2026-11-24T05:49:43+08:00 Deduplicate equivalent budget preparations per intent and observe cache/encoder stages without private labels
+ebf17cb38c 2026-11-24T05:55:56+08:00 D28 区分材料关系撤权和服务故障，验证推荐及独立报价的私有错误信封
+24ee831a03 2026-11-24T06:05:13+08:00 D29 工作区只按owner及显式关联版本读取元数据，不扫描版本历史或加载存储地址
+ee702b7999 2026-11-24T06:09:01+08:00 D30 自有MySQL验证工作区材料观察读取量不随未选历史增长
+720b2f898d 2026-11-24T06:40:10+08:00 Exercise fixed Runtime sender against Java native authentication and original-run MySQL ledger
+073590d66a 2026-11-24T06:46:33+08:00 Distinguish pending from closed incomplete member coverage; verify recovery and sample decisions on owned MySQL
+6187ea6090 2026-11-24T07:06:22+08:00 Bind Runtime PLAN to original Agent admission snapshot and verify source namespace before usage coverage
+fe7c892f77 2026-11-24T07:33:00+08:00 Verify closed capture against an independently frozen original task profile
+f9861e8151 2026-11-24T07:39:47+08:00 Exclude contradictory native request and response usage from complete task samples
+9ebb60d6c2 2026-11-24T07:46:55+08:00 Verify isolated artifact turn across original API fence, MySQL settlement and coverage projection
+88f4af4c33 2026-11-24T07:53:17+08:00 Verify accepted task repricing and exclusion of unobserved rework using real native capture
+debfc0a34f 2026-11-24T08:00:07+08:00 Apply pinned, mode-specific suitability calibration to authorized candidate evidence
+37dfef3e96 2026-11-24T08:01:58+08:00 Bind calibrated score floors to the concrete index serving the cited hits
+b3c0a784a9 2026-11-24T08:06:34+08:00 Index validated calibration strata at startup and reject ambiguous policy JSON
+5565215a6d 2026-11-24T08:10:42+08:00 Model the physical ES index in service test hits
+8ce16f5af9 2026-11-24T08:15:56+08:00 Project verified recommendation evidence outside the task root lock
+373d1f8eb7 2026-11-24T08:22:30+08:00 Measure authorized candidate retrieval under load on an explicitly owned ES fixture
+782cfa82a8 2026-11-24T08:27:06+08:00 Use only the authoritative same-version requirement when preparing recommendation input
+1e2bff0c5e 2026-11-24T08:34:12+08:00 Reuse the exact locked task root for authoritative quote observations
+73415f7b8f 2026-11-24T08:38:40+08:00 Exercise authenticated hot and cold quotes from a ready whole-task history through MySQL
+713a8fe649 2026-11-24T08:43:55+08:00 Use the already authorized task root for final recommendation requirement verification
+79ccd742bd 2026-11-24T08:51:35+08:00 Measure signed recommendation through SQL candidate authority and isolated Elasticsearch
+d64307fb0f 2026-11-24T08:57:27+08:00 Distinguish inaccessible task from broken candidate facts and measure isolated SQL work
+e54adb2f0e 2026-11-24T09:03:00+08:00 Trace high row examination to SQL digest and access paths in isolated recommendation fixture
+600f7e9258 2026-11-24T09:07:15+08:00 Bind recommendation page plans to observed server digests without reparsing parameter markers
+cbb0e56c5a 2026-11-24T09:12:48+08:00 Measure mixed 108-candidate historical quote batches and replay without duplicating charges
+0446925bef 2026-11-24T09:17:17+08:00 Compare candidate-page indexed lookup expressions with exact result parity on MySQL
+4922711b53 2026-11-24T09:21:43+08:00 Use the indexed runtime ID lookup without changing byte-exact candidate authority
+e89518967c 2026-11-24T09:26:13+08:00 Make the coarse runtime lookup collation explicit while preserving byte-exact authority
+b10010544c 2026-11-24T09:32:13+08:00 Measure quote preparation versus immutable snapshot writes in the isolated mixed batch
+1edf7bcd9b 2026-11-24T09:38:24+08:00 Persist independent measured quotes in bounded atomic writes with local preparation reuse
+4e9d248c55 2026-11-24T09:55:38+08:00 Verify the real resumed Runtime peer against scoped Java MySQL ledger and lost ACK recovery
+ee7656ecd2 2026-11-24T10:15:19+08:00 Batch exact owner-scoped selected metadata across linked files
+515971d359 2026-11-24T10:23:13+08:00 Measure the real quote authority catalogue and exercise concurrent file revocation
+9b28dbceb8 2026-11-24T10:27:18+08:00 Read only selected version metadata after unchanged grant child locks
+e60d02c6c5 2026-11-24T10:33:53+08:00 Verify signed independent quotes against real scoped materials and candidate authority without a dispatch configuration
+c42ce3e1da 2026-11-24T10:37:58+08:00 Resolve only referenced published skill labels and approved installed versions in bounded reads
+dcdeb6a6b5 2026-11-24T10:46:31+08:00 Exercise signed multi-document recommendation against current SQL materials and withdrawn declarations
+45102f0c9c 2026-11-24T10:54:20+08:00 Verify signed recommendations against live scoped skill installation rows and withdrawn public labels
+54d98dd92e 2026-11-24T10:59:34+08:00 Batch current paid relationships for observed installed purposes without caching authority
+eaee242415 2026-11-24T11:04:19+08:00 Verify paid retained skills and persistent session fences under signed recommendation load
+730166ca39 2026-11-24T11:11:20+08:00 Revalidate the exact registered channel once per observation and profile physical proof reads
+fed4ac5de1 2026-11-24T11:17:29+08:00 Exercise current execution routes for offline evidence without admitting retired endpoints
+31f1fb32d5 2026-11-24T11:22:00+08:00 Batch scoped read-only registered runtime proof observations in their authority layer
+7cbfd56415 2026-11-24T11:27:05+08:00 Exercise the Chat-owned live catalog through the existing test dependency and native current-binding predicate
+b33a65248d 2026-11-24T11:33:14+08:00 Do not hold the Chat catalog monitor across native authority reads; fence by exact subject snapshot
+4aaf31f29c 2026-11-24T11:39:34+08:00 Scope native recommendation channel observations to a synchronous exact-binding read
+d846d6c989 2026-11-24T11:45:26+08:00 Reuse the exact native channel observation only for synchronous recommendation catalog reads
+9c7ebf6b35 2026-11-24T11:50:17+08:00 Keep native binding verification in transport adapter behind Agent API observation port
+17c7dc9721 2026-11-24T11:55:26+08:00 Serialize writers but not concurrent independent recommendation readers on the same task
+590f307b5d 2026-11-24T12:01:14+08:00 Report held-out whole-task budget uncertainty by template family without changing quote admission
+f5bc283ad2 2026-11-24T12:08:10+08:00 Read exact owner-scoped whole-task calibration observations without backdating revised truths
+fb725c6f43 2026-11-24T12:15:53+08:00 Cross-check physical inventory reads and digest observations in signed concurrent recommendation test
+0a98363fab 2026-11-24T12:21:00+08:00 Bind private calibration data and receipts to exact owner partition as well as technical group
+932ca98726 2026-11-24T12:27:56+08:00 Freeze and replay revision-bound private Economy calibration observations without rereading current facts
+d7b76963ca 2026-11-24T12:33:13+08:00 Verify both shared task root observations for each signed HTTP request independently of the database digest
+a31d06f821 2026-11-24T12:39:49+08:00 Replay complete private calibration studies from pinned roster, dataset, policy and actual reference prices
+e60584949e 2026-11-24T12:46:41+08:00 Enroll explicitly preapproved benchmark cases in the existing whole-task sample projection without quotes or dispatch
+b3b1165776 2026-11-24T12:50:52+08:00 Keep benchmark approvals read-only and verify enrollment on an independent fresh task root
+a1782cf6a1 2026-11-24T12:58:41+08:00 Reconcile admitted benchmark membership from the verified terminal inbox in bounded durable pages
+0274c4fcb6 2026-11-24T13:05:13+08:00 Require independent benchmark review and measure the complete current member set with the shared evidence reader
+dfa0c9e47d 2026-11-24T13:12:14+08:00 Freeze reviewed benchmark observations at one revision and bind their provenance to offline study assignments
+489f487de6 2026-11-24T13:18:36+08:00 Pin benchmark approval before outcomes and exercise complete benchmark-only and mixed-source study replay
+bb9ab75bca 2026-11-24T13:26:35+08:00 Commit replay-verified private training benchmark membership in calibration receipts
+e90124c55a 2026-11-24T13:36:06+08:00 Materialize receipt-bound benchmark quantities only under an independent scoped use grant
+c4d67de6f7 2026-11-24T13:44:20+08:00 Merge licensed benchmark candidates into measured estimates and serialize revocation against fixed quote checks
+c2dc9ff0d3 2026-11-24T13:52:34+08:00 Fence terminal benchmark approvals and exercise mixed pages, revised usage and both fixed-quote lock orders
+f3103f4f93 2026-11-24T14:01:09+08:00 Freeze explicit local-native initial task intent under existing dispatch authorities and share command output shape
+f4df40cf68 2026-11-24T14:06:50+08:00 Install execution tables in isolated task preparation fixture for no-dispatch assertion
+2f6e5f0a3d 2026-11-24T14:25:11+08:00 Bind prepared configuration measurements to a single authenticated runtime session
+9d6fe21147 2026-11-24T14:34:51+08:00 Read only current authorized initial task decisions in bounded SQL batches
+475044c75c 2026-11-24T14:42:57+08:00 Resolve authenticated prepared configurations against owner-scoped reference contracts
+c16cd58081 2026-11-24T14:50:36+08:00 Fence background configuration measurements with durable superseding comparison tickets
+bb85a1d00a 2026-11-24T14:59:58+08:00 Guard prepared task observations against concurrent replacement and persisted session rotation
+19dab55178 2026-11-24T15:10:19+08:00 Fence recorded estimates against monotonic authenticated runtime profile observations
+0469f487f3 2026-11-24T15:17:56+08:00 Expire prepared observations from reservation and retire disconnected runtime epochs
+74d25da1f5 2026-11-24T15:24:39+08:00 Distinguish exact per-request shared reads from concurrent digest telemetry
+deb71779b6 2026-11-24T15:31:36+08:00 Read and compare scoped prepared evidence for independent quotes
+13d39e7258 2026-11-24T15:38:51+08:00 Verify signed mixed-candidate quotes against real prepared inputs and retired epoch
+efd8ac455c 2026-11-24T15:47:00+08:00 Bind each available quote to its immutable initial action and read only the selected charge
+9b6fe8d378 2026-11-24T15:55:40+08:00 Enforce quoted native initial decision once in the original task execution admission transaction
+6a5d28c2eb 2026-11-24T16:04:22+08:00 Freeze an explicitly selected owner task deliverable against current authorized inputs
+ec47250481 2026-11-24T16:11:47+08:00 Persist principal-scoped initial choice receipts and exercise signed HTTP replay
+20d2ca9874 2026-11-24T16:19:32+08:00 Project the held initial deliverable inside the authorized native output capability
+871be2b9fd 2026-11-24T16:28:38+08:00 Recover only expired exact task comparisons on newly authorized quote reads
+a93c0b95ab 2026-11-24T16:29:01+08:00 Recover only expired exact task comparisons on newly authorized quote reads
+dc660297fa 2026-11-24T16:51:27+08:00 Separate observed configuration from pricing and exercise committed selection and escrow
+185a95bf4e 2026-11-24T16:54:02+08:00 Keep one transaction boundary on the background comparison
+da44e96d63 2026-11-24T17:09:42+08:00 Capture the real signed-selection probe for isolated Runtime contract verification
+228b2de2f9 2026-11-24T17:12:00+08:00 Scope websocket dependency to the signed selection test peer
+28dbf18f73 2026-11-24T17:23:55+08:00 Confirm signed history quote and bind first action under the actual grant
+4cdb859305 2026-11-24T17:39:16+08:00 Verify held quote through native creation, rejection and committed member replay
+71df16a9f9 2026-11-24T17:43:44+08:00 Initialize real native schema and enable isolated first-action fixture
+3426004088 2026-11-24T17:52:06+08:00 Poll and claim the confirmed quote through registered native authentication and MVC
+abd9815d09 2026-11-24T18:00:37+08:00 Verify isolated native reply commits on the original quoted execution and lease
+12add2934a 2026-11-24T18:05:56+08:00 Compare complete result envelopes canonically on MySQL replay; verify changed answer conflicts
+1b887b2bfe 2026-11-24T18:16:15+08:00 Verify signed quoted assignment emits its exact scoped discussion claim
+ee0027b3c5 2026-11-24T18:21:10+08:00 Consume historical fixture discussion in FIFO order before claiming newly quoted assignment
+c7ddf27533 2026-11-24T18:27:08+08:00 Bind quoted execution to its real scoped Chat discussion and enforce conversation ACL
+f8018d0e4c 2026-11-24T18:33:36+08:00 Verify quoted point enters real typed Chat admission and durable grant-bound dispatch once
+48c8f2d848 2026-11-24T18:39:10+08:00 Register grant-bound discussion work before dispatch without inventing per-call coverage
+c64a68b2fa 2026-11-24T18:44:46+08:00 Verify unmetered discussion excludes complete native work from whole-task budget truth
+62852fcd91 2026-11-24T18:53:53+08:00 Prevent grant-bound CHAT fanout across ambiguous Runtime channels
+14b9615545 2026-11-24T18:54:35+08:00 Use the canonical chat wire constant for the channel regression
+99f0ea2a29 2026-11-24T18:57:59+08:00 Verify original grant and context are frozen on the actual quoted discussion claim
+98b1f8c3f9 2026-11-24T19:03:53+08:00 Freeze original CHAT transport provenance before send under its durable outbox lease
+9865334f5f 2026-11-24T19:07:39+08:00 Isolate discussion origin fixture assertions from the context service
+8643e59463 2026-11-24T19:11:57+08:00 Exercise frozen quoted CHAT through Runtime disk acceptance, deduplication and original dispatch ACK
+f74a3600b1 2026-11-24T19:22:18+08:00 Validate quoted discussion action against original grant and Runtime contract
+61c9db573d 2026-11-24T19:29:51+08:00 Drive quoted action through durable Fast CHAT final and original action event transaction
+5afc7cb465 2026-11-24T19:37:08+08:00 Consume quoted action under its original grant and enqueue exactly the priced execution
+85affe222c 2026-11-24T19:45:44+08:00 Bind discussion configuration observation to the same quoted native task and executable
+03a6d9aaf1 2026-11-24T19:54:53+08:00 Bind preliminary CHAT source attribution to original grant, immutable dispatch and authenticated device fence
+e32680380b 2026-11-24T19:55:52+08:00 Keep origin store in Chat attribution owner and cover legacy observation consumer
+e02d3fa1f9 2026-11-24T19:57:52+08:00 Keep device scope mapping in service, pass only storage identity to Chat mapper
+79bd4041a9 2026-11-24T20:05:35+08:00 Verify absent executor authority before seeding original offline binding in Chat fixture
+52345f713b 2026-11-24T20:07:44+08:00 Require explicit singleton bounty membership for task dispatch origin observations
+84ca813af1 2026-11-24T20:19:49+08:00 Distinguish observed discussion transport from a final bound to the original dispatch and device
+7f93d9d005 2026-11-24T20:43:12+08:00 Freeze optional supported text discussion capture in the original member and dispatch transaction
+f45cfd81ae 2026-11-24T20:49:25+08:00 Restrict discussion enrollment to first request and verify the frozen API frame at Runtime intake
+286f466087 2026-11-24T21:29:28+08:00 Resolve exact frozen discussion member capture inside owner transaction
+1ff2de978c 2026-11-24T21:38:10+08:00 Bind discussion journal access to delivered snapshot original member and authenticated device
+bdfa2608fd 2026-11-24T21:47:48+08:00 Receive discussion evidence through shared fenced V2 HTTP intake and journal readback
+de5733dda8 2026-11-24T21:51:02+08:00 Route cross-domain capture intake through Agent public service contract with local HTTP views
+71eb8b4822 2026-11-24T22:18:05+08:00 Verify committed discussion response loss on the original device and member without workspace execution
+6d80f0623f 2026-11-24T22:25:37+08:00 Test exact device generation fence during committed discussion receipt loss
+55736e316a 2026-11-24T22:49:55+08:00 Measure exact within-batch preparation duplication without mixing quote bindings or logging private payloads
+1ff6f3b413 2026-11-24T22:55:42+08:00 Measure original stored UTF8 preparation slices instead of normalized SQL JSON lengths
+a44d557133 2026-11-24T23:03:21+08:00 Resolve immutable batch-owned quote preparation without normalizing price evidence
+6294d8f318 2026-11-24T23:07:09+08:00 Read scoped exact quote evidence throughout confirmation history and calibration
+4a87688bcc 2026-11-24T23:10:51+08:00 Distinguish compact quote envelopes from rule prices without escaped SQL patterns
+a8cb9fb0e1 2026-11-24T23:17:10+08:00 Share exact duplicate preparations only within the original measured quote batch
+e9523aa5d3 2026-11-24T23:29:05+08:00 Verify scoped history page costs and preserve confirmation across compact writer rollback
+e617a67235 2026-11-24T23:35:10+08:00 Attribute actual history page reads separately from connection-only SELECTs
+a1dcb8cae7 2026-11-24T23:51:36+08:00 Pause new task assignee admission after scoped replay without suppressing original receipts
+5552e33d7d 2026-11-25T00:00:35+08:00 Fence new selection warming while retaining reads and original committed decisions
+40d637557d 2026-11-25T00:10:47+08:00 Exercise direct signed assignment with startup pause, replay, conflicts and one financial hold
+aeed06756a 2026-11-25T00:22:17+08:00 Verify one ledger revision across actual Web rollback and restarted Runtime delivery
+80c5fe2b59 2026-11-25T01:26:47+08:00 Resume a committed but unacknowledged receipt through installed candidate after forward repair
+08ece9ce58 2026-11-25T01:33:35+08:00 Serialize heavyweight quote and full Runtime swap rehearsals in the combined fixture only
+60ab77cb04 2026-11-25T01:54:45+08:00 Exercise actual receiver outage across failed forward-only install with a pending receipt
+405c9ed8b2 2026-11-25T02:14:41+08:00 Locate discussion child timeouts without changing the bound or recording business input
+dd7cee0f53 2026-11-25T03:12:57+08:00 Abort unavailable capture projection registration as retryable storage failure
+af142e0cea 2026-11-25T03:23:08+08:00 Preserve structured usage acknowledgments through the standard response sanitizer
+d3b673b238 2026-11-25T03:34:24+08:00 Only positive suitability may set READY or precede other candidate groups
+8a4220f80b 2026-11-25T03:49:07+08:00 Export an opt-in predeclared quote observation window from the signed loopback MySQL fixture
+a0e0196483 2026-11-25T03:54:47+08:00 Bind offline confirmed observations to the exact forecast quote and candidate
+7d6ab72dd0 2026-11-25T03:55:08+08:00 Align frozen study fixtures with the confirmed quote projection
+e2e1ae1984 2026-11-25T04:01:22+08:00 Reprice exact confirmed holdout against its pre-outcome reference and published amount
+ec0e696b1e 2026-11-25T04:06:07+08:00 Freeze full evaluation contract offline and reject drift against actual quoted contribution rates
+7b0b2e3c36 2026-11-25T04:10:47+08:00 Skip embedding and search for authoritative empty evidence without dropping eligible candidates
+dba0b52386 2026-11-25T04:15:58+08:00 Defer private query embedding until the same PIT proves authorized index coverage
+7c882b9964 2026-11-25T04:20:50+08:00 Measure signed recommendation with real PIT occupancy while concurrent requests join a slow failing encoder
+7b64dd074a 2026-11-25T04:24:32+08:00 Verify lost recommendation snapshot before and after lexical completion
+9b6377caec 2026-11-25T04:28:17+08:00 Bind held-out accepted outcomes to original offers independently of training group eligibility
+5befa3ad7a 2026-11-25T04:29:21+08:00 Distinguish unavailable observed outcomes from repricing failures
+25f2d34766 2026-11-25T04:33:37+08:00 Bind observed signed quote response to its original intent and immutable priced offer before opening outcomes
+b74ac3fd3f 2026-11-25T04:35:27+08:00 Correlate frozen forecast with scoped intent digest without retaining the HTTP idempotency key
+a55dfbf1a9 2026-11-25T04:39:02+08:00 Capture a predeclared priced HTTP roster through cutoff and retain distinct scoped offers and as-of lifecycle
+3acb5ec44b 2026-11-25T04:41:00+08:00 Keep priced study intent labels independent of private retry keys
+ee387e9463 2026-11-25T04:44:45+08:00 Score reconciled observed outcomes once per whole task using verified frozen measured quantities
+f1d69415e4 2026-11-25T04:46:18+08:00 Exercise paired error, empty truth and zero truth without conflating their denominators
+72e8767062 2026-11-25T04:51:16+08:00 Group measured forecast errors and resample predeclared whole task families without redefining coverage
+c55aa04b92 2026-11-25T04:56:18+08:00 Exercise direct assignment across mixed and paused HTTP admission instances
+e27c8f2b02 2026-11-25T04:59:11+08:00 Verify stopped point-and-deliberate listeners preserve recovery and single cancellation refund
+630d15a515 2026-11-25T05:02:06+08:00 Verify independent stopped quote services replay priced snapshots without estimating or charging
+f9b5dab7b7 2026-11-25T05:05:26+08:00 Reject stopped recommendation immediately after the owner-scoped root read
+67a91da65b 2026-11-25T05:07:15+08:00 Check both task roots in recommendation admission negative-effect fixture
+773c72ddd5 2026-11-25T05:10:17+08:00 Drain queued selected comparison on original worker after both selection listeners stop new intents
+b5c6c15226 2026-11-25T05:16:33+08:00 Verify exact sealed discussion revision roster against every durable device and MySQL receipt before generation change
+d6e5c712fe 2026-11-25T05:27:22+08:00 Inventory original task members before comparing sealed device discussion receipts
+07f578b10a 2026-11-25T05:28:59+08:00 Compare Agent and Chat source identities using the indexed Chat collation and an exact requested scope
+c0d645ac93 2026-11-25T05:32:51+08:00 Group fixed task inventories by original device and reject incomplete or changed snapshots
+0519bcdfbf 2026-11-25T05:34:34+08:00 Pin the original export across multi-task multi-installation roster checks
+0b185b764b 2026-11-25T05:39:04+08:00 Measure exact Economy estimator phases and selected revision locks at 1025 histories
+29c328a9cf 2026-11-25T05:41:18+08:00 Measure distinct dense feature cohorts and correlate history cost with MySQL digest timers
+44d29089f2 2026-11-25T05:45:52+08:00 Read verified historical features directly from the bound Economy source instead of rebuilding quote envelopes
+e57f81ae52 2026-11-25T05:48:04+08:00 Verify feature migration against populated MySQL 8.0.21 V1 quotes without invisible columns
+0da2bd372c 2026-11-25T05:51:18+08:00 Resolve history features with invoker views only and preserve exact Economy foundation schema
+b8f0b39062 2026-11-25T05:53:33+08:00 Preserve the legacy setup quote alongside every measured row across the view migration
+5f2ff515ca 2026-11-25T05:56:13+08:00 Retain top-level quote-reference integrity fix without adopting a slower historical read path
+a3e449ab11 2026-11-25T06:00:49+08:00 Reproduce seven-table trigger reinspection failure on an existing compact quote
+fe8b6a0124 2026-11-25T06:02:08+08:00 Recognize only the exact optional Economy quote guard pair during explicit foundation reinspection
+008b4e8ef9 2026-11-25T06:03:31+08:00 Separate mapper fetch from dense vector decode and commitment verification on the exact SQL path
+b74dda0920 2026-11-25T06:06:33+08:00 Prototype database-bound dense history projection in owned synthetic fixture only
+7cb2ac48e3 2026-11-25T06:09:23+08:00 Verify compact page experiment through the real estimator and exact ordered pricing evidence
+869e630d05 2026-11-25T06:11:44+08:00 Own compact feature representation in Economy and verify corrupt projection fallback without changing authoritative prices
+04f95caa45 2026-11-25T06:14:47+08:00 Read verified compact history in Economy catalog with canonical fallback and unchanged benchmark authorization
+d2a2b96adc 2026-11-25T06:17:41+08:00 Seal one Economy feature projection with the existing READY CAS transaction and retire it on exclusion
+4ab1dbe207 2026-11-25T06:21:26+08:00 Measure signed single and batch quotes through actual Economy compact history on 1025 distinct dense sources
+e73c43e9ab 2026-11-25T06:25:17+08:00 Require original inline feature path before accepting compact projection and reject lost scoped source even with damaged representation tags
+394869f5aa 2026-11-25T06:29:23+08:00 Verify per-sample production READY writes and rollback recovery in dense signed quote scenarios
+1c9c06fbb4 2026-11-25T06:33:32+08:00 Observe Economy estimate and compact page outcomes without sample identities, quote content or per-vector instrumentation
+cb9610326d 2026-11-25T06:35:51+08:00 Resolve Economy pricing failure type in estimate observation
+a5ae538d30 2026-11-25T06:40:12+08:00 Measure authorized candidate reads separately from embedding and budget
+b19506d59d 2026-11-25T06:43:17+08:00 Measure actual lexical and vector batches and candidate fusion without observing coverage as retrieval
+bed5c3b5e0 2026-11-25T06:45:45+08:00 Measure Economy quote write work once per persistence attempt, separate from commit and replay
+fdc5e343c3 2026-11-25T06:50:07+08:00 Measure complete signed cold recommendation requests on distinct facts and observe real retrieval stages
+e6a7d48792 2026-11-25T06:54:21+08:00 Measure concurrent full quote intents on dense histories with exact receipt and replay checks
+8ed1e19c90 2026-11-25T07:00:20+08:00 Attribute dense concurrent quotes to exact source SQL, mapper, projection restore and remaining estimate work
+db5f101246 2026-11-25T07:05:28+08:00 Hash the same V1 feature vector in a single canonical 4096-byte block rather than 1024 digest updates
+d251fd685a 2026-11-25T07:11:45+08:00 Keep restored Economy features in isolated immutable packed storage through exact selection and identity checks
+fda1be84c6 2026-11-25T07:16:22+08:00 Bound optional reuse to proven inline structural facts keyed by exact source SHA; revalidate current authority every page
+ec7dc33499 2026-11-25T07:22:09+08:00 Preserve exact neighbors and weights while normalizing the query once and repricing only selected distances
+5eab6bc6ee 2026-11-25T07:28:42+08:00 Exercise heterogeneous task metadata across authoritative and projected dense quote history
+3de154041e 2026-11-25T07:34:22+08:00 Measure compact history restoration stages and verify a file-bearing budget query against canonical history
+e497880470 2026-11-25T07:40:00+08:00 Isolate immutable vector validation from the full V1 quote feature commitment in dense history measurements
+7428d731d2 2026-11-25T07:44:24+08:00 Validate immutable packed V1 vector components directly in canonical network order
+c6ecbcecdf 2026-11-25T07:59:15+08:00 Compare pooled and unpooled signed budget requests and count actual physical connections
+1531e62345 2026-11-25T08:06:23+08:00 Separate SQL page counts from logical borrows and actual physical opens in the history load comparison
+a60821ca41 2026-11-25T08:14:10+08:00 Compare identical bound page SQL and verified canonical SHA controls without changing the quote path
+f87fdb711b 2026-11-25T08:20:43+08:00 Exercise real task-linked file metadata through signed quote preparation, exact neighbor selection and frozen offer
+b980833523 2026-11-25T08:47:09+08:00 Isolate capability index failures from authenticated registration and keep details off the wire
+c1170ce0ac 2026-11-25T09:12:16+08:00 Release estimator read connections before opening the price snapshot transaction
+c73d3894d6 2026-11-25T09:31:19+08:00 Skip cosine only when a verified structural distance already exceeds the calibrated radius
+a667970ee2 2026-11-25T09:39:52+08:00 Read compact history vectors as JDBC bytes rather than materializing Blob handles
+868157e2d0 2026-11-25T09:58:29+08:00 Bulk decode verified vector components into search-local scratch for exact cosine
+ed2d840ab4 2026-11-25T10:31:24+08:00 Bind assignee picker reads to configured process scope without widening policy management
+75005981fe 2026-11-25T11:56:34+08:00 Distribute the complete original device roster entry
+fe1b947991 2026-11-25T11:59:54+08:00 Verify original database inventory directly with configured Runtime CLI
+f3a362ede9 2026-11-25T12:12:09+08:00 Bind capability coverage and ranks to one physical index per PIT
+fbda73e5f9 2026-11-25T12:14:11+08:00 Serialize isolated test mapping before building the ES request
+749b888062 2026-11-25T12:22:23+08:00 Count unpriceable neighbor predictions as abstentions without weakening actual costs
+dad7db1ca6 2026-11-25T12:23:27+08:00 Use admitted nonzero missing-feature penalties in calibration fixture
+c433b5f859 2026-11-25T12:26:34+08:00 Version changed abstention semantics and isolate nonuniform price drift on the same held-out task
+1a606da89a 2026-11-25T12:27:37+08:00 Declare the empty long-context rates map for non-tiered fixture
+7c6119068e 2026-11-25T12:31:41+08:00 Support explicit pair-bound fee-free skill upgrades and multipart publication
+21ac85c6d6 2026-11-25T12:31:43+08:00 Bind new budget forecasts to the complete calibrated tariff snapshot
+48b4198794 2026-11-25T12:47:13+08:00 Merge commit '21ac85c6d67b3710fc44812facbfe55bf77bf9ea' into codex/develop-release-20261125-124421
+c2a6f2e07f 2026-11-25T17:42:50+08:00 test: join quoted native result to same-task cancellation and refund
+db3f187b9f 2026-11-25T17:43:09+08:00 test: scope joined native cancellation case to owned runtime fixture
+d58a838422 2026-11-25T17:45:48+08:00 test: use real discussion cancellation and distinct replay counter
+a14425f79e 2026-11-25T19:29:22+08:00 fix: keep read-only assignee recommendations available during admission pause
+3ccda06a8b 2026-11-25T20:42:40+08:00 fix: distinguish uncalibrated matches from missing capability evidence
+18cc623a9f 2026-11-25T21:10:28+08:00 feat(economy): add explicit benchmark sponsorship transaction primitive
+ff07269857 2026-11-25T21:19:23+08:00 fix(economy): fence retrospective sponsor activation in case lock order
+8dc1267ad9 2026-11-25T21:53:32+08:00 fix(agent): remove admission pause switch and preserve normal business guards
+e39197b6f3 2026-11-26T09:07:29+08:00 Remove assignee ratings and preserve evidence-ranked manual selection
+2d24751814 2026-11-26T09:36:17+08:00 Settle active benchmark funding on task acceptance and cancellation
+9e9bc75b83 2026-11-26T09:47:43+08:00 Bind initial task delivery to the selected installed instruction package
+5bfb4d68cc 2026-11-26T09:54:14+08:00 Offer only disclosed and currently installed skills via task-scoped option references
+802bc7fa78 2026-11-26T10:09:21+08:00 Bind prepared Runtime measurements to the frozen task comparison policy
+9f640a0e31 2026-11-26T10:16:39+08:00 Resolve independent text and image reference tariffs for pinned image actions; expose selected preparation without rollout flags
+965be72c49 2026-11-26T10:47:23+08:00 Retain immutable image provider evidence references in capture finals
+23831df99c 2026-11-26T10:59:37+08:00 Measure the bound image child once from original provider ledger receipts
+e41a2b560f 2026-11-26T11:06:03+08:00 Bind image metering to the winning held quote and its first execution
+56b57a72ad 2026-11-26T11:14:17+08:00 Validate image capture coverage against admitted composite route and child ledger
+bf8c8e49f3 2026-11-26T15:04:24+08:00 Issue a bound one-wen fixed quote when estimation has no price
+c657a08402 2026-11-26T15:08:03+08:00 Verify fixed price issuance once and no new writes on replay
+65aa0f8b81 2026-11-26T16:42:36+08:00 Preserve declared optional wire fields through response redaction and specify metering contract
+12af6074ae 2026-11-27T01:19:24+08:00 Implement canonical shared cost group key and exact whole-task mean in Economy core
+ac3b4989aa 2026-11-27T01:25:23+08:00 Add empty shared budget projections and scoped batched baseline reads with transactional pin checks
+1bdaceb420 2026-11-27T01:27:42+08:00 Persist fixed and mean offers in one chunked transaction and bind confirmed samples to the winning quote
+bc823669b3 2026-11-27T01:29:33+08:00 Cover mixed baseline decisions, stale pins and corrupt published revisions
+58ccaef2b6 2026-11-27T01:30:32+08:00 Match calibrated half-open cost buckets using only observed dimensions
+e2f7042505 2026-11-27T01:32:41+08:00 Exercise 108 mixed offers, exact inline evidence, selected reserve and private sample replay in MySQL
+08b83fd8c7 2026-11-27T01:33:56+08:00 Fence offline cost-baseline claims, retry transitions and publication by epoch and unexpired lease
+179e22acb6 2026-11-27T01:35:45+08:00 Invalidate domain cost baselines atomically when current model or tool prices change
+62d1627608 2026-11-27T01:37:03+08:00 Read and fingerprint one consistent full tariff snapshot per baseline calculation
+ecb67827eb 2026-11-27T01:38:01+08:00 Reprice whole samples under one rate book and atomically publish the audited aggregate
+9972351328 2026-11-27T01:39:10+08:00 Verify stale quote and worker rejection across a real concurrent price withdrawal
+34c7286cbc 2026-11-27T01:43:00+08:00 Separate validated local input facts from encoding and keep quote observations runtime-passive
+11c34fe120 2026-11-27T01:46:09+08:00 Quote ordinary tasks from local snapshot facts and atomically persist all authorized candidate offers
+1a930643cc 2026-11-27T01:47:06+08:00 Account for independently issued HTTP offers in preparation isolation assertion
+dc30cbaca0 2026-11-27T01:49:59+08:00 Prepare distinct shared cost keys and issue mixed per-candidate offers through the task transaction
+11138d4c20 2026-11-27T01:51:42+08:00 Classify attested image operations with immutable policy bytes and verified route components
+15da374a00 2026-11-27T01:58:45+08:00 Bind private runtime pricing projection to authenticated registration and installation epoch
+dfe28c03e4 2026-11-27T02:02:30+08:00 Derive capture for authorized file-only image dispatch and rework without quote-time probes
+f03648db26 2026-11-27T02:06:12+08:00 Withdraw shared baselines in the original benchmark review, case or evidence transaction
+04502ba37f 2026-11-27T02:06:52+08:00 Document authenticated pricing registration, private output variants and deployment dependency
+f0b04aac44 2026-11-27T02:08:04+08:00 Keep publication approvals separate and withdraw affected heads in the same transaction
+54d8a19fa3 2026-11-27T02:13:26+08:00 Enroll only explicitly authorized training sources in unpublished budget groups
+a01b6e88b0 2026-11-27T02:16:37+08:00 Prevent versioned rate rows changing behind a published group price
+779d760935 2026-11-27T02:17:40+08:00 Freeze the complete registered roster under one offline snapshot before reading source evidence
+d02cab7c9d 2026-11-27T02:21:11+08:00 Reclassify reviewed benchmark inputs and read complete parent and image receipts before repricing
+02ffab83ba 2026-11-27T02:22:18+08:00 Keep the benchmark input contract independent of the JSON library
+4398771edc 2026-11-27T02:26:05+08:00 Schedule bounded same-book group recomputation from approved holdout study and complete roster
+6b1c716921 2026-11-27T02:28:58+08:00 Bind structured benchmark enrollment and retain the reviewed study in the published revision
+a6f96ed9c8 2026-11-27T02:35:29+08:00 Connect scoped pre-execution experiment approvals and registered candidate profiles to the quote endpoint
+ccae5899ac 2026-11-27T02:37:33+08:00 Verify scoped experiments against fixed reference routing and do not wait on concurrent source withdrawal
+32d213a499 2026-11-27T02:38:53+08:00 Keep the membership-sweep fixture on its own scheduler contract
+21a4e90fef 2026-11-27T02:41:22+08:00 Exercise 6 and 108 candidate shared quote groups through signed HTTP with database counters
+8380909b2d 2026-11-27T02:45:00+08:00 Measure full 108-candidate mixed and all-fallback signed quote batches
+c8f7f6c4d0 2026-11-27T02:46:50+08:00 Prove fourth-chunk failure rolls back mixed and fallback quotes before same-key retry
+7fd59c449a 2026-11-27T02:50:46+08:00 Avoid holding the task root waiting for a busy reprice head; retry the whole unsigned intent
+588cac9ae0 2026-11-27T02:52:32+08:00 Wire one-shot scope-bound enrollment of previously approved aggregate training cases
+dd1df449eb 2026-11-27T02:53:28+08:00 Verify maintenance graph and reject raw authority on the enrollment CLI
+d305b1497e 2026-11-27T02:54:41+08:00 Invalidate dependent means if the private source identity or initial basis changes without a revision bump
+391bcfdeab 2026-11-27T03:25:50+08:00 Measure signed shared quotes under 5 and 10 concurrent clients
+e0a46d63e7 2026-11-27T04:32:59+08:00 Verify signed shared quote reads do not scale with private roster history
+9a50c63d7d 2026-11-27T04:47:37+08:00 Exercise real tariff withdrawal during asynchronous reviewed group repricing
+24d4e44fb0 2026-11-27T04:51:36+08:00 Prove one frozen price book spans two distinct reviewed tasks at a real mid-calculation withdrawal
+edeeb1eb74 2026-11-27T04:58:20+08:00 Verify insufficient support sleeps for ten polls and a new approved member wakes exactly one revision
+ca74881840 2026-11-27T05:01:17+08:00 Exercise isolated scheduler retry without starving another due pricing group
+2569b31082 2026-11-27T05:41:55+08:00 Attribute concurrent quote waits to observed database lock objects in isolated T8 load
+b0e6481080 2026-11-27T06:38:21+08:00 Cover group quote, one rework and private image sample closure in real MySQL
+4551963b71 2026-11-27T06:49:35+08:00 Exercise 108-group online baseline reads across real reviewed reprice publication
+b4d1449e85 2026-11-27T06:54:16+08:00 Measure complete HTTP quote batches across real group reprice publication
+e17c2d4d33 2026-11-27T06:57:45+08:00 Bind load request header to its prepared envelope request ID
+691bd10b57 2026-11-27T07:10:51+08:00 Measure acquisition path, locked callback and return for both quote transactions
+4db9b662a6 2026-11-27T07:19:51+08:00 Compute paired offline group forecasts before seeing a holdout outcome
+d0f5cc7d28 2026-11-27T07:20:48+08:00 Tie-break holdout neighbors by frozen sample identity, not task name
+18292c4afc 2026-11-27T07:25:21+08:00 Freeze paired group forecasts against preregistered benchmark inputs and tariff
+aedd3433e5 2026-11-27T07:26:37+08:00 Compare frozen forecasts to reviewed whole tasks without dropping missing outcomes
+fd51ba863e 2026-11-27T07:28:16+08:00 Provide private offline forecast and comparison commands with no-clobber evidence
+fc37adb327 2026-11-27T08:09:45+08:00 Keep the other holdout prediction when one exceeds the WEN range
+fa551efd4b 2026-11-27T08:15:13+08:00 Measure the four independent quote batch stages without candidate or identity tags
+fb3761d879 2026-11-27T08:22:39+08:00 Separate fresh and accumulated all-fixed batch timings on isolated MySQL
+1dbf129a80 2026-11-27T08:27:24+08:00 Verify exported phase timers once per real HTTP batch with metrics enabled
+9a44b3b9dc 2026-11-27T08:31:15+08:00 test(agent): declare meter registry dependency for quote regression
+5cf0a10d6c 2026-11-27T08:39:26+08:00 Correlate same-task HTTP latency with per-request locked signing components in isolated load test
+0480895c17 2026-11-27T08:52:22+08:00 Select targeted signing contention test with supported measured-load flag
+5e0769c01b 2026-11-27T09:02:22+08:00 Resolve identical verified pricing profiles once per quote intent without sharing candidate fences
+dbd5f2b51f 2026-11-27T20:28:23+08:00 feat(agent): add immutable confirmed scope and canonical digest contract
+641a86e7d5 2026-11-27T20:51:57+08:00 feat(agent): persist confirmed scopes in original requirement transaction
+e4379f18c0 2026-11-27T21:05:41+08:00 fix(agent): adapt confirmation identity at security boundary before scope mutations
+0fd7cb87c7 2026-11-27T21:08:35+08:00 test(agent): bind mixed SQL fixture values without Long inference
+4f67f12ff0 2026-11-27T21:16:18+08:00 fix(agent): preflight scope migration and verify native MySQL confirmation transactions
+fd0e3238f5 2026-11-27T21:20:26+08:00 test(agent): execute native migration using Spring SQL script parser
+c37c3ea24d 2026-11-27T21:34:13+08:00 feat(agent): add generic capability specifications and deterministic cost classification
+0f9d9d8caa 2026-11-27T21:48:31+08:00 feat(agent): add bounded strict capability declaration codec
+039ff4a4ad 2026-11-27T22:06:29+08:00 feat(agent): bind capability cost specifications to authorized skill publication
+685cad3528 2026-11-27T22:27:18+08:00 feat(quote): validate published scope specs and authorize semantic withdrawal
+3d3692e577 2026-11-27T22:31:06+08:00 test(quote): isolate scope publication package fixture directory
+6440a9c20f 2026-11-27T22:41:34+08:00 feat(quote): define measured generic cost profiles and strict registration wire codec
+c8765269f2 2026-11-27T22:57:43+08:00 feat(skill): deliver published capability bindings through authorized installation targets
+efb4005de0 2026-11-28T00:36:44+08:00 feat(economy): persist versioned measured cost route mappings
+18e47cc088 2026-11-28T00:41:52+08:00 feat(economy): validate cost route schema through existing maintenance lifecycle
+1a1712f35d 2026-11-28T00:59:02+08:00 feat(pricing): connect cost route maintenance to authorized execution receipts
+818fb8430d 2026-11-28T01:20:13+08:00 refactor(economy): share typed cost routes in core across pricing and maintenance
+85a03f3046 2026-11-28T01:31:50+08:00 feat(agent): separate measured cost references from batch resolved pricing profiles
+2e462a5cba 2026-11-28T01:34:31+08:00 test(agent): correct resolver restubbing and batch interaction assertions
+3c768c847f 2026-11-28T01:52:18+08:00 Share installed skill authority for measured cost bindings without package IO
+9ccea7c393 2026-11-28T02:13:05+08:00 Batch approved installed capability bindings with exact version identity
+233780ac31 2026-11-28T02:47:31+08:00 feat(agent): register measured cost reports against installed capability bindings
+8948574378 2026-11-28T02:54:43+08:00 test(agent): compile measured registration epoch fixture with collection binding
+f5b4245435 2026-11-28T03:21:36+08:00 feat(quote): classify confirmed scopes into generic whole-task cost identities
+ca6e00c635 2026-11-28T03:27:39+08:00 feat(quote): batch selected scoped cost plans through existing route resolver
+422dbd3f0f 2026-11-28T03:37:47+08:00 feat(billing): persist scoped fixed quotes and retain scope-bound wallet sample facts
+780e89a831 2026-11-28T03:42:47+08:00 test(billing): cover scoped mean evidence consistency and decimal boundaries
+1ab2c821b5 2026-11-28T03:46:23+08:00 fix(billing): preserve absent schema on authoritative historical quote snapshots
+3c91702f0e 2026-11-28T03:55:06+08:00 fix(economy): reject scoped quote schema corruption before reservation
+9b0448bf04 2026-11-28T04:00:48+08:00 feat(agent): carry confirmed scope through quote intent and finish
+6834255172 2026-11-28T04:08:02+08:00 feat(agent): issue scoped batch offers through existing wallet port
+80b0c1a817 2026-11-28T04:16:37+08:00 fix(agent): retain installed skill and capability locks in pricing recheck
+e79d38ce42 2026-11-28T04:48:55+08:00 feat(pricing): separate installed capability evidence from cost reports
+99a766c017 2026-11-28T04:53:10+08:00 feat(pricing): read registered capability identity without cost reports
+488582fba5 2026-11-28T05:13:44+08:00 feat(economy): discover approved scoped policies before group construction
+2790c253d6 2026-11-28T05:29:01+08:00 feat(agent): consume scoped costs in ordinary quote preparation and signing
+b99a663211 2026-11-28T05:37:00+08:00 fix(requirement): accept confirmed scope at current read edge
+03a28f2c63 2026-11-28T05:53:45+08:00 feat(economy): resume scoped study migration under maintenance lock
+725e8d8566 2026-11-28T06:13:25+08:00 feat(economy): enroll approved scoped paid samples with wallet reservation
+09f1afebdf 2026-11-28T06:23:49+08:00 feat(agent): admit scoped benchmarks inside actual task assignment transaction
+dddd676ebe 2026-11-28T06:27:36+08:00 fix(agent): reject unsupported bootstrap starts before reserving task funds
+0143f45106 2026-11-28T06:49:46+08:00 feat(usage): decode independently measured cost semantics in native PLAN
+010c993146 2026-11-28T07:12:45+08:00 fix(agent): bind native dispatch to typed measured configuration
+63b634a88e 2026-11-28T07:17:50+08:00 test(agent): include dispatch configuration cases in quote regression
+5b5b4f6b48 2026-11-28T07:26:53+08:00 fix(usage): verify captured child resource against measured configuration and ledger
+750baf3cef 2026-11-28T07:45:34+08:00 fix(economy): enroll scoped paid samples by original identity and revoke sources
+a7ebd7b66d 2026-11-28T07:48:49+08:00 fix(economy): preserve legacy schema reads and additive source invalidation
+41be93dc41 2026-11-28T08:10:48+08:00 feat(budget): read scoped whole-task usage from original native evidence
+3682b83b8b 2026-11-28T08:14:17+08:00 fix(budget): compare scoped sample digest with binary identity
+8e229bb679 2026-11-28T08:26:41+08:00 feat(budget): connect scoped evidence to resource-aware whole-task publication
+d667ba8829 2026-11-28T08:33:48+08:00 test(budget): adapt reference-pricing fixtures to required scoped port
+71640a2f97 2026-11-28T08:35:18+08:00 test(budget): distinguish reference port from retained tariff digest
+5f43733d94 2026-11-28T08:44:46+08:00 feat(budget): enroll sponsored scope through actual assignment transaction
+ccec2d7d88 2026-11-28T08:57:21+08:00 feat(budget): verify sponsored scope sources in whole-task publication
+66ec975432 2026-11-28T09:15:46+08:00 Use immutable workspace byte metadata in scoped quotes and enrollment
+23f74ef1e7 2026-11-28T09:38:07+08:00 test(budget): verify storage-scoped assignment through real SQL and HTTP
+3d9e5f454c 2026-11-28T10:03:32+08:00 test(budget): exercise scoped HTTP quote through reserve and acceptance
+89747987e6 2026-11-28T13:36:11+08:00 feat: select approved scoped pricing policies through existing maintenance entry
+763856667b 2026-11-28T13:39:40+08:00 fix: read explicitly empty native skill snapshots for local cost capture
+9f24556807 2026-11-28T20:08:52+08:00 feat(economy): import pinned scoped benchmark and approved study originals via maintenance
+9013dc0b4c 2026-11-28T20:19:44+08:00 feat(economy): import exact sponsorship and reviewed closure originals without activation
+a359284380 2026-11-28T20:37:46+08:00 feat(economy): export complete reviewed scoped benchmark observations
+1b19db807e 2026-11-28T20:45:47+08:00 feat(economy): evaluate frozen whole-scope forecasts with exact resource tariffs
+21895d7d66 2026-11-28T20:51:36+08:00 feat(economy): freeze scoped study tariffs from reviewed sources and database catalog
+ee9ff4873c 2026-11-28T22:09:56+08:00 fix(chat): carry granted confirmed scope into private execution context
+```
 
-### 2026-11-25 删除受理暂停开关并上线
+</details>
 
-用户明确不兼容旧版不等于停收，要求删除开关。API `8dc1267ad979ece3ecf5259b0e15f071285f8c29` 已合入develop并沿SSH LOCAL构建/受控安装上线；107测试0失败/错误/跳过、validateLayering及freshJAR通过，构建回传191.098秒。三个业务拦截点、专用组件/异常映射、生产旧配置均已删除，不新增替代配置；Web/Runtime无需改动。真实报价新意图200/E0、同键重放相同、过期版本409，钱包与事项版本不变；报价项为UNAVAILABLE/BILLING_ROUTE_MISSING，不能宣称已有可用金额。首轮推荐客户端30秒超时单独保留，性能未验收。生产FULL本轮未完成，旧结果不继承。证据位于本任务 `develop-release-20261125-124421/remove-admission-1125-02/`；批次01在固定候选ledger前置失败，纠正后02成功，不覆盖旧失败。
+### web
+
+基线 `7303d447886154b1b864be2e2dce44746997b632` → HEAD `89810f4a5056113e9c786efe9bf617f35b7d862c`；祖先范围24个提交。
+
+26 files changed, 760 insertions(+), 253 deletions(-)
+
+<details><summary>提交列表（含集成历史）</summary>
+
+```text
+1d343ad 2026-11-23T23:07:28+08:00 按检索状态展示全部授权候选，推荐不提供报价
+4ec9c7a 2026-11-23T23:13:30+08:00 统一三处确认承办入口的报价前置条件
+515b56b 2026-11-24T05:23:45+08:00 Separate selected-assignee budget intent in the offline hall prototype
+bc35815 2026-11-24T05:28:25+08:00 Wire selected-assignee budget intents into hall data and confirmation
+ee8899c 2026-11-24T05:36:01+08:00 Route roster selection through task budget review and preserve explicit confirmation
+256ed26 2026-11-24T05:41:34+08:00 Scope final-layer budget fixture to the open-detail case
+a1b857a 2026-11-24T16:38:13+08:00 Allow explicit candidate-bound initial delivery selection without starting execution
+28b514e 2026-11-24T19:35:13+08:00 Polish the matters toolbar and wide list layout
+092a8f0 2026-11-25T04:12:04+08:00 Keep manual shortlist when retrieval had no authorized evidence
+94bd3fb 2026-11-25T07:46:33+08:00 Integrate verified recommendation and standalone budget UI with current matters toolbar
+2cc2536 2026-11-25T09:44:44+08:00 Reproduce manual agent loss during same-version budget reconciliation
+a99c8d3 2026-11-25T09:49:21+08:00 Preserve explicit assignee selection across same-version detail reconciliation
+6281e69 2026-11-25T11:25:17+08:00 Explain explicit re-quotation after billing configuration is ready
+35b6491 2026-11-26T09:07:29+08:00 Remove assignee ratings and preserve evidence-ranked manual selection
+6573ddb 2026-11-26T09:55:35+08:00 Let owners choose an installed skill and requested artifact format before quoting
+8c1133a 2026-11-26T11:36:04+08:00 Preselect the first eligible evidence-backed assignee in matter details
+661c1c7 2026-11-26T15:04:25+08:00 Present issued fallback as a fixed task price
+2f482d8 2026-11-27T01:21:57+08:00 Quote the authorized candidate set before selection and bind confirmation by agent
+8b3c748 2026-11-27T01:26:54+08:00 Assert both eligible manual candidates receive a quote before selection
+7b83e8d 2026-11-27T07:32:53+08:00 Upload multiple hall materials serially and recover uncertain files without replay
+4daa0e3 2026-11-27T22:57:43+08:00 fix(skill): accept typed cost bindings without exposing them in the UI
+a29a5e1 2026-11-28T04:28:44+08:00 fix(juyiting): present fixed quotes without internal cost diagnostics
+f18ab8c 2026-11-28T04:32:58+08:00 fix(juyiting): default to an available server-priced recommendation
+89810f4 2026-11-28T05:37:01+08:00 fix(hall): consume scoped requirement in point-and-start
+```
+
+</details>
+
+### runtime
+
+基线 `e66a66a60e23c108c3f3f1e3631d08eb269ace78` → HEAD `54c5e4dcb3c67c6de382607e3be229958b849c63`；祖先范围114个提交。
+
+90 files changed, 8117 insertions(+), 283 deletions(-)
+
+<details><summary>提交列表（含集成历史）</summary>
+
+```text
+6f34d6f 2026-11-21T12:58:10+08:00 Provide direct plain-text Chinese PDF generation in document workbench
+63c0f3e 2026-11-23T23:46:39+08:00 Preserve metered root and request evidence before dispatch
+4cba7fb 2026-11-23T23:47:54+08:00 Bind capture to admitted run and package source adapter
+9094e71 2026-11-23T23:53:11+08:00 Forward authenticated Responses requests only after durable metering on restricted port
+1453a91 2026-11-23T23:58:33+08:00 Stage only ephemeral credentials and attest metered native engine startup
+ac0a7d1 2026-11-24T00:04:22+08:00 Meter per-response evidence and link durable request revisions without replaying dispatch
+04150fd 2026-11-24T00:06:14+08:00 Close response observer factory
+d696b46 2026-11-24T00:17:54+08:00 Seal stopped metered root against durable evidence, retain until acknowledged
+3cecbd6 2026-11-24T00:36:16+08:00 Capture admitted fresh native runs at measured egress; preserve watermark during suspension
+139ba58 2026-11-24T01:20:59+08:00 Deliver root capture revisions with correlated durable ACKs under live and stopped ownership
+afd6f59 2026-11-24T01:24:44+08:00 Recover original metered receipt after lost HTTP response on authenticated native transport
+760afa3 2026-11-24T04:07:25+08:00 Record comparable native dispatch configuration separately from per-run PLAN identity
+baafdf3 2026-11-24T04:08:06+08:00 Verify measured native launch group on the real isolated engine with local TLS fixture
+e26f869 2026-11-24T06:11:28+08:00 Measure prospective native configuration using the same installed profile as dispatch
+633ca7c 2026-11-24T06:15:05+08:00 Bind prospective comparison to process-verified native installation and configured route
+a95fc34 2026-11-24T06:17:04+08:00 Derive pre-dispatch task tools and instruction commitment from the native dispatch owners
+077b53f 2026-11-24T06:28:56+08:00 Exercise metered receiver with reusable loopback Runtime peer and exact RESPONSE replay
+2b50ed5 2026-11-24T06:31:23+08:00 Bind isolated metering peer checkpoint to its fixed execution snapshot
+468f301 2026-11-24T06:54:36+08:00 Reject ambiguous metered response evidence without changing business transport
+12da65d 2026-11-24T06:58:43+08:00 Project metered response JSON incrementally without retaining generated output
+8dea4a3 2026-11-24T07:02:48+08:00 Bind the metered PLAN to the dispatched snapshot before launch
+d3b00d1 2026-11-24T07:11:44+08:00 Observe cost-relevant structure at the actual streaming model upload
+2727ea1 2026-11-24T07:14:31+08:00 Diagnose actual isolated test CLI tool and message schema without logging payload values
+97cda5a 2026-11-24T07:17:06+08:00 Classify actual CLI tool namespaces recursively and exercise socket-level downgrade
+8e33861 2026-11-24T07:19:40+08:00 Verify durable metering files and empty response claim directories after drain
+659bc11 2026-11-24T07:24:04+08:00 Link outgoing tool history to completed execution-local artifact calls
+2f00a11 2026-11-24T07:38:14+08:00 Measure restricted native task artifact turns at the actual HTTP boundary
+85b2527 2026-11-24T07:44:03+08:00 Bind isolated two-request evidence to independent pre-execution task measurement
+e06bcbb 2026-11-24T09:44:53+08:00 Recover linked stopped root epochs without dropping prior requests or conflating acknowledgements
+ce7f20f 2026-11-24T09:50:42+08:00 Resume only stopped matching metered producers and isolate turn reconciliation from provider requests
+ef764d5 2026-11-24T09:53:10+08:00 Verify reconciliation against original durable message and turn on the restarted native engine
+999dfc9 2026-11-24T09:55:37+08:00 Exercise the resumed source and its lost acknowledgement with the Java integration peer
+984585e 2026-11-24T10:02:05+08:00 Keep local-result recovery distinct from permission to start a native turn and probe empty-thread recovery
+5f20377 2026-11-24T10:05:20+08:00 Admit resumed source only after exact original thread restoration; fail closed on missing rollout
+26807ae 2026-11-24T14:15:47+08:00 Measure explicit local-task configuration on the fenced runtime transport without starting an execution
+2330831 2026-11-24T15:07:35+08:00 Observe session-local prepared profile drift independently of task output tools
+84ff581 2026-11-24T17:03:50+08:00 Verify prepared LOCAL_ANSWER against metered structured execution
+7576b6d 2026-11-24T17:17:24+08:00 Replay signed Java selection on the registered Runtime adapter and verify measured answer
+79c84b4 2026-11-24T17:30:20+08:00 Exercise real native text file delivery and conservative usage closure
+2e771bf 2026-11-24T17:34:40+08:00 Mirror explicit file comparison contract in native delivery fixture
+ba86421 2026-11-24T18:00:36+08:00 Execute the actual queued wire command with an isolated local Responses fixture
+e544540 2026-11-24T18:05:55+08:00 Separate native fixture output from diagnostic stdout
+80a4130 2026-11-24T19:45:42+08:00 Compare same-task discussion instructions with prospective native configuration before model traffic
+416abc2 2026-11-24T20:31:50+08:00 Bind durable discussion source journaling and stopped recovery to the original inbox snapshot
+6dc3908 2026-11-24T20:33:45+08:00 Exercise discussion recovery through the real metered TLS outlet without granting billable coverage
+a86f4ea 2026-11-24T20:37:05+08:00 Join response observation writes before checking discussion capture evidence
+326acff 2026-11-24T20:59:42+08:00 Separate metered text discussion bootstrap from native privileges
+1eaf420 2026-11-24T21:05:43+08:00 Bind text discussion engine lifecycle to one durable source
+1242f91 2026-11-24T21:10:24+08:00 Run enrolled discussion on its claimed route without splitting authorized history
+9d3fa7d 2026-11-24T21:15:46+08:00 Exercise managed text discussion against a real isolated app server and local TLS fixture
+b753631 2026-11-24T21:18:47+08:00 Feed captured-turn integration through the durable JSON ingress
+f1d9f8a 2026-11-24T21:21:43+08:00 Retain minimal discussion source binding beyond business archive retirement
+f8eaf23 2026-11-24T22:01:57+08:00 Deliver sealed discussion evidence on original background and stopped handover lanes
+78103d8 2026-11-24T22:05:20+08:00 Seal discussion at verified writer shutdown and separate handover receipt from coverage
+2c601df 2026-11-24T22:11:55+08:00 Separate discussion network allowance from local evidence verification
+0cd4c6b 2026-11-24T22:17:02+08:00 Exercise frozen discussion delivery against authenticated loopback Java peer
+0a8dec8 2026-11-24T22:25:36+08:00 Check original sealed source survives a device rotation during ambiguous delivery
+4acb19d 2026-11-24T22:29:21+08:00 Back off only repeatedly denied discussion sources without losing original evidence
+e652296 2026-11-24T22:35:33+08:00 Measure on-disk sealed discussion delivery across unequal queued sources
+b692dbb 2026-11-24T22:38:35+08:00 Reuse current sealed audit expectations when checking previously delivered records
+439e0ed 2026-11-24T22:39:53+08:00 Reject disappearance between a sealed audit and its delivery listing
+ecb5934 2026-11-24T22:46:37+08:00 Compact per-pass discussion ACK expectations to three verified digests
+e9966a9 2026-11-25T00:00:33+08:00 Make rotation fixture lose the real response after commit before receipt handoff
+6d152d8 2026-11-25T00:21:26+08:00 Restart cutover peer against sealed discussion files without recreating an execution
+1f5242f 2026-11-25T01:44:08+08:00 Inspect sealed discussion receipts without sending or repairing evidence
+0712448 2026-11-25T01:49:16+08:00 Expose scoped discussion receipt counts without opening a session
+539be7d 2026-11-25T05:23:32+08:00 Compare sealed discussion IDs with an independent scoped roster in the existing audit
+4836e02 2026-11-25T05:24:23+08:00 Use the module writer throughout the independent roster fixture
+48bc4e8 2026-11-25T05:24:49+08:00 Restore the removed test ACK with its required private mode
+6423b08 2026-11-25T08:13:16+08:00 Reuse scoped chat gateway for authorized native image operations
+8b93378 2026-11-25T11:32:51+08:00 Inspect original receipts for managed and adopted Runtime subjects
+c9c9133 2026-11-25T11:34:21+08:00 Exercise hosted receipt inspection on the original dispatch through the CLI
+7a1ca9a 2026-11-25T11:34:50+08:00 Decouple offline image processing from native provider execution
+eaf3462 2026-11-25T11:35:44+08:00 Use canonical binary in the hosted CLI fixture and document inspection scope
+e7ffc99 2026-11-25T11:56:11+08:00 Bind offline receipt inspection to original installation and host
+b426a52 2026-11-25T11:59:53+08:00 Write live MySQL peer fixture receipts directly to configured inbox
+a34f075 2026-11-25T12:47:13+08:00 Merge commit '6f34d6fb6b6354098603ec98945c08470537bb6a' into codex/develop-release-20261125-124421
+d6330d8 2026-11-25T12:50:10+08:00 Merge commit 'b426a52574a1f7bde8ea9f125684b164ff108d30' into codex/develop-release-20261125-124421
+f98bd15 2026-11-25T14:05:24+08:00 Merge commit '7a1ca9a4' into codex/develop-release-20261125-124421
+7295832 2026-11-25T18:12:10+08:00 fix(metering): validate client discovery and zero-write usage breakdowns
+5ebadd3 2026-11-25T18:27:28+08:00 fix(metering): preserve API usage projection after extension validation
+9d1fda4 2026-11-26T09:51:43+08:00 Separate measured native image child routes from the parent text route
+5d12512 2026-11-26T10:08:00+08:00 Measure the selected pinned image route on authenticated task probes without execution
+4d28bf7 2026-11-26T10:20:24+08:00 Deliver the metered host image child alongside parent observations without replay or scratch discovery
+f089a40 2026-11-26T10:47:22+08:00 Bind the sealed usage journal to the one reserved host image invocation
+2f01afb 2026-11-26T10:51:27+08:00 Include image evidence reader in isolated engine payload
+6206c21 2026-11-26T11:11:05+08:00 Deliver image capture final after both original provider ledger receipts
+f9f096f 2026-11-26T11:13:39+08:00 Seal pinned image route only with a complete parent and the reserved child
+d52bbea 2026-11-27T01:54:28+08:00 Publish premeasured image configuration on authenticated registration independently of task quotes
+6f244a3 2026-11-27T02:00:00+08:00 Bind image capture to verified installation and exact file-output tool contract
+3488288 2026-11-27T04:17:17+08:00 Bind image task parent effort from same-model operator readback at selection and launch
+bfe1171 2026-11-27T05:13:50+08:00 Seal metered native success under its original writer fence before releasing the adapter
+2f88aa8 2026-11-27T05:22:22+08:00 Classify the measured developer tool catalogue and all-turns context without accepting unknown costs
+075ebb4 2026-11-27T06:27:41+08:00 Exercise pinned edit with a decodable original and assert its parent visual carrier
+1ee93b1 2026-11-27T22:58:01+08:00 feat(runtime): preserve authenticated capability semantics in installed descriptors
+fc461ef 2026-11-27T23:30:49+08:00 feat(runtime): encode generic measured cost profile reports with API canonical identity
+1182839 2026-11-27T23:34:51+08:00 fix(runtime): include cost profile codec in controlled execution payload
+34ce341 2026-11-27T23:46:46+08:00 refactor(runtime): share installed cost configuration projection without execution authority
+22c391f 2026-11-28T00:59:02+08:00 feat(skills): expose versioned cost route maintenance through execution socket
+c214e11 2026-11-28T01:32:11+08:00 fix(runtime): encode measured cost route references without tariff authority
+78defc7 2026-11-28T02:17:42+08:00 Record measured provider references from actual resource adapters without tariff authority
+3e4623b 2026-11-28T02:29:05+08:00 fix(runtime): ship measured resource route module in execution payload
+03ea74c 2026-11-28T02:34:24+08:00 test(runtime): run shipped route import with engine dependencies
+3f4c1d1 2026-11-28T03:11:56+08:00 feat(runtime): publish installed measured cost profiles through authenticated registration
+ed94768 2026-11-28T06:39:25+08:00 refactor(runtime): measure cost semantics from actual launch independently
+e5a069e 2026-11-28T06:49:46+08:00 feat(runtime): bind actual cost observations to immutable capture PLAN
+bde95e8 2026-11-28T07:26:53+08:00 fix(capture): carry original reserved child resource into final reference
+ed2951c 2026-11-28T13:36:48+08:00 feat: encode explicitly measured composite cost profiles
+78720be 2026-11-28T13:53:02+08:00 test: characterize actual local shell source identity in metered execution
+f3fcc38 2026-11-28T14:00:24+08:00 feat: bind actual local shell usage and measure installed local skill costs
+e0e4fa4 2026-11-28T15:10:43+08:00 fix(usage): resume isolated text discussion captures on original thread
+e3b6c48 2026-11-28T15:17:49+08:00 fix(usage): separate discussion token observation from cost coverage
+dfe485c 2026-11-28T16:42:31+08:00 fix(runtime): share installed instruction cost observation with preparation
+54c5e4d 2026-11-28T21:54:19+08:00 fix(pricing): measure installed adapters without inventing image outputs
+```
+
+</details>
+
+最新状态：Runtime 54c5e4d实测1005通过、10跳过；API ee9ff4873c远端验证失败，未发布。主线仍缺真实组合配置生产、议事/原生完整计量关联、普通入口确认范围生产者、真实样本验证。1文是已有兜底，不是新算法完成。
+
+
+## 2026-11-29 固定确认范围执行上下文验证
+
+API `17e268d6975345bdfbfe272e5008a44165bdee00`完成原`ee9ff4873c`失败归因及复验，223实际测试0失败/错误，指定worker133.1秒含证据。新加入selector的旧private fixture不符合现行仅native私聊准入；改为真实bounty验证原历史读取，并增加private拒绝/无读取断言，不放宽生产边界。固定需求版本中的数量/单位/依赖/附件引用进入私有上下文，用户可见文本不加技术字段。证据 `cyf-rb-1123-scope-context-api-03`，原02失败保留；已推review分支，未部署、未验证生产FULL。C1实际组合配置及C2议事/原生异构成员完整计量仍未闭合，不宣称普通新均价已上线。
+
+## 2026-11-29 议事/原生异构配置绑定（结构切片实测通过，整链未完成）
+
+- API `8b20dcb7f649e0e2590fb3d9cdfd3972c08ca0b1`、tree `684a1ad12dcfd295d28039654b571103360047a6`：MeasuredCostProfile增加独立discussion配置；报价及研究解析全部阶段路由并集；整单读取由可信来源区分原生/议事，各自比较真实配置SHA，声明议事必须存在议事成员，同时必须存在原生执行成员。任何缺阶段/错配置返回空操作集，不遗漏费用。
+- 指定worker批次`cyf-rb-1123-discussion-config-api-01`：243实际测试、0失败/错误，156.629秒含证据返回；包含跨JS/Java fixture、缺映射/撤回锁读、MySQL异构/缺阶段/冒用整单SHA及共享路由研究回归，分层及fresh JAR成功。仅worker包，没有部署。
+- Runtime `9103151f16b684587b1e9a5d0c96a99089602b53`、tree `e8ee890672d6f87b506efa31c5285f7a4178cc32`：可选discussion严格编码、配置变动推进修订、两阶段去重路由≤128；显式null/false/undefined不能静默降级为未声明。`cyf-rb-1123-cost-config-runtime-05`实际1008通过、10跳过、0失败，205.452秒含证据返回，未部署。
+- 详设§4.1.1a明确来源和失败范围。仍没有Runtime实际议事配置生产、Chat原始准入冻结/可信source适配和完整coverage；原CHAT_SOURCE_UNVERIFIED_V1不变。真实组合生产者、真实样本/独立留出、普通已确认范围上游及生产FULL仍缺；本轮不能算普通新报价上线。
+
+
+## 2026-11-29 原始议事准入与显式组合实测（尚未上线）
+
+- API `c138908030a2912b36601db96d94c3212e5184be`，tree `cd03cf70e02d208aa676140ccb115894361c6091`，`cyf-rb-1123-discussion-lifecycle-api-03`：276个实际用例，0失败/错误，141.318秒含证据回传。核实两个独立MySQL原始grant/bootstrap准入用例与缺真实策略不虚构capture用例确实运行；回执及selector见任务目录该批`verified-selectors.json`。包括真实Chat原始source适配、独立discussion策略冻结，去掉闲置rollout属性，缺策略保留原未计量成员。只有worker包，未安装。
+- 保留lifecycle01失败：旧端到端fixture在进入本次准入前仍断言退休向量估价65文，现行未确认范围为1文；没有改写65断言或伪称其通过。新独立源准入MySQL测试不依赖旧估价前置；lifecycle02因既有agent-1错误标记OPAQUE被身份验证拒绝，03只修夹具为LEGACY_CANONICAL，未放宽生产身份校验。
+- Runtime `e9dfe233e44923b0cf2f0097e71b3ebbe6df926c`，`cyf-rb-1123-cost-config-runtime-07`：1014通过、10跳过、0失败。主体自有`pricingScopes`解析真实已准备安装与版本绑定，一次测量明确的完整local多技能执行配置，不枚举笛卡尔积、不拼单技能价。真实CLI+TLS夹具多技能实跑通过，但provider用量为隔离合成输入，不是生产样本或精度验收。独立付费组合仍未证明。
+- Runtime注册策略变更`10e4c6922b8021dead8bbcd89bec7232c8d41245`正在独立08批验证；新发现仅有discussion measurement且无materials/native声明时readiness不会刷新，已在`8d48caa`沿原注册通道修复并增加回归，尚待下一固定候选验证。旧08批不能证明8d48caa。
+- 剩余主线仍是完整多轮/材料/替代dispatch的原始计量成员生命周期、生产实际profile/quoteSpec/绑定/价本初始化、真实完整基线及独立HOLDOUT、已确认范围入口、固定报价/接单/结算与上线FULL。普通1文不是新算法成功，不把当前结构用例升级为生产完成。
+
+
+### 2026-11-29 注册测量刷新补验证
+Runtime `8d48caa48a005cc226b788a8022dcde41216cddb`、tree `1e543e7e09db2fcf3db0e12901369d0b8bdaf6b3`，`cyf-rb-1123-cost-config-runtime-09`实测1026项、1016通过、10跳过、0失败，205.413秒含证据返回。新增“measured text discussion refreshes registration without declaring material readiness”实际执行；修复独立discussion测量不因材料声明缺失而漏发注册，仍尊重关闭/销毁及原注册确认。08原候选也独立通过。未部署；生产两个主体实际LOCAL_FILE仍被text-only策略拒绝、第三主体缺材料runtime，需独立真实文本执行owner而不是删除guard；真实样本和FULL尚未完成。API276项实测与Runtime本轮结果均非生产完成。
+
+
+## 2026-11-29 纯文本议事执行owner已落实（真实隔离测试通过，未部署）
+- Runtime `9889d2a2b3ca7f4079d6ed61077c02eef60de002`、tree `f89d2c23a2d6592d97816190d3baa8354b5eb42b`。此前生产两个LOCAL_FILE主体不能宣称无材料工具文本捕获、无inputCarriers主体不构建runtime的来源缺口，现改为独立`TextDiscussionProfileRuntime`，复用既有隔离实现、主体原provider及chat模型，不改/停材料能力，不删原usesChatFiles guard。
+- 原启动串行gate、注册声明、pricingProfiles、runClaimedDiscussion、dispose统一引用同一`state.textDiscussionProfileRuntime`。纯文本HOME/probes放主体工作根`.discussion-runtime/<scope>`，不借旧材料/原生HOME。无新增开关，不在报价时调用Runtime/模型。empty supportedInputs仅在该纯文本owner合法，始终不产生材料声明或假carrier evidence。
+- `cyf-rb-1123-cost-config-runtime-10`：1030项、1020通过、10跳过、0失败；207.090秒含证据，包仅worker。verified-summary.txt核对新增真实CLI+TLS测试确实执行：无材料证据完成隔离测量，真实openDiscussionAdapter无文件工具，原PLAN绑定实际配置，不复制后端伪期望配置；初始化0模型请求，不拿它冒充真实成本样本。另测主体私有路径、single-flight、材料失败独立及关闭抑制迟到ready。
+- 当前没有运行中的build/deploy。API仍c138908030、已测试276项；Web未动。生产仍API763856667b，Runtime旧候选，未安装本轮owner，不声称真实注册已有非空profile。
+- Q1后续实际配置仍缺技能quoteSpecs/安装绑定，C1显式local组合producer已实现；Q2/Q3需要真实自有确认范围、授权原件、执行/完整用量、复核、维护登记发布。多轮/材料/替代dispatch仍未覆盖，不伪造0或删成员。Q4是已澄清范围的消费者验证，按tasks明确边界不新增CLARIFY-01/普通自由文本生产者；不能把此上游延期反复当新待开发功能。
+- 新定位Q3维护消费者边界：当前SharedBudgetEnrollment只有import-approved/register-approved/select-approved/export-reviewed/export-scoped-reference，不创建测试任务/确认scope/派发。confirmScope要求真实AgentTaskRequirementConfirmationActor，不能在维护进程mock用户或直接SQL填scope；assignSponsoredForDeliberation目前也只有领域实现，无main消费者。应核实/补足原授权维护调用链，使用实际自有明确测试任务，不再只扩展导出工具。原审批/复核事实不能凭fixture生成。普通入口仍合法1文兜底，不代表算法交付。
+
+
+### 2026-11-29 已确认结果接入边界：需明确调整权限，未擅自开放
+对API `c138908030a2912b36601db96d94c3212e5184be` main源码再次核实：`confirmScope`、`assignSponsoredForDeliberation`仍只有实现，没有生产调用者。现有requirements/current仅GET，requirements/edit写正文和附件；SharedBudgetEnrollment只导入/登记/选择/导出。`AuthenticatedRequirementConfirmationActor`必须验证真实JWT及同一EsContextHolder，不能在维护进程mock用户、直接填scope列或把自由文本当确认。详设§2.3当前明确内部结果命令、不新增公开绕过澄清HTTP；Q4又要求已确认结果真实联合验证，这两个约束之间缺获准接入路径。
+没有擅自扩展为澄清UI或开放新接口；需要确认是否允许增加原登录用户授权的结构化结果确认接口（只消费完整已澄清数据、不推断、不调用模型），否则需指定获准的内部生产者。证据`confirmed-scope-production-entry-audit-20261129.json`。其它已测候选和原生产状态未改，不声称上线完成。本问题不是“没数据”等待用户提供样本，而是实际确认授权/入口边界。
+
+
+### 2026-11-29 文本议事实执行闭合补验（非生产样本）
+
+Runtime `282283d23807fb0affc729fbfbc3942d7fe21a5c`、tree `39a16a2c5626da0883994fd3e6582c289ec1f8d7`，指定worker批次`cyf-rb-1123-cost-config-runtime-11`，1031项/1021通过/10跳过/0失败，209.223秒含证据回传。实际读取test.log确认两条真实CLI隔离测试均未跳过：保留未测量owner的SEALED_INCOMPLETE负例，新增TextDiscussionProfileRuntime先测量再执行BOOTSTRAP与DELTA两轮；每轮独立capture、实际provider请求前持久化请求原件、准确记录夹具12输入/3输出token、均DRAINED，恢复只核验不重放模型；两轮复用原私有thread。PLAN使用独立测量的discussion配置，测量本身零模型请求。
+
+此项补足先前仅启动未运行模型turn的测试缺口。provider仍为本地TLS合成SSE，不是生产费用样本或精度证明；Runtime私有DELTA通过也不代表API后续轮次/替代派发计量准入已经接通。本批只在worker打包，未安装，未改生产配置。已确认结果入口授权问题仍待用户明确，未新增确认HTTP、未伪造用户确认或批准基准。
