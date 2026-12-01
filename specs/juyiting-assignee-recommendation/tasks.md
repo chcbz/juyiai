@@ -2,6 +2,18 @@
 
 > 用户决定交由其他人继续，本轮只整理交接，不再开发、合并或部署。**新报价算法尚未完成上线，不能验收为已交付。** 本节是交接时点的汇总；下方按时间追加的旧记录保留，但“待验证”等旧状态不能覆盖本节。详设正文见[shared-budget-detailed-design.md](shared-budget-detailed-design.md)，全文仍含历史评审与阶段状态，不得直接将其当成当前生产事实。
 
+## 2026-11-30 整单观察与事前研究已接通（本轮事实，尚非功能完成）
+
+- Runtime `a9195f8920bbdb41a197d8f9c0843d28bb95eb88` / tree `e14c75c096a68b6ef7fb71f31c61e686a0df44d4` 已经原锁/CAS、停止态一致备份及受控安装，六通道实际ready；1057测试通过、10既有跳过、0失败，构建回传238.005秒。包SHA `e28291b82742e4e14dc6b6b87e98ee005e9837dda139554d1dd96132b01925df`，安装1306.147秒另计。API仍`2d6a3e6`，Web仍`3905e3f`；不以健康代替业务验收。
+- TRAIN06/07/08自有事项#824/#825/#826均真实文件验收、一次1文结算、整单CLOSED且所有capture COMPLETE，原CLI三份review与observation导出成功。#825修订的四个成员成本全部保留，其他两单各两成员；没有剔除失败初稿成本。#824原ACK与异步关联分开核验，最终projection62完成；原wire实际31份而非此前误记33份，封闭原件未改、ACK未删。#821/#822不重放；#823仍排除TRAIN。
+- 首次价本导出发现原循环依赖：未注册组的域无book_epoch，但注册发布需先完成研究。API修复`15220bb`及测试修订后的固定候选`9e8f023e79d77c59a2ec8f9bece1bfa5f77e093a` / tree `ca1d533785518d60c06bee43ead8ddea86f58bc6`允许只读未发布参考价本，provenance真实记录null epoch，不创建domain/组/批准。指定worker第二批160项通过、0失败/跳过，分层/fresh JAR及回传127.078秒，JAR SHA `faaf7ddb720f8af4fe65a286e9850f63a99c57f9ae540c6ca3aa7db785512c0f`。第一批159通过/1失败保留：测试误把原费率删除触发器推进epoch归因给只读导出；纠正断言而非关闭触发器。
+- 使用该已验证维护JAR实际导出`study-reference-first-02`成功：价本`795f3b24d533c57bba455270172a156f65400ee2817acb1c14f0992083b575f6`，provenance`23109bf3fd857af6894dc840d2aba6b6108858b28bed48d37be5b234671f9755`。原Stale失败保留。只是维护进程使用新制品，线上API服务仍2d6，未把它说成已重启发布。
+- 独立HOLDOUT04/05自有#827/#828在全部TRAIN观察导出之后才创建、确认范围和登记；只读证明forecast前没有charge/sample/capture/native执行。原离线命令冻结计划`6c862c67c4d9acdb092d9353a9c4da2946b8721eab2cd3c96e719dffbca8b70c`与事前forecast`4c440e62569560196c6e436020c22af1a944daedb0cfda0ae55975f39b995352`，两单预测各6文。#827已真实文件验收并一次结算/闭包；#828首次取价QUOTE_STALE、未承办/未收费，按新鲜UI读回重试。尚无两单完整比较结果，不批准/登记发布或宣称误差达标。
+- #823原503意图用同一key恢复准入后，原DELTA因缺私有history合法换为BOOTSTRAP，但计量适配器误拒绝任何replacement。Runtime修复`373d6bbafdf1d377fedd3049a8e3466000ade591`保留原inbox的未执行证明/身份核验/归档，替换dispatch使用独立capture，不继承旧费用或重放旧运行。worker1059通过、10既有跳过、0失败，回传232.203秒，包SHA `a0b07528ec5502a61027de4c92d5d0a46f2f5df459d74321bb47c3c7c691a089`。首次准备因未设Git提交身份拒绝脏源码、没有运行构建；真实第二批保留。新Runtime尚未部署，不中断HOLDOUT在途工作，不清理旧inbox或强改turn状态。
+- 首轮两份HOLDOUT最终均真实COMPLETE/CLOSED、review及整单观察导出成功，forecast各6文未改。原比较报告`40f5489336d0ccde9dfbe2a11cc69d33e1a57f04dc3d7073692e5d958af95198`：实际合计0.087848241660元，绝对误差0.032151758340元，**WAPE36.5992053%超25%**、正成本P90 46.2645061%。因此明确失败，未生成批准/登记/发布。原TRAIN三单参考成本分别0.047640185586、0.064281553398、0.042125075730元，含修订的成本不删除；均值取整为6文导致本次高估。
+- 第二轮事前计划`560755377f4b126dd82bf60a87c7d264d9b730c9caeda51fd05461d5d1e9533c`：完整保留全部原TRAIN及修订成本，固定新增两个TRAIN11/12，再用全新HOLDOUT13/14；原HOLDOUT04/05不转训练或重复作新版验证。阈值、组/规格、费率和均价算法均不改，旧失败保留，不以凑够成功样本掩盖误差。第二轮尚未出结果。
+- 所有证据沿原任务`authorized-release-1130`，主线仍须第二轮HOLDOUT真实比较、批准后的均价发布、普通非兜底报价及一次结算。短TXT首组不推导材料/图片/替换成员全部验收；没有执行FULL。
+
 ## A. 代码在哪里、线上是什么
 
 四仓远端特性分支均为 `codex/recommend-budget-review-20261128`，2026-11-29交接前已用 `git ls-remote` 核对。不要只检出develop；API/Runtime的最新实现尚未全部进入develop。本轮不替接手人合并新HEAD或部署。
