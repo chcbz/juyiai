@@ -110,7 +110,7 @@ cd juyiai
 git submodule update --init --recursive
 ```
 
-根仓 gitlink 固定集成版本，`main` 为对外入口，`develop` 用于开发集成。不要用 `submodule update --remote` 代替获取固定版本。
+根仓 gitlink 固定集成版本，`develop` 是对外访问和开发集成的默认分支。不要用 `submodule update --remote` 代替获取固定版本。
 
 ### 本地开发从哪里开始？
 

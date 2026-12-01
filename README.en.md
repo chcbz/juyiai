@@ -85,7 +85,7 @@ cd juyiai
 git submodule update --init --recursive
 ```
 
-The root repository pins component revisions. `main` is the public entry branch; `develop` is the integration branch. Avoid `submodule update --remote` when reproducing a pinned baseline.
+The root repository pins component revisions. `develop` is the default branch for public access and integration. Avoid `submodule update --remote` when reproducing a pinned baseline.
 
 ## Development status
 
