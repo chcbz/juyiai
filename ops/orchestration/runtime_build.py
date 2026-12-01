@@ -56,7 +56,7 @@ try:
  r['externalTools']=tool_inputs;r['codexResources']=resource_inputs;save()
  with (B/'source.tar').open('wb') as f:run(['git','-c','tar.umask=0077','-C',repo,'archive',commit],stdout=f)
  run(['tar','-xf',B/'source.tar','-C',src]);(B/'source.tar').unlink()
- run(['cp','--archive','--link',a.dependencies/'node_modules',src/'conf/codex-bridge/node_modules'])
+ run(['cp','--archive','--reflink=auto',a.dependencies/'node_modules',src/'conf/codex-bridge/node_modules'])
  tests=['hosting-control', 'runtime-host', 'hosting-lifecycle', 'hosting-readmission-integration', 'unified-runtime-acceptance', 'hosting-config', 'hosting-adoption', 'hosting-outbound-host', 'hosting-outbound', 'hosting-setup-cli', 'hosting-tls', 'private-home-cleanup', 'private-data-cleanup', 'private-state-cleanup', 'provider-environments', 'model-auth-migration']
  node=a.node
  with (B/'test.log').open('w') as log:run([node,'--test','--test-concurrency=1','--test-reporter=tap',*[src/'conf/cyf-agent-runtime-v1/test'/(t+'.test.mjs') for t in tests],*[src/'conf/codex-bridge/test'/(t+'.test.mjs') for t in ['native-readiness', 'managed-chat-scope-config', 'juyiting-typed-outcome', 'juyiting-action-outcome', 'juyiting-typed-runtime', 'chat-runtime', 'agent-client', 'materials-chat', 'chat-context-retry', 'registration-footprint', 'model-auth', 'typed-inspection-profile', 'native-execution-profile', 'native-image-execution-profile', 'native-browser-execution-profile', 'skill-inventory', 'app-server-native-handshake', 'config-runtime']],*[src/relative for relative in a.regression_test]],stdout=log,stderr=subprocess.STDOUT)
