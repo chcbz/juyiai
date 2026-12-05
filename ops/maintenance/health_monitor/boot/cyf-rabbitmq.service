@@ -1,0 +1,20 @@
+[Unit]
+Description=CYF existing RabbitMQ broker
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/home/isp/apps/rabbitmq/var /var/lib/cyf-rabbitmq
+[Service]
+User=cyf-rabbitmq
+Group=cyf-rabbitmq
+Environment=HOME=/var/lib/cyf-rabbitmq
+Environment=PATH=/home/isp/apps/erlang/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=/var/lib/cyf-rabbitmq
+ExecStart=/home/isp/apps/rabbitmq/sbin/rabbitmq-server
+ExecStop=/home/isp/apps/rabbitmq/sbin/rabbitmqctl stop
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=120s
+UMask=0077
+[Install]
+WantedBy=multi-user.target

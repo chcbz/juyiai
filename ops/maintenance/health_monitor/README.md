@@ -11,6 +11,8 @@
 - `SMTPAuthenticationError` 只记录安全的 `smtp_authentication_failed_<code>`；不记录邮件地址、口令或服务商报文，不把 SMTP 接受视作收件箱送达。
 - SMTP 配置位于 `/root/.config/cyf-task-monitor/email.env`（root:root 0600），不进入仓库。认证被拒后需要授权操作人更新有效凭据，不盲目重复发送测试邮件。
 
+开机依赖与冷启动验收见 [业务服务自启](boot/README.md)。
+
 轻量离线回归（不访问真实邮件、不操作生产进程）：
 
 ```bash

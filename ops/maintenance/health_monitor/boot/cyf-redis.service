@@ -1,0 +1,16 @@
+[Unit]
+Description=CYF persistent Redis
+After=local-fs.target network.target
+RequiresMountsFor=/var/lib/cyf-redis /home/isp/apps/redis
+[Service]
+User=isp
+Group=isp
+WorkingDirectory=/var/lib/cyf-redis
+ExecStart=/home/isp/apps/redis/bin/redis-server /home/isp/apps/redis/etc/redis.conf --dir /var/lib/cyf-redis --daemonize no --logfile "" --pidfile /var/lib/cyf-redis/server.pid
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=120s
+NoNewPrivileges=true
+UMask=0077
+[Install]
+WantedBy=multi-user.target

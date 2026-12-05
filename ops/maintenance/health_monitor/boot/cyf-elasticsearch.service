@@ -1,0 +1,16 @@
+[Unit]
+Description=CYF existing Elasticsearch node
+After=network.target local-fs.target
+RequiresMountsFor=/home/isp/apps/elasticsearch/data
+[Service]
+User=isp
+Group=isp
+WorkingDirectory=/home/isp/apps/elasticsearch
+Environment="ES_JAVA_OPTS=-Xms256m -Xmx256m"
+ExecStart=/home/isp/apps/elasticsearch/bin/elasticsearch
+Restart=on-failure
+RestartSec=10s
+LimitNOFILE=65535
+TimeoutStopSec=180s
+[Install]
+WantedBy=multi-user.target

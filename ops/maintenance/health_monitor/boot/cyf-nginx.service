@@ -1,0 +1,16 @@
+[Unit]
+Description=CYF production HTTPS ingress
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/home/isp/apps/nginx /etc/letsencrypt
+[Service]
+Type=forking
+PIDFile=/home/isp/apps/nginx/nginx.pid
+ExecStartPre=/home/isp/apps/nginx/sbin/nginx -t
+ExecStart=/home/isp/apps/nginx/sbin/nginx
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGQUIT
+Restart=on-failure
+RestartSec=5s
+[Install]
+WantedBy=multi-user.target
