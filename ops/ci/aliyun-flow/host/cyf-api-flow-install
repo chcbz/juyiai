@@ -830,7 +830,12 @@ record = json.loads(raw); auth = json.loads(auth_path.read_bytes())
 assert set(auth) == {'schema_version', 'failed_record_sha256', 'reason'}
 assert auth['schema_version'] == 1 and auth['failed_record_sha256'] == digest
 assert isinstance(auth['reason'], str) and 0 < len(auth['reason']) <= 500
-assert record['status'] == 'failed' and record['phase'] == 'activating_candidate_recovery'
+assert record['status'] == 'failed'
+if record['phase'] in ('rollback_recovery', 'candidate_status_failed', 'commit_health_failed'):
+    assert record['recovery'] == 'restored_healthy' and record['candidate_stop_rc'] == 0
+    assert record['previous_sha256'] == record['expected_previous_sha256']
+else:
+    assert record['phase'] == 'activating_candidate_recovery'
 assert record['recovery'] in ('restored_healthy', 'restored_healthy_after_stop_error')
 history = root / 'retry-history'
 history.mkdir(mode=0o700, exist_ok=True); private(history, True)
@@ -878,7 +883,15 @@ stop_and_verify() {
   status_is_stopped
 }
 
-lifecycle_healthy() { "$LIFECYCLE" status; }
+lifecycle_healthy() {
+  local rc attempt
+  for attempt in 1 2 3; do
+    if "$LIFECYCLE" status; then return 0; else rc=$?; fi
+    # Status 4 alone means not ready. A dead/unowned/mismatched JVM must fail immediately.
+    [[ "$rc" == 4 && "$attempt" != 3 ]] || return "$rc"
+    sleep 2
+  done
+}
 
 ensure_backup() {
   python3 -I -B - "$TARGET_JAR" "$BACKUP" "$OLD_SHA" "$INSTALL_UID" "$INSTALL_GID" <<'PY'

@@ -52,6 +52,27 @@ class RestoredRetryTest(unittest.TestCase):
         self.prepare()
         self.assertNotEqual(0, self.run_guard().returncode)
 
+    def test_completed_rollback_retry(self):
+        self.value.update(phase='rollback_recovery', candidate_stop_rc=0,
+                          expected_previous_sha256=self.value['previous_sha256'])
+        for override in [dict(candidate_stop_rc=1), dict(expected_previous_sha256='e'*64),
+                         dict(recovery='restored_healthy_after_stop_error'), {}]:
+            original = self.value.copy()
+            self.value.update(override)
+            self.prepare()
+            self.assertEqual(self.run_guard().returncode == 0, not override)
+            self.value = original
+
+    def test_lifecycle_rechecks_only_transient_status(self):
+        source = INSTALLER.read_text()
+        body = 'lifecycle_healthy() {' + source.split('lifecycle_healthy() {', 1)[1].split('\n}', 1)[0] + '\n}'
+        for codes, expected, count in [('4 0', 0, 2), ('4 4 4', 4, 3), ('5 0', 5, 1), ('3 0', 3, 1)]:
+            script = ('codes=(' + codes + '); n=0; sleep(){ :; }; '
+                      'probe(){ local rc=${codes[n++]}; return "$rc"; }; LIFECYCLE=probe\n'
+                      + body + '\nlifecycle_healthy; rc=$?; echo "$rc $n"')
+            self.assertEqual(subprocess.check_output(['bash', '-c', script], universal_newlines=True).strip(),
+                             f'{expected} {count}')
+
     def test_changed_failed_record_is_rejected(self):
         self.record.write_text(json.dumps(dict(self.value, run_id='410')))
         self.assertNotEqual(0, self.run_guard().returncode)
