@@ -33,6 +33,17 @@ class ToolPagesTest(unittest.TestCase):
         self.assertEqual(kind, 'text/html')
         return result.decode()
 
+    def test_homepage_has_a_static_path_to_tools_without_api_or_shell_changes(self):
+        status, kind, payload = page('/', SHELL, None)
+        self.assertEqual((status, kind), (200, 'text/html'))
+        html = payload.decode()
+        before, fallback = html.split('<noscript>')
+        noscript, ending = fallback.split('</noscript>')
+        self.assertIn('<a href="/quick-tools">', noscript)
+        self.assertIn('<div id="app"></div>', ending)
+        self.assertEqual(before + ending, SHELL)
+        self.assertNotIn('<noscript>', self.render('/quick-tools'))
+
     def test_catalog_links_and_canonical(self):
         html = self.render('/quick-tools/')
         self.assertIn('<h1>顺手小工具</h1>', html)

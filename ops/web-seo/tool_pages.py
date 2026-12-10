@@ -20,6 +20,9 @@ BASE_TITLE = '顺手小工具｜聚义'
 BASE_DESCRIPTION = '在手机或电脑上使用聚义的在线工具，处理图片和 PDF，或玩一局益智小游戏。'
 HEAD = re.compile(r'<title>[^<]*</title>|<meta (?:name="(?:description|robots|twitter:(?:title|description|image:alt))"|property="og:(?:title|description|url|image:alt)")[^>]*>|<link rel="canonical"[^>]*>')
 APP = '<div id="app"></div>'
+HOME_FALLBACK = ('<noscript><main><h1>聚义 AI 协作工作台</h1>'
+                 '<p>使用在线工具处理图片、PDF，或玩益智小游戏。</p>'
+                 '<p><a href="/quick-tools">查看顺手小工具</a></p></main></noscript>')
 
 
 class PublicTools:
@@ -72,6 +75,10 @@ def sitemap(catalog):
 
 def page(path, shell, api):
     """One response for real users and crawlers; Vue mounts in the same shell."""
+    if path == '/':
+        if shell.count(APP) != 1:
+            raise ValueError('Unsupported Vue shell')
+        return 200, 'text/html', shell.replace(APP, HOME_FALLBACK + APP, 1).encode()
     if path == '/sitemap.xml':
         return 200, 'application/xml', sitemap(api.catalog())
     if path.rstrip('/') == DIRECTORY:
