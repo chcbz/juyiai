@@ -14,3 +14,13 @@
 4. 生产验收后提交网站 sitemap；在微信真机分别搜「聚义」「聚义 AI」「手机图片转 PDF」，记录首页/工具直达/未出现。区分可抓取、已提交、实际收录和搜索转化，不拿浏览器冒烟当排名证据。
 
 验证入口：`python3 -B -m unittest discover -s ops/web-seo -v`，并复用 Web `tests/public-pwa-beta-entry.test.js`。Nginx 路由可先在独立 loopback 端口用实际公开 API 和当前生产 Web 壳做只读验收，不修改现用 vhost。
+
+## 搜索平台验收（与 Web 发布分开）
+
+| 环节 | 操作与证据 |
+| --- | --- |
+| 官网可抓取 | 匿名检查 `robots.txt` 指向 `sitemap.xml`，核对地图、公开目录和工具详情 canonical；记录实际数量，不能把这个结果当作已收录。 |
+| 百度提交 | 用有站点权限的账号打开[百度搜索资源平台「普通收录」](https://ziyuan.baidu.com/linksubmit/index)，选择 `kit.chaoyoufan.cn`；如未登记则先完成站点验证。若该站点提供 Sitemap 提交入口，提交 `https://kit.chaoyoufan.cn/sitemap.xml` 并记录平台反馈；否则按页面提供的普通收录方式提交公开目录和重点工具的 canonical URL。未登录、待验证、已提交和已抓取分别记录。 |
+| 微信小程序发布 | 微信包使用自己的 `miniprogram/juyiting/sitemap.json`，只允许公开入口 `pages/index/index`；下载、导入、横屏中转不参与搜索。新配置须随小程序包发布，不改变扫码 `scene`、页面跳转或权限，也不保证 `scene` 对应的 H5 工具被分别收录。 |
+| 微信真机验收 | 发布后，从微信「搜一搜」分别搜索「聚义」「聚义 AI」「图片转PDF」「PDF抽页」；记录日期、搜索词、结果是否出现、实际跳转到首页还是目标工具。另扫一次已有工具码、走一次微信文件选择与下载回跳；扫码成功不等于搜索收录。 |
+| 后续观察 | 用现有 Nginx 访问日志观察 `robots.txt`、`sitemap.xml`、`/quick-tools` 及详情的 HTTP 状态。爬虫 UA 是线索，不单独证明身份或收录；提交/收录以搜索平台可见证据为准，不把探测流量当搜索 PV/UV。 |
