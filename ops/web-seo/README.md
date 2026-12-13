@@ -28,3 +28,7 @@
 | 微信小程序发布 | 微信包使用自己的 `miniprogram/juyiting/sitemap.json`，只允许公开入口 `pages/index/index`；下载、导入、横屏中转不参与搜索。新配置须随小程序包发布，不改变扫码 `scene`、页面跳转或权限，也不保证 `scene` 对应的 H5 工具被分别收录。 |
 | 微信真机验收 | 发布后，从微信「搜一搜」分别搜索「聚义」「聚义 AI」「图片转PDF」「PDF抽页」；记录日期、搜索词、结果是否出现、实际跳转到首页还是目标工具。另扫一次已有工具码、走一次微信文件选择与下载回跳；扫码成功不等于搜索收录。 |
 | 后续观察 | 用现有 Nginx 访问日志观察 `robots.txt`、`sitemap.xml`、`/quick-tools` 及详情的 HTTP 状态。爬虫 UA 是线索，不单独证明身份或收录；提交/收录以搜索平台可见证据为准，不把探测流量当搜索 PV/UV。 |
+
+### 推广链接统计（按需）
+
+在工具的公开 H5 地址上添加 `?utm_source=wechat&utm_campaign=print1213`，来源可用 `wechat`、`channels`、`xiaohongshu`、`douyin`、`bilibili`。执行 `python3.11 ops/web-seo/channel_visits.py 2026-12-13 print1213` 按服务器日志当日时间和渠道、工具汇总成功文档请求；可用 `--log` 指定单个未压缩日志。没有行表示该日志没有匹配记录。仅统计实际带参 GET（排除已知机器人和测试 UA）；UV 为同组 IP+UA 近似去重，不能相加，不代表账号数、平台曝光、站内跳转、微信搜索、登录或下单。无新增访客标识或原始日志导出。
