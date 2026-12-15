@@ -6,6 +6,10 @@
 
 整理：2026-10-23。本次仅整理文档，未重新查询源码、部署或在线状态；保留的源码基线见同目录 code-baseline.json，历史验收各自绑定版本。当前页面控件以 [Web 原型规格](../../../web/prototypes/juyiting/specs/prototype-spec.md) 为准。
 
+## 工具提交遇到短时拥塞（2026-12-15 设计）
+
+正式和草稿工具仅在新提交明确收到 429 TOOL_QUEUE_BUSY 时，沿用一次授权、相同请求和幂等键错峰重试至多两次。保持提交状态，切换账号、办理现场、版本或退到后台停止重试；仍繁忙则保留输入，提示未创建。网络错误、其他响应和历史未决请求不自动重发，结果不明只能主动重试原键。对应原型 `?preview=busy#task-tool`。
+
 ## 待承办详情：首次交付选择
 
 事项详情的当前候选可按需查看并明确固定首次交付；查看不发起交付请求，固定后不自动点将、预占或扣费。交互状态与移动端共用[现行原型](../../../web/prototypes/juyiting/specs/prototype-spec.md)，后端选择绑定、报价与验收范围沿[推荐与费用预算详设](../../juyiting-assignee-recommendation/recommendation-budget-redesign-20261123.md)。离线演示不代表生产已开放该能力。
