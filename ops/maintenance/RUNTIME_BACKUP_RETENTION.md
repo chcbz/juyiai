@@ -79,3 +79,9 @@ Metadata signatures are revalidated before retirement and each mutation chunk. D
 现行备份保存期按根 AGENTS 24 小时策略执行，以上旧保留例外不再作为定时入口。新增 `runtime_backup_cleanup.py backup-state-xz --batch <全新空批次>`，批次是 `/home/isp/baks/cyf-agent-runtime-v1/YYYYMMDD-<名称>` 下的 root:root 0700 实体目录。继续要求原锁及 Owner 已经停服、无写入者，不启动/停止服务、不把在线扫描当作一致性恢复点。仅独立备份支持读取已核验的 installed-channel-verified 现场记录，核对实体清单 SHA、启动 PID 和通道证明；不放宽清理或恢复入口的当前版本保护。保存对应 `release-records/current.json` 并绑定摘要。成功退出与 `state-scope.json` 均需要留存，失败残留禁止重用或视作恢复点。
 
 选择范围与原归档相同；XZ 按文件大小聚集大文件，单线程、24 MiB 字典，仅利用压缩窗口，不改变现用包、不把相同文件改成硬链接、不丢弃成员。压缩子进程文件大小上限按归档开始时可用空间减 512 MiB 与现有软限制取小，不能保证其他写入者不占空间。旧 tar/gzip 仍可读，迁移发布不自动改用 XZ。还原演练先核验批次归档及对应记录 SHA，再在隔离空磁盘目录中用 `tar --acls --xattrs --delay-directory-restore -xJf <绝对归档路径> -C <隔离目录>` 验证。禁止直接覆盖生产状态。此归档不包含独立数据库备份，也不等同异机容灾。
+
+### 2026-12-16：历史执行的只读工具副本（非备份清理）
+
+`runtime_tool_copies.py` 是 Runtime 1.3.140 新执行即时回收之外的手工补清入口，不接入备份 TTL，不递归删除执行目录。只处理固定本机/托管 `skill-runs` 下的 `inputs/.tool-results/output_<sha>`。无参只读；逐项核实后用 `--apply-plan-sha256 <此次计划摘要>` 复算、匹配、再执行。使用主机→Runtime 发布锁，不停服；审计位于 `/home/isp/baks/host-cleanup/runtime-tool-copies/audit.jsonl`。遇到异常中止后重新预检，不复用旧摘要。
+
+目标限于该执行已提交结果选中的同名副本；身份、命令、快照、结果、回执、正式输出和副本均须严格超过 72 小时。校验本地清单 SHA 和提交协议 V2 摘要，双文件长度及内容 SHA 相符，排除 pending/失败、占用、链接、挂载、.keep 和变化文件。未知格式或不能精确复算的 JSON 保留。提交不等于用户验收，不删除输入、草稿、正式输出、计量、会话和回执。该 72 小时是副本冷却期，不授权将任务区 TTL 套用到 Runtime state。
