@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import runtime_tool_copies as m
+import runtime_archive_proof as archive
 sys.path.pop(0)
 
 
@@ -61,6 +62,71 @@ class Copies(unittest.TestCase):
         call = dict(phase='DONE', requestSha256=m.sha(m.canonical(dict(tool='artifact_stage', arguments=args))),
                     reply=dict(a, artifactRef=a['outputId'], state='SNAPSHOTTED'))
         p = self.root/('native-call-'+a['outputId'][7:]+'.json'); p.write_bytes(m.canonical(call)); p.chmod(0o600)
+
+    def archive_fixture(self):
+        storage = self.paths.current.parent/'backend'
+        key = m.sha(b'\0\0\0\1a'*3)
+        digest = m.sha(b'abc')
+        file = storage/'v1'/key[:2]/key/digest[:2]/digest
+        for d in reversed([file.parent, *list(file.parents)[1:5]]):
+            d.mkdir(mode=0o700)
+        file.write_bytes(b'abc'); file.chmod(0o400)
+        def update(name, **fields):
+            p = self.root/(name+'.json')
+            p.write_bytes(m.canonical(dict(json.loads(p.read_bytes()), **fields)))
+            return m.sha(p.read_bytes())
+        cmd = update('command', runId='run', scope={'kind':'TASK'})
+        update('identity', commandDigest=cmd)
+        payload = dict(schemaVersion=2, data=None, inputReceipts=[], effectDependencies=[],
+                       artifacts=[dict(outputId=self.output.name, sha256=digest, byteLength=3)])
+        result = m.sha(m.canonical(payload))
+        manifest = dict(payload, resultDigest=result, manifestId='manifest_'+result)
+        row = ['61']*3 + ['run','f'*64,m.canonical({'kind':'TASK'}).hex(),m.canonical(manifest).hex(),
+                          'cyf-personal-workspace://'+key+'/'+digest,digest,'3','text/plain','1','2']
+        evidence = {(self.root.name, self.output.name): [row]}
+        for ctx in (patch.object(archive, 'STORAGE', storage), patch.object(archive, 'evidence', return_value=evidence),
+                    patch.object(archive.pwd, 'getpwnam', return_value=type('User', (), {'pw_uid':0}))):
+            ctx.start(); self.addCleanup(ctx.stop)
+        return file, row
+
+    def test_archived_copy_only(self):
+        file, _ = self.archive_fixture()
+        plan = m.run(self.paths, archived=True)
+        self.assertEqual(plan['candidates'], 1)
+        self.assertEqual(m.run(self.paths, plan['planSha256'], archived=True)['removed'], 1)
+        self.assertFalse(self.output.exists())
+        for p in (file, self.copy, self.root/'scratch/usage', self.root/'inputs/source'):
+            self.assertEqual(p.read_bytes(), b'abc')
+        self.assertEqual(m.run(self.paths, archived=True)['candidates'], 0)
+
+    def test_archive_binding_and_stale_proof(self):
+        file, row = self.archive_fixture()
+        for index in (0, 3, 4, 5, 6, 7, 8, 9, 10, 12):
+            old = row[index]; row[index] = '00'
+            self.assertEqual(m.run(self.paths, archived=True)['candidates'], 0)
+            row[index] = old
+        rows, _ = m.plan(self.paths, int(time.time()+1)*10**9,
+                         m.safe.proc.snapshot(self.paths.proc), archived=True)
+        self.assertEqual(len(rows), 1)
+        file.write_bytes(b'xyz')
+        with self.assertRaises(m.host.Unsafe):
+            m.retire(self.paths, rows, self.sig, int(time.time()+1)*10**9, lambda *a:None, archived=True)
+        self.assertTrue(self.output.exists())
+        file.unlink(); file.symlink_to(self.output)
+        self.assertEqual(m.run(self.paths, archived=True)['candidates'], 0)
+
+    def test_pending_usage_or_duplicate_projection(self):
+        _, row = self.archive_fixture()
+        bound = archive.evidence()[(self.root.name, self.output.name)]
+        bound.append(row)
+        self.assertEqual(m.run(self.paths, archived=True)['candidates'], 0)
+        bound.pop()
+        p = self.root/'native-start-attempt.json'; p.write_bytes(b'{}'); p.chmod(0o600)
+        self.assertEqual(m.run(self.paths, archived=True)['candidates'], 0)
+        p.unlink()
+        p = self.root/'scratch/.provider-usage'; p.mkdir(); (p/'pending.json').touch()
+        self.assertEqual(m.run(self.paths, archived=True)['candidates'], 0)
+        self.assertTrue(self.output.exists())
 
     def test_draft_only(self):
         self.bind_draft(); draft = self.root/'drafts/file'; draft.chmod(0o644)

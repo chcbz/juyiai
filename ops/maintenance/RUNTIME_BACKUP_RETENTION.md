@@ -93,3 +93,11 @@ Metadata signatures are revalidated before retirement and each mutation chunk. D
 Runtime 1.3.141 沿用提交回执和适配器释放顺序，只跟踪本次进程从 `drafts/` 一级非隐藏文件捕获的来源。来源 fd、父目录、已发布文件的指纹只留在内存；不把沙箱路径或 BigInt 写入协议和检查点。只删除被最终清单选中的、不变的重复草稿，跳过嵌套、恢复时无法证明来源、变化、链接和 .keep。不会因为结果提交删除整个执行目录。`RESULT_COMMITTED/ARCHIVING` 不是后端 `markProjected`，后者也不等于计量已送达、用户已验收或允许删除正式成果。
 
 历史草稿补清是 `runtime_tool_copies.py --drafts` 独立显式模式，默认仍只看只读工具副本。执行需同时指定 `--drafts --apply-plan-sha256 <本轮草稿计划摘要>`。除原有 72 小时冷却期和版本 6 提交校验外，按最终成果 ID 找到 `native-call-*` DONE 日志，用原 `/outputs/<一级文件名>`、展示名和 MIME 重算 `artifact_stage` 请求摘要，核对 SNAPSHOTTED 响应、选中关系和正式成果字节。只接受唯一匹配；不保存草稿文件名明文到审计。此入口不清理未选中、旧版本、子目录、输入资料、计量和恢复检查点。
+
+### 已归档执行成果的 Runtime 本机副本（2026-12-16）
+
+`runtime_tool_copies.py --archived-outputs` 单独手动预检；复核后以同模式加 `--apply-plan-sha256 <本轮摘要>` 执行。需同目录 `runtime_archive_proof.py`，不挂定时、不进业务请求链，不给 Runtime 增加数据库权限。审计复用上述目录，`archiveProof` 是服务端绑定行的摘要，不是恢复点。先清只读工具副本和草稿，再处理本模式；本机成果已回收时，其他两种模式不会凭空推断其来源。
+
+* 只处理 `outputs/output_<64hex>`，不依据本机 ARCHIVING 或文件年龄推断完成。v6 本机命令、身份、提交清单、回执和选中成果逐项校验；本机证据、后端提交及投影均严格超过72小时。拒绝失败、取消、占用、链接、挂载、变更、未知/未确认计量；排除 RESPONSE_V2。非计量协议按 native/planner/provider 的发送证据核对持久化 ACK，不把 ACK 当作已定价或用户验收。
+* 后端只读查询要求同租户、客户端、所有者、执行、run、会话及代次的唯一资产投影，RESULT_COMMITTED、COMPLETE、COMMITTED 及完整结果清单一致。CONVERSATION 的 publication_state 不是该投影的完成凭证。按 FileSystemPersonalWorkspaceStorage 的所有者作用域重算 URI，逐级锚定 API 私有目录、核对权限、文件长度与实际 SHA-256；逐文件操作前再查并重算，异常停止。没有跨数据库和文件系统的原子事务，依赖已提交对象不可变，不与恢复、迁移或资产退役并行执行。
+* 只 unlink Runtime 本地重复字节。保留 API 原件、身份、命令、结果、所有回执、输入、scratch、未选中成果及整个执行目录。恢复以 `executeSkill` 的已提交 `resultManifest` 分支和 `validateCommittedSkillResult` 为准，不重新上传或运行模型。不能用该策略处理未提交的 `loadResult` 路径。定向测试见 `tests/test_runtime_tool_copies.py`。
