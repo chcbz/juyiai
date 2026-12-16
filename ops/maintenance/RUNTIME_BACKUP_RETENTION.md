@@ -101,3 +101,11 @@ Runtime 1.3.141 沿用提交回执和适配器释放顺序，只跟踪本次进�
 * 只处理 `outputs/output_<64hex>`，不依据本机 ARCHIVING 或文件年龄推断完成。v6 本机命令、身份、提交清单、回执和选中成果逐项校验；本机证据、后端提交及投影均严格超过72小时。拒绝失败、取消、占用、链接、挂载、变更、未知/未确认计量；排除 RESPONSE_V2。非计量协议按 native/planner/provider 的发送证据核对持久化 ACK，不把 ACK 当作已定价或用户验收。
 * 后端只读查询要求同租户、客户端、所有者、执行、run、会话及代次的唯一资产投影，RESULT_COMMITTED、COMPLETE、COMMITTED 及完整结果清单一致。CONVERSATION 的 publication_state 不是该投影的完成凭证。按 FileSystemPersonalWorkspaceStorage 的所有者作用域重算 URI，逐级锚定 API 私有目录、核对权限、文件长度与实际 SHA-256；逐文件操作前再查并重算，异常停止。没有跨数据库和文件系统的原子事务，依赖已提交对象不可变，不与恢复、迁移或资产退役并行执行。
 * 只 unlink Runtime 本地重复字节。保留 API 原件、身份、命令、结果、所有回执、输入、scratch、未选中成果及整个执行目录。恢复以 `executeSkill` 的已提交 `resultManifest` 分支和 `validateCommittedSkillResult` 为准，不重新上传或运行模型。不能用该策略处理未提交的 `loadResult` 路径。定向测试见 `tests/test_runtime_tool_copies.py`。
+
+### 技能包内容去重隔离验证（2026-12-16，未切换生产）
+
+`runtime_skill_objects.py` 是离线只读源、单写者、临时目录内的恢复验证库，不是新发布器或正式备份格式。仅允许在本机 root 私有的一次性任务目录运行；工具不登记恢复点、不删除线上包、不将对象目录暴露给 Agent，也不自动接入 TTL 或 Runtime。`capture(paths, repo)` 需要一个不存在的目标；验证 v3 journal、scope、安装编号、独立 marker 和包树摘要，按 SHA-256 写单链接只读对象，marker 独立保存在索引里。没有返回 indexSha256 的半成品不可消费。不要从待恢复库自身读取可信 pin。
+
+`materialize(paths, repo, pin, scope, key, destination)` 只用于在新的隔离路径还原整包。显式指定已核对的 scope 与十六进制安装键，逐对象检查、复制，重算 marker 与树摘要，完成后才移入目标。调用方应保持工作目录独占；使用完销毁本次临时目录。保留内容、文件与目录模式、空目录和安装标记，不具备原 ACL、扩展属性、inode、时间戳或主机完整恢复能力。不能直接用于线上授权或生产切换。
+
+线上接入前还需要解决历史安装的精确版本执行、发现视图生成、并发还原和原版本回滚。当前 Runtime 在 `_verifiedInstallation` 直接读取实体目录，并将独立包目录只读挂入执行沙箱，不能直接删掉非当前版本或用链接替代。若只对冷版本做试点，需保留在途、固定版本引用和管理恢复路径，按实际引用而非版本年龄判断。独立测试：`tests/test_runtime_skill_objects.py`。
