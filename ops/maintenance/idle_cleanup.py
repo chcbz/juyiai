@@ -59,6 +59,7 @@ def main():
           file=sys.stderr, flush=True)
     if not allowed:
         return 0
+    os.environ['CYF_IDLE_ADMITTED'] = '1'
     os.execv('/bin/bash', ['/bin/bash', '/home/isp/bin/clear_disk.sh', 'clean'])
 
 if __name__ == '__main__':

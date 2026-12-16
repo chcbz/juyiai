@@ -567,6 +567,14 @@ run_runtime_backups() {
   /usr/bin/python3 -I -B "$BACKUP_TTL_CLEANUP" "${args[@]}"
 }
 
+run_skill_compact() {
+  # Only the idle maintenance service may schedule a switch; plan is read-only.
+  if [[ "$1" == prepare ]]; then
+    [[ "${CYF_IDLE_ADMITTED:-}" == 1 ]] || return 0
+  fi
+  /usr/bin/python3 -I -B /usr/local/libexec/cyf/runtime_skill_compact.py "$1"
+}
+
 run_tasks_ttl() {
   local mode="$1"
   [[ -r "$TASKS_TTL_CLEANUP" ]] || { echo 'Missing task-tree 72h cleanup helper' >&2; return 1; }
@@ -587,6 +595,7 @@ main() {
       snapshot_active_paths
       echo
       echo '== Task trees: 72h since last update (status/use-independent) =='
+      run_skill_compact plan || echo 'WARNING: skill retention plan unavailable.' >&2
       run_tasks_ttl plan || echo 'WARNING: task TTL plan failed/deferred.' >&2
       echo '== All backup copies: 24-hour expiry plan =='
       run_runtime_backups plan || echo 'WARNING: 24-hour backup plan stopped safely.' >&2
@@ -634,6 +643,7 @@ main() {
       echo '== Finished release history (no age/newest exemption) =='
       if ! run_release_history clean; then stage_failed=1; echo 'WARNING: release history stopped safely.' >&2; fi
       echo '== Task trees: 72h since last update (status/use-independent) =='
+      if ! run_skill_compact prepare; then stage_failed=1; echo 'WARNING: skill retention plan deferred.' >&2; fi
       if ! run_tasks_ttl clean; then stage_failed=1; echo 'WARNING: task TTL cleanup failed/deferred; inspect logs.' >&2; fi
       if ! needs_cleanup; then
         echo 'Free-space trigger is not met; no generic temporary cleanup is needed.'

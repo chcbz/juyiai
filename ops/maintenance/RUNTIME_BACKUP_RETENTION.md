@@ -113,3 +113,11 @@ Runtime 1.3.142（候选 `8eb4980`）支持按安装 ID 恢复历史实体包，
 代码部署与存量迁移是两项操作。离线 `capture` 仍要求所有源目录存在，不能在已有冷包缺失实体时直接重建或覆盖库。切换前应排除当前、未决管理操作、固定绑定与在途引用；锁住管理写入仍不能阻止无锁读者访问旧路径，需独立停写/停读窗口和可恢复备份。旧程序不认识此索引，切换到不具备恢复能力的程序前必须全部物化并逐包复核。仅支持前向修复的发布不因此变为可回滚。定向测试：`tests/test_runtime_skill_objects.py` 和 Runtime `test/skill-install-manager.test.mjs`。
 
 2026-12-16 首次生产切换：在主机及 Runtime 发布锁内，复核无在途业务、未决命令和相关固定绑定后停止 Runtime，按两个独立作用域先发布 `retained-v1` 再将 13 个已校验的旧包同盘移入 24 小时备份。六份 journal 保持不变，重启六通道就绪，29 个当前包与视图核验通过；从线上对象库复制至隔离目录，逐一按安装 ID 恢复 13/13，与原件内容和模式相同。存量占用从 190.51 MiB 降至 36.79 MiB，差额不等于立即释放的根盘空间。备份到期后需等实际清理，旧包再次使用会重新占用空间。此次是状态维护，不改原安装记录；重启后的进程以实时 systemd 和心跳为准。审计：`/home/isp/baks/host-cleanup/retained-20261216-8eb4980/`。不要将仍要求所有实体包存在的旧 `capture` 用作线上完整性巡检。
+
+### 2026-12-16 新增历史安装自动去重（不是定时重启）
+
+- 主机夜间闲时入口 `idle_cleanup.py` 准入后，`clear_disk.host.sh` 的 `run_skill_compact prepare` 继承主机锁 9 并非阻塞获取 Runtime 发布锁。`runtime_skill_compact.py plan` 单独只读；prepare 在任务区隔离复制候选并调用 `runtime_skill_proof.mjs`，用已安装的 Runtime 按 ID 还原并比对字节和权限。只保存作用域、摘要、安装键和预计收益到 `baks/host-cleanup/runtime-skill-compact/pending.json`，不修改在线技能目录。无新增 cron，无在线服务停止权限。
+- 只考虑已确认、结果与回执相关联的 UPGRADE/ACTIVATE 被替换源，排除当前（含禁用）、未决、已索引或重新物化的包、管理表/未终态执行及工具草稿/发布引用。只计算存在相同非空对象且预计净收益为正的集合；同 Agent 内复用，不共享 inode，不以索引授予权限。仅用于新增历史实体，不负责升级交换视图的独立补清。
+- `skill-compact-stop.conf` 安装到统一 Runtime 的 `50-skill-compact.conf`。只有服务原本就正常停止，systemd stop-post 主进程已退出、仅剩本控制进程、两把锁可用、计划在 72 小时内、发布记录/程序/日志/对象/在途检查复核通过才执行。发布持锁、系统关机 MySQL 不可用、崩溃、到期、无计划时不会强制切换。不是每晚必定释放空间；服务长时间不停止时继续保留实体包。辅助动作 10 秒预算，失败不阻止服务启动。
+- 先持久化对象，再原子发布保留旧条目的完整索引，最后逐包同盘移至 `baks/cyf-agent-runtime-v1/*-retained-*` 里保存 24 小时；部分中断仍有原包或已发布索引，已索引实体不自动二次移走。备份到期后由原闲时任务处理。不自动回退索引；停用时先撤销 drop-in 并 daemon-reload，保留已发布对象与索引和兼容的 Runtime。
+- 定向测试：`tests/test_runtime_skill_compact.py`、`tests/test_unified_cleanup.py`、`tests/test_idle_cleanup.py`。独立 systemd 单元使用两份隔离作用域演练，不是线上业务切换；证据 `baks/host-cleanup/skill-compact-20261216/`。

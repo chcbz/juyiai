@@ -7,10 +7,10 @@ import tempfile
 import unittest
 
 class UnifiedCleanupTests(unittest.TestCase):
-    def invoke(self, low=False, fail=False):
+    def invoke(self, low=False, fail=False, drift=False):
         with tempfile.TemporaryDirectory(prefix='unified-cleanup-test-') as directory:
             calls = Path(directory) / 'calls'
-            env = dict(os.environ, CYF_TEST_DIR=directory, CYF_TEST_LOW=str(int(low)), CYF_TEST_FAIL=str(int(fail)))
+            env = dict(os.environ, CYF_TEST_DIR=directory, CYF_TEST_LOW=str(int(low)), CYF_TEST_FAIL=str(int(fail)), CYF_TEST_DRIFT=str(int(drift)))
             shell = r'''
 source /home/isp/bin/clear_disk.sh check
 MODE=clean
@@ -22,11 +22,13 @@ free_bytes() { echo 17179869184; }
 needs_cleanup() { [[ "$CYF_TEST_LOW" == 1 ]]; }
 recovery_reached() { return 1; }
 record() { echo "$1" >> "$CYF_TEST_DIR/calls"; }
+check_state_layout() { [[ "$CYF_TEST_DRIFT" == 0 ]]; }
 run_flow() { record flow; [[ "$CYF_TEST_FAIL" == 0 ]]; }
 run_runtime_backups() { record backups; }
 run_rebuildables() { record "artifacts:$*"; }
 run_deployed_transports() { record transports; }
 run_release_history() { record history; }
+run_skill_compact() { record "skills:$*"; }
 run_tasks_ttl() { record tasks; }
 clean_basic_caches() { record preserve-caches; }
 run_releases() { record release-payloads; }
@@ -41,7 +43,7 @@ main
     def test_healthy_disk_still_runs_all_retention(self):
         rc, calls = self.invoke()
         self.assertEqual(rc, 0)
-        self.assertEqual(calls, ['flow','backups','artifacts:clean --artifacts-only','transports','history','tasks'])
+        self.assertEqual(calls, ['flow','backups','artifacts:clean --artifacts-only','transports','history','skills:prepare','tasks'])
 
     def test_pressure_stages_share_same_entry(self):
         rc, calls = self.invoke(low=True)
@@ -53,6 +55,11 @@ main
         self.assertEqual(rc, 4)
         self.assertIn('backups', calls)
         self.assertIn('tasks', calls)
+
+    def test_layout_drift_is_reported_without_skipping_planning(self):
+        rc, calls = self.invoke(drift=True)
+        self.assertEqual(rc, 4)
+        self.assertIn('skills:prepare', calls)
 
     def test_single_installed_schedule(self):
         entries=[]
