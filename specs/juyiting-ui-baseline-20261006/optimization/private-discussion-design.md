@@ -365,3 +365,11 @@ Chromium 桌面 1200×844、手机视口 390×844，每端串行执行 R1–R10�
 
 - 更正 §10.3 的进度：现有会话根以 `subject:TOOL_DRAFT:<code>` 分组，目标好汉仍独立校验；不增加表。首批文本采用 `/chat/private/context` POST 受理、GET 查询，不使用 §4.1 拟议 SSE。未开启时不显示关联操作；已进入受限模式不能降级普通发送。只讨论不写，预览后可选本人直接保存或请好汉按明确简介修改；后者不再调用作者写接口。只按同主体、同人、同码、同请求和代次读取结果，不以回复文字证明成功，另读作者草稿核对升版及实际内容。
 - API `7d89285cb6c91824657f5619daa4c468d49bce45` / `df758cd130b4c8c8ac4c950de5eeebebaa7e3e98`，SSH `cyf-pmc1216-api04` 173 通过、0 跳过。Web `ae5c1c223ad4e7925d22e2427d145f23380856aa` / `640256b3dce7079d8c0402513136805b9cb76791`，SSH `cyf-pm-c1216-w2` 构建通过。制品在 worker 核对摘要，回传证据而非安装包，见 §10.2 同目录 `api04.log`、`cyf-pmc1216-api04/{tests,worker-result}.json`、`w2.log`、`w2/result.json`。未安装，未启用，未执行收费消息。上线前仍须核验真实 Runtime、关联历史和未读定位、超时恢复及安装空间。生产仍为 §10.2。
+
+### 10.5 12 月 16 日 17:10 北京时间生产复验（覆盖 §10.4 版本，限定改稿开关仍关闭）
+
+- Web 1.16.170，`cyf-pm-c1216-w3`，`517b9ad14c2b18c5ccbed9901872e9515162648d` / `5ffe089b8051d4cbbdad3fb372e92390b0acfd3e`，包 SHA-256 `abb745cf82704b46427135915431b6c6b7ab4c5c2cf2fe19b01f8d02831a9f40`。SSH 212.39 秒含回传，266 通过、0 失败、2 待执行。LOCAL 安装变化 38 文件，在线检查 273，现场 630 文件与清单摘要相符。收起再展开同一话头保留编辑预览，切换身份及撤权不沿用预览。
+- API 1.1.98-SNAPSHOT，`cyf-pmc1216-api05`，`ee839e886b8374e1f89b0e0166f37bfe91002467` / `07b2092e9112b59466cec0da6178a9790f9bf2e9`，JAR SHA-256 `3a7577de57142d6ff2091fd1b6f2b8b0c879241e8e72af9d5a9e095a47f61bd8`。SSH 278.78 秒含回传，173 通过、0 跳过。按消息 ID 和精确归属查历史回复，不再受最近 200 条限制。校验既有两张通用表，未执行 DDL。LOCAL 前代备份核对通过，健康 UP、制品 MATCH。Runtime 未换版。
+- 沿 §10.2 回归目录与测试账号。Web 安装后、API 安装后分别新建一个独立想法，验证收起再展开保留手改内容、并发第 2 版未被覆盖、原地核对后第 3 版、显式仅补入第 4 版、作者读回及删除刷新。API 刚恢复首次探测未发现就绪的工具制作技能而超时；待 6 路注册就绪后，正式站桌面与窄屏复验通过，浏览器校验资源各 26、20。`privateInbox=true`、`privateDraft=false`；空指令探针首次误用字符串协议版本被拒，改用公共信封数字 1 后确认 404 `DRAFT_UNAVAILABLE`、no-store，无模型执行。
+- 限定模式在模拟 HTTP、实际 Vue + Chromium 390/1200 测过：未知受理结果先查，未查到仅手动按原请求体、原幂等键重试；讨论不写入，委托后按实际版本和简介回读。**不等于生产已开放委托改稿**。现有工具制作技能要求先查 capabilities 和完整三文件，与仅按码读取、修改想法简介的受限合同尚未对齐。跨刷新话头恢复、关联未读定位和真实 Agent 回执仍待验收。未发送付费消息，未开启手机浮层，非 FULL。
+- 临时证据同 §10.2 任务目录：`w3.log`、`ui3.log`、`uitest3/`、`api05.log`、`cyf-pmc1216-api05/{worker-result,tests}.json`、`live3/{pins,pins05,install.log,post.log,hashes.log,production.log,api-install.log,api-post.log,reconnected.log,api-ready.log,api-draft.log,gate.log,gate2.log}`。其中 `api-post.log`、`gate.log` 是初次失败记录，不计为通过。
