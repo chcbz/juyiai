@@ -91,3 +91,5 @@ Metadata signatures are revalidated before retirement and each mutation chunk. D
 `runtime_skill_stages.py` 是独立的运维补清入口，依赖同目录的 `runtime_tool_copies.py`、`runtime_backup_cleanup.py`，不在启动、事项或技能安装的关键路径运行。无参仅计划；审查后 `--apply-plan-sha256 <计划摘要>` 在主机及 Runtime 发布锁内重新发现、核实并逐个回收。只认 v3 管理日志绑定且已收到 ACCEPTED 的 UPGRADE/ACTIVATE 交换旧视图；要求当前启用视图、旧安装包、交换源 inode、标记和目录树摘要吻合。禁用、卸载、不确定、缺回执、占用、.keep、挂载、链接和变化文件不处理。只逐个解除已核验的文件名，再移除空目录；中断时保留审计及残余，不按目录名强删。审计 `baks/host-cleanup/runtime-skill-stages/audit.jsonl`，不改管理日志，绝不以暂存目录存在与否替代安装事实。隔离测试：`tests/test_runtime_skill_stages.py`。
 
 Runtime 1.3.141 沿用提交回执和适配器释放顺序，只跟踪本次进程从 `drafts/` 一级非隐藏文件捕获的来源。来源 fd、父目录、已发布文件的指纹只留在内存；不把沙箱路径或 BigInt 写入协议和检查点。只删除被最终清单选中的、不变的重复草稿，跳过嵌套、恢复时无法证明来源、变化、链接和 .keep。不会因为结果提交删除整个执行目录。`RESULT_COMMITTED/ARCHIVING` 不是后端 `markProjected`，后者也不等于计量已送达、用户已验收或允许删除正式成果。
+
+历史草稿补清是 `runtime_tool_copies.py --drafts` 独立显式模式，默认仍只看只读工具副本。执行需同时指定 `--drafts --apply-plan-sha256 <本轮草稿计划摘要>`。除原有 72 小时冷却期和版本 6 提交校验外，按最终成果 ID 找到 `native-call-*` DONE 日志，用原 `/outputs/<一级文件名>`、展示名和 MIME 重算 `artifact_stage` 请求摘要，核对 SNAPSHOTTED 响应、选中关系和正式成果字节。只接受唯一匹配；不保存草稿文件名明文到审计。此入口不清理未选中、旧版本、子目录、输入资料、计量和恢复检查点。

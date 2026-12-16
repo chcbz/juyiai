@@ -50,10 +50,30 @@ class Copies(unittest.TestCase):
         a = dict(outputId=name, byteLength=3, sha256=m.sha(b'abc'))
         result = dict(data=None, inputReceipts=[], effectDependencies=[], artifacts=[a])
         digest = m.sha(m.canonical(dict(result, schemaVersion=2)))
-        a.update(byteLength='3', contentMimeType='text/plain')
+        a.update(byteLength='3', contentMimeType='text/plain', displayName='output.txt')
         local = write('result', dict(base, result=result))
         write('receipt', dict(base, state='RESULT_COMMITTED', phase='ARCHIVING', localResultDigest=local,
                               manifestId='manifest_'+digest, resultDigest=digest))
+
+    def bind_draft(self, filename='file'):
+        a = json.loads((self.root/'result.json').read_bytes())['result']['artifacts'][0]
+        args = dict(path='/outputs/'+filename, displayName=a['displayName'], mediaTypeHint=a['contentMimeType'])
+        call = dict(phase='DONE', requestSha256=m.sha(m.canonical(dict(tool='artifact_stage', arguments=args))),
+                    reply=dict(a, artifactRef=a['outputId'], state='SNAPSHOTTED'))
+        p = self.root/('native-call-'+a['outputId'][7:]+'.json'); p.write_bytes(m.canonical(call)); p.chmod(0o600)
+
+    def test_draft_only(self):
+        self.bind_draft(); draft = self.root/'drafts/file'; draft.chmod(0o644)
+        other = draft.with_name('other'); other.write_bytes(b'abc')
+        plan = m.run(self.paths, drafts=True); self.assertEqual(plan['candidates'], 1)
+        self.assertEqual(m.run(self.paths, plan['planSha256'], drafts=True)['removed'], 1)
+        self.assertFalse(draft.exists()); self.assertTrue(other.exists()); self.assertTrue(self.copy.exists())
+        self.assertEqual(self.output.read_bytes(), b'abc'); self.assertNotIn('/drafts/file', m.AUDIT.read_text())
+
+    def test_draft_wrong_binding(self):
+        self.bind_draft('different'); self.assertEqual(m.run(self.paths, drafts=True)['candidates'], 0)
+        self.bind_draft(); (self.root/'drafts/file').write_bytes(b'xyz')
+        self.assertEqual(m.run(self.paths, drafts=True)['candidates'], 0)
 
     def test_apply_only_copy_and_idempotent(self):
         files = {p:p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
