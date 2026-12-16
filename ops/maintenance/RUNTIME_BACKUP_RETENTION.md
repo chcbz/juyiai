@@ -85,3 +85,9 @@ Metadata signatures are revalidated before retirement and each mutation chunk. D
 `runtime_tool_copies.py` 是 Runtime 1.3.140 新执行即时回收之外的手工补清入口，不接入备份 TTL，不递归删除执行目录。只处理固定本机/托管 `skill-runs` 下的 `inputs/.tool-results/output_<sha>`。无参只读；逐项核实后用 `--apply-plan-sha256 <此次计划摘要>` 复算、匹配、再执行。使用主机→Runtime 发布锁，不停服；审计位于 `/home/isp/baks/host-cleanup/runtime-tool-copies/audit.jsonl`。遇到异常中止后重新预检，不复用旧摘要。
 
 目标限于该执行已提交结果选中的同名副本；身份、命令、快照、结果、回执、正式输出和副本均须严格超过 72 小时。校验本地清单 SHA 和提交协议 V2 摘要，双文件长度及内容 SHA 相符，排除 pending/失败、占用、链接、挂载、.keep 和变化文件。未知格式或不能精确复算的 JSON 保留。提交不等于用户验收，不删除输入、草稿、正式输出、计量、会话和回执。该 72 小时是副本冷却期，不授权将任务区 TTL 套用到 Runtime state。
+
+### 2026-12-16：技能升级交换和原生草稿
+
+`runtime_skill_stages.py` 是独立的运维补清入口，依赖同目录的 `runtime_tool_copies.py`、`runtime_backup_cleanup.py`，不在启动、事项或技能安装的关键路径运行。无参仅计划；审查后 `--apply-plan-sha256 <计划摘要>` 在主机及 Runtime 发布锁内重新发现、核实并逐个回收。只认 v3 管理日志绑定且已收到 ACCEPTED 的 UPGRADE/ACTIVATE 交换旧视图；要求当前启用视图、旧安装包、交换源 inode、标记和目录树摘要吻合。禁用、卸载、不确定、缺回执、占用、.keep、挂载、链接和变化文件不处理。只逐个解除已核验的文件名，再移除空目录；中断时保留审计及残余，不按目录名强删。审计 `baks/host-cleanup/runtime-skill-stages/audit.jsonl`，不改管理日志，绝不以暂存目录存在与否替代安装事实。隔离测试：`tests/test_runtime_skill_stages.py`。
+
+Runtime 1.3.141 沿用提交回执和适配器释放顺序，只跟踪本次进程从 `drafts/` 一级非隐藏文件捕获的来源。来源 fd、父目录、已发布文件的指纹只留在内存；不把沙箱路径或 BigInt 写入协议和检查点。只删除被最终清单选中的、不变的重复草稿，跳过嵌套、恢复时无法证明来源、变化、链接和 .keep。不会因为结果提交删除整个执行目录。`RESULT_COMMITTED/ARCHIVING` 不是后端 `markProjected`，后者也不等于计量已送达、用户已验收或允许删除正式成果。
