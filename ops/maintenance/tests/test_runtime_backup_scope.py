@@ -215,6 +215,34 @@ class ScopeTests(unittest.TestCase):
         self.assertFalse((self.base/'state-scope.json').exists())
         self.assertTrue((self.home/'auth.json').exists())
 
+    def test_xz_roundtrip_keeps_independent_inodes_and_distinct_same_size_bytes(self):
+        data = os.urandom(1048576)
+        for name in ['a', 'b', 'c', 'd']:
+            path = self.root / name / 'payload'
+            path.parent.mkdir(); path.write_bytes(data if name != 'd' else os.urandom(len(data)))
+            (path.parent / 'untouched').write_bytes(os.urandom(550000))
+        archive = self.base / 'state.tar.xz'
+        with (self.base / 'log').open('wb') as log:
+            result = m.write_state_archive(archive, [self.root], log)
+        self.assertLess(result['archiveBytes'], result['includedRegularBytes'] - 1048576)
+        dest = self.base / 'restore'; dest.mkdir()
+        subprocess.run(['tar', '--delay-directory-restore', '-xJf', archive, '-C', dest], check=True)
+        restored = dest / str(self.root).lstrip('/')
+        for path in self.root.rglob('*'):
+            if path.is_file():
+                copy = restored / path.relative_to(self.root)
+                self.assertEqual(copy.read_bytes(), path.read_bytes())
+                self.assertEqual(copy.stat().st_nlink, 1)
+        (restored / 'a/payload').write_bytes(b'changed')
+        self.assertEqual((restored / 'b/payload').read_bytes(), data)
+
+    def test_xz_disk_reserve_refuses_before_archive(self):
+        with patch.object(m.shutil, 'disk_usage') as usage:
+            usage.return_value.free = 512 * 1048576
+            with self.assertRaisesRegex(ValueError, 'INSUFFICIENT_SPACE'):
+                m.write_state_archive(self.base / 'state.tar.xz', [self.root], io.BytesIO())
+        self.assertFalse((self.base / 'state.tar.xz').exists())
+
     def test_backup_cannot_live_inside_source(self):
         with self.assertRaisesRegex(ValueError,'INSIDE_SOURCE'):
             m.write_state_archive(self.root/'state.tar',[self.root],io.BytesIO())
@@ -234,7 +262,7 @@ class StateEntryTests(unittest.TestCase):
         self.paths.root_device=self.base.stat().st_dev
         self.paths.mountinfo=Path('/proc/self/mountinfo'); self.paths._mount_text=None; self.paths._mounts=[]
         self.paths.base.mkdir()
-        self.batch = self.paths.base/'20261109-new'; self.batch.mkdir()
+        self.batch = self.paths.base/'20261109-new'; self.batch.mkdir(mode=0o700)
         for path in (self.paths.lock,self.paths.release_lock,self.paths.current): path.write_text('{}'); path.chmod(0o600)
         self.root = self.base/'state'; self.root.mkdir(); (self.root/'auth.json').write_text('fixture')
         self.signature = self.entry.safe.signature(self.paths.current.lstat())
@@ -255,6 +283,25 @@ class StateEntryTests(unittest.TestCase):
     def usage(self,*args):
         from types import SimpleNamespace
         return SimpleNamespace(used=lambda path:self.used)
+
+    def test_xz_state_backup_copies_exact_binding_and_rejects_reuse(self):
+        import hashlib
+        result = self.entry.run_state(self.paths, 'backup-state-xz', self.batch)
+        archive = self.batch / 'state.tar.xz'
+        self.assertEqual(str(archive), result['archive'])
+        copy = self.batch / 'release-records/current.json'
+        self.assertEqual(copy.read_bytes(), self.paths.current.read_bytes())
+        receipt = json.loads((self.batch / 'state-scope.json').read_text())
+        self.assertEqual(receipt['releaseBinding']['currentRecordSha256'], hashlib.sha256(copy.read_bytes()).hexdigest())
+        with self.assertRaisesRegex(self.entry.Unsafe, 'immutable'):
+            self.entry.run_state(self.paths, 'backup-state', self.batch)
+
+    def test_writer_resumed_before_receipt_blocks_confirmation(self):
+        original = self.usage
+        with patch.object(self.entry.safe.proc, 'snapshot', side_effect=[original(), original(), type('Busy', (), {'used': lambda self, p: True})()]):
+            with self.assertRaisesRegex(self.entry.Unsafe, 'in use'):
+                self.entry.run_state(self.paths, 'backup-state-xz', self.batch)
+        self.assertFalse((self.batch / 'state-scope.json').exists())
 
     def test_active_service_refused_without_backup(self):
         self.states['ActiveState']=b'active'; self.states['MainPID']=b'123'

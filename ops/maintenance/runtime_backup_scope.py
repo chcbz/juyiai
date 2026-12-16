@@ -5,7 +5,10 @@ Codex diagnostic logs and clean plugin-cache worktrees are excluded. Git history
 and recovery metadata remain included. Requests/conversations/SQLite state, locks,
 authorization and task bindings remain included. Caller owns quiescing writers.
 """
+from collections import Counter
 import hashlib
+import resource
+import shutil
 import json
 import os
 from pathlib import Path
@@ -149,16 +152,39 @@ def summary(snapshot):
     return result
 
 
-def write_state_archive(destination, roots, log, release_binding=None):
+def archive_rows(snapshot, compact):
+    # Adjacent same-size large files can reuse the XZ dictionary. No hash-based
+    # omission, no shared inode on restore, and no change to the actual plan.
+    rows = snapshot['included']
+    if not compact:
+        return rows
+    def size(row):
+        sig = row['signature']
+        return sig[5] if stat.S_ISREG(sig[2]) and 524288 <= sig[5] < 23 * 1048576 else 0
+    counts = Counter(map(size, rows))
+    return sorted(rows, key=lambda r: size(r) if counts[size(r)] > 1 else 0)
+
+
+def archive_limit(destination):
+    # Keep the release safety margin even for incompressible source data.
+    limit = shutil.disk_usage(str(destination.parent)).free - 512 * 1048576
+    if limit <= 0:
+        raise ValueError('STATE_BACKUP_INSUFFICIENT_SPACE')
+    def apply():
+        soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (limit if soft == resource.RLIM_INFINITY else min(limit, soft), hard))
+    return apply
+
+
+def write_state_archive(destination, roots, log, release_binding=None, before_receipt=None):
     """Use from the stopped, release-locked installer, BEFORE program switch.
 
-    Keep the caller's existing tar/tar.gz format: savings come from selecting
-    fewer members, never recompressing old backups. No
+    Keep tar/tar.gz unchanged; opt-in tar.xz groups similar-size members. No
     automatic restore; a later state rollback needs compatibility assessment.
     Explicit member list prevents tar re-including omitted descendants.
     """
     destination = Path(destination)
-    if destination.name not in ('state.tar', 'state.tar.gz') or destination.exists() or destination.is_symlink():
+    if destination.name not in ('state.tar', 'state.tar.gz', 'state.tar.xz') or destination.exists() or destination.is_symlink():
         raise ValueError('NEW_STATE_ARCHIVE_REQUIRED')
     for path in [destination.parent] + [Path(p) for p in roots]:
         if subprocess.check_output(['stat', '-f', '-c', '%T', str(path)]).decode().strip() in ('tmpfs', 'ramfs'):
@@ -168,16 +194,20 @@ def write_state_archive(destination, roots, log, release_binding=None):
         raise ValueError('BACKUP_DESTINATION_INSIDE_SOURCE')
     receipt = destination.with_name('state-scope.json')
     if receipt.exists() or receipt.is_symlink(): raise ValueError('STATE_SCOPE_RECEIPT_EXISTS')
-    names = b''.join(os.fsencode(row['path'].lstrip('/')) + b'\0' for row in snapshot['included'])
+    compact = destination.name == 'state.tar.xz'
+    names = b''.join(os.fsencode(row['path'].lstrip('/')) + b'\0' for row in archive_rows(snapshot, compact))
     try:
         compression = ['-I', 'gzip -1'] if destination.name.endswith('.gz') else []
+        if compact:
+            compression = ['-I', 'xz -T1 --lzma2=preset=0,dict=24MiB']
+        options = {'preexec_fn': archive_limit(destination)} if compact else {}
         with destination.open('xb') as stream:
             os.chmod(str(destination), 0o600)
             subprocess.run(['tar', '--format=pax', '--acls', '--xattrs', '--sparse', '--no-recursion', '--null',
                             '--verbatim-files-from'] + compression + ['-cf', '-', '-C', '/', '-T', '-'],
-                           input=names, stdout=stream, stderr=log, check=True)
+                           input=names, stdout=stream, stderr=log, check=True, **options)
             stream.flush(); os.fsync(stream.fileno())
-        subprocess.run(['tar', '--acls', '--xattrs', '--compare'] + (['-z'] if compression else []) + ['-f', str(destination), '-C', '/'],
+        subprocess.run(['tar', '--acls', '--xattrs', '--compare'] + (['-J'] if compact else ['-z'] if compression else []) + ['-f', str(destination), '-C', '/'],
                        stdout=log, stderr=log, check=True)
         if snapshot != plan(roots): raise ValueError('STATE_CHANGED_DURING_BACKUP')
         digest = hashlib.sha256()
@@ -190,6 +220,8 @@ def write_state_archive(destination, roots, log, release_binding=None):
         # The archive SHA binds its full self-describing member list; don't
         # duplicate all per-file stat records in every backup's receipt.
         # Existing batch evidence, not a global registry. Never contains file data.
+        if before_receipt is not None:
+            before_receipt()
         with receipt.open('x') as stream:
             os.chmod(str(receipt), 0o600)
             json.dump(snapshot, stream, indent=2); stream.write('\n'); stream.flush(); os.fsync(stream.fileno())

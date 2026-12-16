@@ -73,6 +73,25 @@ class Tests(unittest.TestCase):
     def test_grace_period(self):
         self.now = time.time(); self.assertFalse(self.collect()[0])
 
+    def test_channel_verified_only_for_state_backup_and_requires_manifest(self):
+        import hashlib
+        manifest = self.p.current.with_name('current.manifest.json')
+        manifest.write_bytes(b'fixture')
+        data = dict(status='installed-channel-verified', backup=str(self.bs[2]),
+                    sourceCommit='a'*40, pid=123, unit='cyf-agent-runtime-v1@unified.service',
+                    channelVerification=dict(pid=123, readyAgents=['agent']),
+                    artifactManifestSha256=hashlib.sha256(manifest.read_bytes()).hexdigest())
+        self.p.current.write_text(json.dumps(data))
+        self.assertEqual(m.read_current(self.p, state_backup=True)[0], self.bs[2])
+        self.assertRaises(m.Unsafe, m.read_current, self.p)
+        data['channelVerification']['pid'] = 456
+        self.p.current.write_text(json.dumps(data))
+        self.assertRaises(m.Unsafe, m.read_current, self.p, True)
+        data['channelVerification']['pid'] = 123
+        self.p.current.write_text(json.dumps(data))
+        manifest.write_bytes(b'changed')
+        self.assertRaises(m.Unsafe, m.read_current, self.p, True)
+
     def test_unknown_status_fails_closed(self):
         self.pin(self.bs[2], 'pending'); self.assertRaises(m.Unsafe, self.collect)
 

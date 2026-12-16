@@ -73,3 +73,9 @@ Legacy RECOVERY.md/current.json remains supported unchanged. New batches require
 Metadata signatures are revalidated before retirement and each mutation chunk. Durable intent includes layoutProof so interrupted removal can resume after state archive unlink only with unchanged protected metadata, original batch identity and prior archive digest/size proof. Missing/unsafe current pin stops the stage. Newest-two, current pin, age/occupancy/keep/mount guards, original locks and complete within-one-old-program hardlink closure remain required. No exceptions for links shared across batches or into the live app, including hardlinked symlinks.
 
 69 isolated tests cover legacy and new layouts, binding/digest/byte/race failures, protection, payload-only deletion, internal vs external links, and interrupted retirement. Actual host preflight found nine batches sharing a lib64 symlink inode with the live app (10 links). Therefore no production payload cleanup was executed. Do not chmod, break links or selectively remove state archives to evade batch validation. Evidence: /home/isp/baks/host-cleanup/runtime-format-repair-20261117T0912/.
+
+## 2026-12-16 独立状态归档（显式，非定时）
+
+现行备份保存期按根 AGENTS 24 小时策略执行，以上旧保留例外不再作为定时入口。新增 `runtime_backup_cleanup.py backup-state-xz --batch <全新空批次>`，批次是 `/home/isp/baks/cyf-agent-runtime-v1/YYYYMMDD-<名称>` 下的 root:root 0700 实体目录。继续要求原锁及 Owner 已经停服、无写入者，不启动/停止服务、不把在线扫描当作一致性恢复点。仅独立备份支持读取已核验的 installed-channel-verified 现场记录，核对实体清单 SHA、启动 PID 和通道证明；不放宽清理或恢复入口的当前版本保护。保存对应 `release-records/current.json` 并绑定摘要。成功退出与 `state-scope.json` 均需要留存，失败残留禁止重用或视作恢复点。
+
+选择范围与原归档相同；XZ 按文件大小聚集大文件，单线程、24 MiB 字典，仅利用压缩窗口，不改变现用包、不把相同文件改成硬链接、不丢弃成员。压缩子进程文件大小上限按归档开始时可用空间减 512 MiB 与现有软限制取小，不能保证其他写入者不占空间。旧 tar/gzip 仍可读，迁移发布不自动改用 XZ。还原演练先核验批次归档及对应记录 SHA，再在隔离空磁盘目录中用 `tar --acls --xattrs --delay-directory-restore -xJf <绝对归档路径> -C <隔离目录>` 验证。禁止直接覆盖生产状态。此归档不包含独立数据库备份，也不等同异机容灾。

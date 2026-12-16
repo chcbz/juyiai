@@ -27,7 +27,8 @@ def module(name, path):
 
 safe = module('runtime_cache_safety', '/usr/local/libexec/cyf/rebuildable_cache_cleanup.py')
 Unsafe = safe.Unsafe
-PAYLOADS = ('state.tar', 'state.tar.gz', 'old-program.tar.gz')
+STATE_ARCHIVES = ('state.tar', 'state.tar.gz', 'state.tar.xz')
+PAYLOADS = STATE_ARCHIVES + ('old-program.tar.gz',)
 MAX_FILES = 100000
 
 
@@ -54,7 +55,19 @@ def directory(paths, p, runtime_record=False):
     return p.stat()
 
 
-def read_current(paths):
+def verify_channel_record(data):
+    proof = data.get('channelVerification')
+    if (data.get('unit') != 'cyf-agent-runtime-v1@unified.service'
+            or not isinstance(proof, dict) or type(data.get('pid')) is not int or data['pid'] <= 0
+            or proof.get('pid') != data['pid'] or not isinstance(proof.get('readyAgents'), list)
+            or not proof['readyAgents'] or not all(isinstance(a, str) and a for a in proof['readyAgents'])
+            or not re.fullmatch('[a-f0-9]{40}|[a-f0-9]{64}', str(data.get('sourceCommit', '')))):
+        raise Unsafe('missing Runtime channel verification')
+    if not re.fullmatch('[a-f0-9]{64}', str(data.get('artifactManifestSha256', ''))):
+        raise Unsafe('missing Runtime manifest digest')
+
+
+def read_current(paths, state_backup=False):
     directory(paths, paths.current.parent, runtime_record=True)
     ancestors = [(d, d.lstat().st_dev, d.lstat().st_ino) for d in paths.current.parents]
     st = safe.regular(paths.current)
@@ -74,7 +87,12 @@ def read_current(paths):
         if not stat.S_ISDIR(current.st_mode) or (current.st_dev, current.st_ino) != (dev, ino):
             raise Unsafe('release record ancestor replaced')
     # Unknown/unverified activation fails closed. No inferred success from idle.
-    if data.get('status') != 'verified-active':
+    if state_backup and data.get('status') == 'installed-channel-verified':
+        verify_channel_record(data)
+        manifest = paths.current.with_name('current.manifest.json')
+        if safe.digest(manifest, safe.signature(safe.regular(manifest))) != data.get('artifactManifestSha256'):
+            raise Unsafe('current Runtime manifest changed')
+    elif data.get('status') != 'verified-active':
         raise Unsafe('current Runtime release is not verified-active')
     pin = Path(data.get('backup', ''))
     if pin.parent != paths.base or not re.fullmatch(r'20\d{6}-[A-Za-z0-9_.-]+', pin.name):
@@ -177,13 +195,16 @@ def recovery_layout(paths, batch):
             raise Unsafe('state scope current record binding mismatch')
     else:
         raise Unsafe('unknown state scope release binding')
+    if record.get('status') == 'installed-channel-verified' and 'currentRecordSha256' in binding:
+        verify_channel_record(record)
+    elif record.get('status') not in ('verified-active', 'installed-channel-verification-pending'):
+        raise Unsafe('unrecognized previous Runtime release record')
     if (record.get('unit') != 'cyf-agent-runtime-v1@unified.service'
-            or record.get('status') not in ('verified-active', 'installed-channel-verification-pending')
             or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', str(record.get('runtimeVersion', '')))
             or not re.fullmatch('[0-9a-f]{40}|[0-9a-f]{64}', str(record.get('sourceCommit', '')))):
         raise Unsafe('unrecognized previous Runtime release record')
     layout = {'format': 'runtime-essential-state-v2', 'metadata': [scope_row, record_row]}
-    archives = [batch / n for n in ('state.tar', 'state.tar.gz') if os.path.lexists(batch / n)]
+    archives = [batch / n for n in STATE_ARCHIVES if os.path.lexists(batch / n)]
     if len(archives) == 1:
         archive = archives[0]
         st = safe.regular(archive)
@@ -204,7 +225,7 @@ def recovery_layout(paths, batch):
                 or intent.get('policy') != 'newest-two-plus-current-pin'
                 or intent.get('batchIdentity') != list(safe.signature(batch.lstat())[:2])
                 or proof.get('format') != layout['format'] or proof.get('metadata') != layout['metadata']
-                or archive.get('path') not in [str(batch / n) for n in ('state.tar', 'state.tar.gz')]
+                or archive.get('path') not in [str(batch / n) for n in STATE_ARCHIVES]
                 or not isinstance(sig, list) or len(sig) != 9 or sig[6] != scope['archiveBytes']
                 or archive.get('sha256') != scope['archiveSha256']):
             raise Unsafe('missing state archive without validated retirement intent')
@@ -822,9 +843,9 @@ def run_state(paths, mode, batch=None):
         if batch is None or batch.parent != paths.base or not re.fullmatch(r'20\d{6}-[A-Za-z0-9_.-]+', batch.name):
             raise Unsafe('explicit Runtime state backup batch required')
         directory(paths, batch)
-        if any((batch / name).exists() for name in ('state.tar', 'state.tar.gz', 'state-scope.json', 'PAYLOAD_RETIRED.json')):
+        if any(os.path.lexists(batch / name) for name in STATE_ARCHIVES + ('state-scope.json', 'PAYLOAD_RETIRED.json', 'BACKUP_EXPIRED.json')):
             raise Unsafe('existing state recovery payload is immutable')
-        pin, current_sig = read_current(paths)
+        pin, current_sig = read_current(paths, state_backup=True)
         if batch == pin: raise Unsafe('cannot rewrite pinned recovery point')
         unit = 'cyf-agent-runtime-v1@unified.service'
         def stopped():
@@ -841,12 +862,23 @@ def run_state(paths, mode, batch=None):
             if any(usage.used(root) for root in state_roots()): raise Unsafe('state roots still in use')
             if safe.signature(paths.current.lstat()) != current_sig: raise Unsafe('release record changed')
         stopped()
+        if any(batch.iterdir()): raise Unsafe('new empty state backup batch required')
+        if directory(paths, batch).st_mode & 0o077: raise Unsafe('private state backup batch required')
+        archive = batch / ('state.tar.xz' if mode == 'backup-state-xz' else 'state.tar.gz')
+        records = batch / 'release-records'
+        records.mkdir(mode=0o700)
+        digest = safe.digest(paths.current, current_sig)
+        with (records / 'current.json').open('xb') as copy:
+            os.fchmod(copy.fileno(), 0o600)
+            copy.write(paths.current.read_bytes()); copy.flush(); os.fsync(copy.fileno())
+        if program_digest(records / 'current.json') != digest: raise Unsafe('release record copy changed')
+        stopped()
         with (batch / 'state-backup.log').open('xb') as log:
             os.chmod(str(batch / 'state-backup.log'), 0o600)
-            result = scope.write_state_archive(batch / 'state.tar.gz', state_roots(), log,
-                release_binding={'currentRecordSha256': program_digest(paths.current)})
+            result = scope.write_state_archive(archive, state_roots(), log,
+                release_binding={'currentRecordSha256': digest}, before_receipt=stopped)
         stopped()
-        return dict(status='essential-state-backed-up-not-restored', archive=str(batch / 'state.tar.gz'),
+        return dict(status='essential-state-backed-up-not-restored', archive=str(archive),
                     archiveSha256=result['archiveSha256'], archiveBytes=result['archiveBytes'],
                     excludedCount=len(result['excluded']))
     finally:
@@ -855,7 +887,7 @@ def run_state(paths, mode, batch=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode', choices=['plan', 'clean', 'compact-program', 'restore-program', 'plan-state', 'backup-state'])
+    p.add_argument('mode', choices=['plan', 'clean', 'compact-program', 'restore-program', 'plan-state', 'backup-state', 'backup-state-xz'])
     p.add_argument('--batch', type=Path)
     p.add_argument('--manifest-sha256')
     p.add_argument('--destination', type=Path)
@@ -864,8 +896,8 @@ def main():
     if os.geteuid() != 0 or (args.host_lock_fd is not None and args.host_lock_fd < 3):
         p.error('root and a valid inherited lock FD required')
     try:
-        if args.mode in ('plan-state', 'backup-state'):
-            if args.host_lock_fd is not None or args.manifest_sha256 or args.destination or (args.mode == 'plan-state' and args.batch) or (args.mode == 'backup-state' and not args.batch):
+        if args.mode in ('plan-state', 'backup-state', 'backup-state-xz'):
+            if args.host_lock_fd is not None or args.manifest_sha256 or args.destination or (args.mode == 'plan-state' and args.batch) or (args.mode != 'plan-state' and not args.batch):
                 p.error('plan-state has no write options; backup-state requires only a new explicit batch')
             result = run_state(Paths(), args.mode, args.batch)
         elif args.mode in ('compact-program', 'restore-program'):
