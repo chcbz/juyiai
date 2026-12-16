@@ -399,3 +399,9 @@ Chromium 桌面 1200×844、手机视口 390×844，每端串行执行 R1–R10�
 - Web develop `555b3a5ce67d73ffa540dd90dc250ea250c46284` 的 src/tests 与候选一致。Web 1.16.172、`cyf-pm-c1216-w6`，正式前代 1.16.171 上固定 commit `94c27be3359047c42f1eddbf55fd62cd3df0bcf9` / tree `61443cc4daf05028c2fcd798cc3428d3a5c9ebaa`，包 SHA-256 `555050bcd08ea6b391a7c4065179a5af9ae19d22dabef2c6a0f1fb7cd21fad0c`。w5 用例共用存储导致一项失败，不作发布依据。隔离存储并补跨账号、撤权、延迟回读用例后，w6 指定 SSH worker 构建含回传 256.42 秒，269 通过、0 失败、2 pending。LOCAL 前代、备份和受控安装通过，变更 40 文件、在线核验 275 文件、现场 632 文件摘要相符；API、Runtime 版本记录未变，API UP/MATCH。
 - 浏览器实际组件、模拟 HTTP：首次 10 秒重载窗口超时，按资源载入等待重新执行。320/390/799/800/1200/1440 宽及 400 高，逐一核对指定未读话头与已读序号、置顶、简介补入/冲突、首发空 ID、两轮终态回读、预览刷新、重新加载后精确恢复、普通话头切回、缩放留稿。模拟不是实机和真实 Agent。
 - 22:23 正式站授权测试身份指纹 `370b339799722c75`，桌面、手机试用、手机默认入口实页预填，试用视口缩至 410 高可见输入框。独立想法新建、预览收起恢复、双页并发保护、核对合并 v3、明确仅补入 v4、作者读回、删除刷新通过。限定业务验收，未做 FULL；无新生产未读样本、未触发收费模型或真实 Agent 改稿，真机键盘未验。未将 JYT-TALK-02 等整项计为通过。证据 `/home/isp/tasks/cyf-pm-c1216/` 的 `w5/tests.log`、`w6.log`、`w6/result.json`、`ui6.log`、`ui6a.log`、`uitest6a/`、`live5/{pins,stage.log,prepass.log,install.log,post.log,default-mobile.log,production.log,hashes.log,after.status}` 按任务区策略退役。
+
+### 10.8 手机默认开放（2026-12-16，覆盖前述试用策略）
+
+- 用户决定直接全量开放，不再以真机键盘验收为开放前置。普通入口不再读取 `privateDock` 参数。桌面和支持 VisualViewport 事件的移动浏览器默认单浮标，不支持的旧移动浏览器保留独立密议。权限、计费与改稿条件不变。原型 `web/prototypes/juyiting/armory.html` 390/1440 普通入口展开通过。
+- Web develop `e0e76c13`，前代 1.16.172，正式 1.16.173 `cyf-pm-c1216-w7` commit `37454177aff1bc31b7e377d19776e30ece8de49e` tree `bf597b41bb3831dd632888535b9a09f244298c0c` 包 SHA-256 `de548cb2f3faa2b4dfeb6d454a8f6a8254ba0890eb9723b9af65e118c239a56d`。SSH 构建含回传 168.22 秒，270 通过、0 失败、2 pending。首轮安装因主机清理锁等待耗尽在线验证时间，自动回滚并核对前代；锁空闲后同包重试成功，275 在线、632 现场文件核验，API UP/MATCH。
+- 定向回归：安装前后 Chromium 1440 桌面和 390 触屏模拟以 `?panel=armory` 进入，单浮标、选人、工具卡片、收起保留输入通过；移动全屏还原及缩至 410 高输入框可见。未做真机键盘或付费消息验收。证据 `/home/isp/tasks/cyf-pm-c1216/{w7.log,w7/result.json,live7/}`（含 pins、rollback、install2、post、hashes），按任务策略退役。
