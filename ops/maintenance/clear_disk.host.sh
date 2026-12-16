@@ -636,6 +636,12 @@ main() {
       if ! run_flow clean; then stage_failed=1; echo 'WARNING: Flow retention failed/stopped safely; inspect cleanup log.' >&2; fi
       echo '== All backup copies: 24-hour expiry =='
       if ! run_runtime_backups clean; then stage_failed=1; echo 'WARNING: 24-hour backup cleanup stopped safely.' >&2; fi
+      if [[ "${CYF_IDLE_ADMITTED:-}" == 1 && -d /home/isp/conf/cyf-oss-cold ]]; then
+        # Only encrypted objects enrolled on this host. Do not block other TTL stages on OSS errors.
+        if ! /usr/bin/timeout 120 /usr/bin/python3 -I -B /usr/local/libexec/cyf/oss_cold_archive.py expire; then
+          stage_failed=1; echo 'WARNING: OSS expiry deferred; retry next idle window.' >&2
+        fi
+      fi
       echo '== Scheduled historical output retention (registered/discovered; independent of free space) =='
       if ! run_rebuildables clean --artifacts-only; then stage_failed=1; echo 'WARNING: scheduled package retention stopped safely.' >&2; fi
       echo '== Completed build-return archives (deployment-independent) == '
