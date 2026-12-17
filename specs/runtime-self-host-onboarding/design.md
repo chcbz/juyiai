@@ -90,6 +90,10 @@ R.data包含`host`（已固定的公开归属）、`items`（本机有效授权�
 
 R.data：`{authorizationId,hostId,acknowledgedMessageId:string|null,command:M|null}`。删除`controlAuthorization`父子发现；其余保持现有单命令/单结果语义。主机token证明host，authorizationId决定具体Agent；API核对授权所属host、scope、状态与精确业务方法。没有capacity、commands[]、results[]、targetGeneration或hostGeneration。
 
+**可选空闲等待（源码新增，非部署记录）**：Runtime没有本地命令和回执时可在同一POST带 `Prefer: wait=15`。只有API已鉴权且单条快照证明队列为空才允许异步等待，按租户、客户端、宿主和授权最多挂起一个请求，不在事务中等待。命令入队或撤权提交后唤醒同实例等待者；回滚不通知。快照与登记之间发生提交则直接重查。通知和15秒等待超时都只返回原空R和 `Preference-Applied: wait=15`，Runtime重新发起独立鉴权请求，不能把通知当作命令或ACK。未命中同实例或通知丢失由等待超时补偿；新增授权仍由原目录发现。网络故障另计，非全局15秒交付承诺。
+
+不支持等待时使用原响应；默认1秒配置下连续空闲按1/2/4/5秒退避，空闲不改本地日志文件。新回执立即发，缺ACK及重复命令保持原重试节奏。未请求等待的客户端行为不变。等待不改变审计和HTTP总耗时；慢请求告警及慢计数只减去服务端实际标记的等待时间（最多15秒），不豁免失败。回归入口：`HostingOutboundIdleTest`、`HttpRequestLogInterceptorTest`、`ApiPerformanceMetricsConfigTest` 与 Runtime `hosting-outbound.test.mjs`。
+
 每worker保留原命令落盘→既有控制执行→结果落盘→重发同结果直到ACK。结果ID不能用来完成其他命令；ACK只是持久化收到，不代表SERVICE_READY或扣费。401主机凭据错误暂停相关管理循环；单Agent授权撤销只停止该worker，保留本机日志及其他Agent。
 
 同授权元数据中host/owner/Agent身份不得原位替换；允许API付款阶段变化但不把它放入worker不可变身份指纹。Runtime不能只因重新读取目录就重放未知/永久失败操作。
