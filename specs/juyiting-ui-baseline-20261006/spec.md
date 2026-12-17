@@ -6,6 +6,8 @@
 **本专题：现行原型与议事消息/成果展示。**
 **文档与交付状态：** 2026-11-06限定消息/成果/展示范围已在原交接记录完成部署及页面验收，本轮未重测生产，不外推为全部UI或性能已完成。
 
+**SC-1（2026-12-17，[限定范围上线](optimization/scheduled-commission-release.md)）**：[定时委托与独立事项详设](optimization/scheduled-commission-design.md) · [设计评审](optimization/scheduled-commission-review.md) · [2.1 开发顺序](optimization/tasks.md#sc1-work) · [专项验收](optimization/acceptance.md#sc1-accept)。[取代：事项列表混入定时计划、按计划折叠或仅显示最近一期的提案]。事项按编号独立展示，计划管理未来，执行记录关联每次派单。上线范围不含自动识别聊天意图。
+
 ### 责任与业务流程
 API提供页级读模型；Web维护连续显示窗口和交互；原型只定义交互不冒充上线。
 

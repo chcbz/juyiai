@@ -2,6 +2,8 @@
 
 # 聚义厅体验优化规格
 
+> **SC-1（2026-12-17，[实际交付](scheduled-commission-release.md)）**：[定时委托与独立事项](scheduled-commission-design.md) · [评审](scheduled-commission-review.md) · [开发顺序](tasks.md#sc1-work) · [定向验收](acceptance.md#sc1-accept)。事项逐件展示；未来安排在「我的 → 定时任务」管理。普通密议和合格单人议事可手动提出定时委托。每次派单按已确认的费用上限校验，人工验收。原型中的自动提议不代表生产能力。
+
 > **2026-11-16 NF-1：** [原文件预览与单轨收口](detailed-design.md#nf-1)取代本范围后端转换/旧执行入口要求。密议没有事项、成果交付或归档流程，保留文件处理、预览和显式保存文件到个人资料。PRIVATE/TASK共用一套原生执行，目标执行合同6；任务硬绑定的必要迁移见NF-API。议事预览无下载、资料页既有下载权限保持；2026-11-17固定三端候选已实施并发布，实际验证和未覆盖范围见[验收执行结果](acceptance.md#nf-acceptance)，不表示全局119项通过。
 
 整理：2026-10-23。本次仅整理文档，未重新查询源码、部署或在线状态；保留的源码基线见同目录 code-baseline.json，历史验收各自绑定版本。当前页面控件以 [Web 原型规格](../../../web/prototypes/juyiting/specs/prototype-spec.md) 为准。
