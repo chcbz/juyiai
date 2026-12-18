@@ -74,3 +74,18 @@
 - 07:28:29 经真实接口确认一次性计划，07:29:00 到期自动派单，仅 1 条 AUTO/CREATED 与 1 个事项。07:29:14 已待验收，1 文 HELD，原款未结算。核对来源反查与成果、清单下载完整性，批次 SHA-256 `1d0f722a8ecd69a5117a73b9974b0ffac667b51220bc4db577b7ca37a6f88303`，正文“甲组完成7件，乙组完成5件，两组合计完成12件。”符合要求。
 - 07:29:57 按当前批次和任务版本接受，COMMITTED、事项 COMPLETED；只读复核单笔 CAPTURED 1 文，付款人、报价匹配且预留和结算凭证均存在。已完成筛选、不可重办、提醒唯一且定位原事项均通过；1440/390 线上浏览器从真实提醒打开原事项。计划 ENDED，无下次时间，剩余授权已撤销 REVOKED。保留业务历史，未重复派单、未改库或退款。
 - 证据 `/home/isp/tasks/cyf-sc1217/paid1218/` 中 `pins`、`start.log`、`held.log`、`inspect.log`、`accept.log`、`captured.log`、`ui.log`，按任务区保留策略退役。本次不覆盖浮动组均价真实交易、跨周期执行或模型 RPC。
+
+### 12 月 18 日 08:22｜PROP-1218 同轮需求理解与操作提议
+
+取代上文的“本人消息正则直接出卡”和独立模型 RPC 规划。按设计 §8.4，密议和单好汉事项议事共用同轮候选输出与私有核对入口。普通密议原本不是事项 v5 动作协议，本次不把它改成动作派发。支持新建定时委托和有来源的改时；不是任意业务动作的自动接入。没有新增数据表。用户可忽略或从时钟手动开始，确认前不建计划、不派单。旧版之前的文字不再用关键词推断提议。
+
+| 生产版本 | 固定 commit / tree | SSH worker 结果（含回传） |
+| --- | --- | --- |
+| API 1.1.124-SNAPSHOT | `adc5a7a654f55c3109e0ae3bb0ff32f8941e58cf` / `1923b84947e67189a3e0b50d00da044c579aeed6` | cyf-prop1218-api01，105.89 秒，168 通过（包括 17 项 CommissionMySqlTest） |
+| Web 1.16.181 | `16eb0a8ff125bb5ff03a81536503d2ac168f6d63` / `28ff2520d9cc175dfbff41b15efa229a2ed388fd` | cyf-prop1218-w1，213.03 秒，433 通过、2 pending |
+| Runtime 1.3.148 | `befe635c21ebd10f7f92608464e6a7a393642a0f` / `3112d48d2c4429b38bdf2cf35ce9465c4cdd2ab3` | runtime-common-1218-prop03，108.63 秒，831 通过、10 跳过 |
+
+- 发布候选从当时现网前代固定，不夹带其他开发内容。组件 develop 分别为 `e3c6d65e17ae67ef2d2268c63256ece3f720ef5c`、`858da6f49953404efd008c5df1ec3bacdf0693f8`、`4cb818070a7be15bf57d9c29e88c3918498bdf39`。Runtime prop01 有 3 项失败（原线程策略源码断言和严格解析的对象原型），修正后 prop02 通过，未安装；合并进现有输出模块后重新验证 prop03 并安装。未放宽备份范围。
+- 安装核验：API HEALTH=UP、ARTIFACT_ATTESTATION=MATCH，JAR `cdcb9041f2cf36f6b35f76c55433b045c97d10acad558951e21bf4312b9449eb`；Web 整包 `cdd449e2879cf8534afa35468c8986a32ed3281d0a8d9a68b7306d02e4652521`，安装目录 632 文件逐项匹配，安装器线上抽验 275；Runtime 包 `a4f7eae61ed1bb13d6c224ff9af72e7bd3164defde2e0c8d41df4aec57784dd7`，安装后 6/6 实时通道就绪。
+- 定向验收固定全局手册 `38da56fb860e2c01e0052137ac7d317c07e9095ae76228cce96f388202506d2e` 和目录 `3c1ee097892e56e7c4e270aebd74a46dbba4c4fab46c97d167e0db4b2f6f952e`。候选及上线后串行 Chromium 1440、390，测试身份、密议选人和历史、手写内容保留、工具草稿联动、真实提议 GET 200/E0；线上两种尺寸各 26 个资源摘要匹配。另用浏览器内注入的建议核对“每天 08:30 整理行业新闻”、按钮可用、忽略后消失；不把模拟出卡当真实模型验收。未发收费消息、未新增付费派单、未做 FULL。07:30 交易证据属于此前版本，不能证明本版真实模型对话效果。
+- 测试证明原模型调用位置可传递建议、非普通答复不生成建议、非法字段及错误代次不出卡、展示不创建计划。真实模型能否对具体表述正确追问并生成建议仍待实测。任务证据 `/home/isp/tasks/cyf-proposal1218/` 下 `cyf-prop1218-api01/tests.json`、`w1/result.json`、`worker-03` 至 `worker-05`、`rt/verified.log`、`live/{prepass,post,post-fixture}.log`、`live/after` 按现行 TTL 保留；临时 OAuth 文件已清除。
