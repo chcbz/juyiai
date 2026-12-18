@@ -20,3 +20,9 @@
 - 草稿预览点击加一两次再清零，输出 0 → 1 → 2 → 0。仅一次确认凭码发布，v4 published=true、listed=false。匿名读取公开工具与已核验草稿三文件一致，实际访问凭码地址重复点击测试通过。下架后 v5，公开读取 404；删除测试工具后作者草稿 404、数据库本工具 0 行。首轮预览脚本未进入第二层沙箱，诊断确认按钮位于内层后修正；公开页首次整页比对被动态 SEO 差异阻断，第二次查明另有无脚本兜底正文，核对这些差异及 noindex、脚本和资源摘要后通过，未重复发送、发布或更改生产校验规则。
 - 本工具订单 0。全站同期工具数 26 → 26、钱包交易 671 → 671、积分记录 6016 → 6016、计划 1 → 1；事项 646 → 647、收费记录 579 → 580、工具订单 269 → 270，不能宣称全站无变化。按两笔测试请求、执行和工具码核对，无绑定事项或订单。两笔模型用量证据 PENDING_USAGE、金额 NULL，不能推断免费或已结算。API HEALTH=UP、ARTIFACT_ATTESTATION=MATCH；收尾 Web/API/Runtime 绑定与回归目录摘要复核一致。
 - 临时证据 `/home/isp/tasks/cyf-armfinish1218/` 下 `web.log`、`w1/{result,transport}.json`、`live/{pins,stage.log,pre-fixture1.log,prepass.log,install.log,post.log,postpins,make.log,publish*.log,clean*.log,before,after}`，按主机任务策略退役，不作为永久链接。
+
+## 16:49 搜索栏吸顶与自动续载 · ARMSCROLL-1218
+
+- Owner codex-armscroll，Web develop `dbcacb7185cc545103ad5826ba4a93c7b5c5360c`。基于生产 1.16.184 定向发布 1.16.185 `68c2b9235fa8ca46d6f59ea36b9ac5b1270c2b47` tree `69be44ed5c0b20c94256e0e58e62442895df00ae`。SSH 批次 `cyf-armscroll1218-w1` 构建至回传 187.445 秒，439 通过、2 pending、0 失败，非 FULL。包 SHA256 `6174676ae723f845a033113940a7b351a334d10a820a24e8001fdb7a915ff039`，安装器线上核验 275 文件，安装目录 632 文件摘要匹配。API 健康 UP、制品 MATCH，API/Runtime 和回归目录摘要未变。
+- 1440、390 串行浏览器复现旧版吸顶空隙 16px、近底仍 20 条。预验及上线复验空隙 0、无横向溢出，真实测试账号 20 → 26 自动追加。另用浏览器模拟 105 条摘要：距底 200px 不加载，进入 120px 范围后按 40/60/80/100/105 逐批显示，3 页无重复，末页停止；搜索、状态筛选、清空回顶通过。只读验证，不发送密议、不修改工具。
+- 临时证据 `/home/isp/tasks/cyf-armscroll1218/` 下 `web.log`、`w1/{result,transport}.json`、`live/{pins,baseline.log,stage.log,prepass.log,install.log,post.log,postpins}`，按任务策略退役。
