@@ -68,7 +68,7 @@ main
             for line in path.read_text().splitlines():
                 if line.strip() and not line.lstrip().startswith('#') and any(x in line for x in ('cyf-host-cleanup.service','cyf-tasks-ttl.service','cyf-backup-ttl.service','cleanup_pressure_probe.py')):
                     entries.append(line)
-        self.assertEqual(entries, ['15 3 * * * root /usr/bin/systemctl start --no-block cyf-host-cleanup.service'])
+        self.assertEqual(entries, ['17 3 * * * root /usr/bin/sleep 23 && /usr/bin/systemctl start --no-block cyf-host-cleanup.service'])
 
     def test_legacy_services_retired_and_six_hour_grace_kept(self):
         for name in ('cyf-backup-ttl', 'cyf-tasks-ttl'):

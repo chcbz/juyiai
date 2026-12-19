@@ -53,7 +53,8 @@ def _layout_mappings():
                 '..' in source.parts or '..' in target.parts or
                 str(source) != row['source'] or str(target) != row['destination'] or
                 _LAYOUT_STATE not in source.parents or
-                not any(root in target.parents for root in _LAYOUT_TARGETS) or
+                not any(root in target.parents for root in
+                        _LAYOUT_TARGETS + (_LAYOUT_STATE.parent / 'release-inputs',)) or
                 source in seen or row.get('kind') not in ('file', 'directory') or
                 any(type(row.get(k)) is not int for k in ('device', 'inode', 'uid', 'gid', 'mode'))):
             raise ValueError('invalid host layout binding')

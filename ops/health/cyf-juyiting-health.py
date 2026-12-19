@@ -30,7 +30,7 @@ MAINTENANCE_PATH = STATE_DIR + "/maintenance"
 CANONICAL = "/usr/local/sbin/cyf-api-kit"
 SYSTEMD_RUN = "/usr/bin/systemd-run"
 RECOVERY_CARRIER = "/usr/local/libexec/cyf-juyiting-recovery-carrier.py"
-RECOVERY_CARRIER_SHA256 = "564bd88e5e0bab90d25704f76f3bb39ee5d11d45c7e707f119dd6b15ed5a4414"
+RECOVERY_CARRIER_SHA256 = "944c720290cfcd49115192e80baa3a4b32096c45622e7c1023bb314b429e60fb"
 MAIL_PYTHON = "/usr/bin/python3"
 MAIL_HELPER = "/root/.local/bin/cyf-task-email"
 MAIL_HELPER_SHA256 = "ddc540f1d450880af5bb707751cf6cd68b6492e58cb702436b19580867d3ae99"
@@ -810,14 +810,17 @@ class Effects(object):
         except (MonitorError, OSError):
             return False
 
-    def canonical_status(self):
+    def monitor_status(self):
+        return self.canonical_status(routine=True)
+
+    def canonical_status(self, routine=False):
         if not self._trusted_canonical():
             return {"healthy": False, "classification": "canonical_file_untrusted",
                     "recovery_safe": False, "returncode": None, "pid": None,
                     "elapsed_seconds": None}
         # Status is observational: wait for its real outcome rather than killing it
         # at an unmeasured performance deadline.
-        result = self._run([CANONICAL, "status"], None)
+        result = self._run([CANONICAL, "monitor-status" if routine else "status"], None)
         if result["classification"] == "timeout":
             return {"healthy": False, "classification": "canonical_status_timeout",
                     "recovery_safe": False, "returncode": 124, "pid": None,
@@ -1610,7 +1613,7 @@ class Monitor(object):
         results = {}
         observed_at = {}
         results["local_api"], observed_at["local_api"] = self._probe_with_time(
-            self.effects.canonical_status, "canonical")
+            getattr(self.effects, "monitor_status", self.effects.canonical_status), "canonical")
         status = results["local_api"]
         results["web"], observed_at["web"] = self._probe_with_time(
             lambda: self.effects.web(config["web_marker"]), "web")

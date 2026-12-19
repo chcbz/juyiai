@@ -1,0 +1,8 @@
+[Unit]
+Description=Observe local Runtime activation records
+
+[Path]
+PathChanged=/home/isp/apps/cyf-agent-runtime-v1/release-records/current.json
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Retire superseded verified SSH return packages
+# Receipt bursts must never disable the path watcher. Retry only contention (EX_TEMPFAIL).
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+RestartForceExitStatus=75
+RestartSec=120s
+Nice=19
+IOSchedulingClass=idle
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/cyf/build_finish.py observe
+RuntimeMaxSec=10min

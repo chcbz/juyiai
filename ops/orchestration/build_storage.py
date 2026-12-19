@@ -1,5 +1,6 @@
 """Local build storage policy: keep generated files off memory filesystems."""
 import os
+import re
 from pathlib import Path
 import shlex
 import subprocess
@@ -19,7 +20,7 @@ def require_disk(path):
 
 def build_environment(output, inherited=None):
     """Use batch-owned disk scratch instead of inherited /tmp or TMPDIR."""
-    scratch = Path(output) / 'tmp'
+    scratch = build_write_path(Path(output) / 'tmp', "task")
     require_disk(scratch)
     scratch.mkdir(mode=0o700, parents=True, exist_ok=True)
     env = dict(os.environ if inherited is None else inherited)
@@ -84,7 +85,8 @@ def _layout_mappings():
                 '..' in source.parts or '..' in target.parts or
                 str(source) != row['source'] or str(target) != row['destination'] or
                 _LAYOUT_STATE not in source.parents or
-                not any(root in target.parents for root in _LAYOUT_TARGETS) or
+                not any(root in target.parents for root in
+                        _LAYOUT_TARGETS + (_LAYOUT_STATE.parent / 'release-inputs',)) or
                 source in seen or row.get('kind') not in ('file', 'directory') or
                 any(type(row.get(k)) is not int for k in ('device', 'inode', 'uid', 'gid', 'mode'))):
             raise ValueError('invalid host layout binding')
@@ -124,3 +126,46 @@ def canonical_host_path(value):
         return target / path.relative_to(source)
     return path
 # END VERIFIED HOST LAYOUT ALIASES
+
+
+
+def controller_layout():
+    """A provisioned layout (even empty) distinguishes controller from worker."""
+    if not os.path.lexists(_LAYOUT_MANIFEST):
+        return False
+    _layout_mappings()  # Fail closed if the installed manifest is unsafe.
+    return True
+
+
+def _mount_paths():
+    with open('/proc/self/mountinfo', encoding='utf-8', errors='surrogateescape') as stream:
+        for line in stream:
+            fields = line.split()
+            if len(fields) < 7:
+                raise ValueError('malformed mountinfo')
+            yield tuple(Path(re.sub(r'\\([0-7]{3})', lambda m: chr(int(m[1], 8)), field))
+                        for field in fields[3:5])
+
+
+def build_write_path(value, role):
+    """Confine managed writes while preserving existing external scratch and workers."""
+    roots = dict(zip(('task', 'cache'), _LAYOUT_TARGETS))
+    root = roots[role]
+    path = canonical_host_path(value)
+    if not controller_layout():
+        return path
+    if not path.is_absolute() or '..' in path.parts or path != path.resolve():
+        raise ValueError('build write path must be physical and absolute: {}'.format(path))
+    home = _LAYOUT_STATE.parent
+    if (path == home or home in path.parents) and root not in path.parents:
+        raise ValueError('managed build {} writes must be below {}: {}'.format(role, root, path))
+    # A same-device bind (e.g. /var/lib) need not change realpath or st_dev.
+    # Reject binds from another /home/isp role, and any submount in the role tree.
+    for origin, mounted in _mount_paths():
+        if path == mounted or mounted in path.parents:
+            backing = origin / path.relative_to(mounted)
+            if mounted != Path('/') and (backing == home or home in backing.parents) and backing != path:
+                raise ValueError('build write path uses a managed bind alias: {}'.format(path))
+            if mounted == root or root in mounted.parents:
+                raise ValueError('build write path crosses a managed storage mount: {}'.format(path))
+    return path

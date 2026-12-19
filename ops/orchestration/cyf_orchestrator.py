@@ -751,7 +751,7 @@ def dependency_cache_environment(args, command):
     if home is None:
         return None
     try:
-        from build_storage import canonical_host_path
+        from build_storage import build_write_path, canonical_host_path
     except ModuleNotFoundError as exc:
         if exc.name != "build_storage":
             raise
@@ -762,7 +762,11 @@ def dependency_cache_environment(args, command):
         storage = importlib.util.module_from_spec(storage_spec)
         storage_spec.loader.exec_module(storage)
         canonical_host_path = storage.canonical_host_path
-    home = canonical_host_path(home)
+        build_write_path = storage.build_write_path
+    try:
+        home = build_write_path(home, "cache")
+    except ValueError as exc:
+        raise SystemExit("Gradle cache denied: " + str(exc)) from exc
     uid = getattr(args, "run_uid", None) or os.geteuid()
     gid = getattr(args, "run_gid", None) or os.getegid()
     if not home.is_absolute() or str(home) != os.path.normpath(str(home)):

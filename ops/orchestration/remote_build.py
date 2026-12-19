@@ -11,18 +11,17 @@ import os
 from pathlib import Path
 import re
 import shlex
-import shutil
 import time
 import subprocess
 import sys
 import tarfile
 import tempfile
 
-from build_storage import require_disk, canonical_host_path
+from build_storage import require_disk, build_write_path
 
 
 def canonical_directory(path):
-    path = canonical_host_path(path)
+    path = build_write_path(path, "task")
     if not path.is_absolute() or path != path.resolve():
         raise ValueError('remote build paths must be physical absolute paths')
     require_disk(path)
@@ -207,19 +206,23 @@ a.unlink()
             raise ValueError('unknown build component')
         return path if path.is_absolute() and path.is_file() and not path.is_symlink() else None
 
-    def download(self, source, archive, timeout):
-        """SSH-pinned block delta; receiver reconstructs the original tar bytes."""
+    def download(self, source, archive, timeout, basis=None):
+        """Delta against a read-only sibling directory; never seed a second local copy."""
         command = ['rsync', '--archive', '--no-whole-file', '--stats',
-                   '--rsh=' + shlex.join(self.ssh[:-1]),
-                   self.ssh[-1] + ':' + str(source), str(archive)]
+                   '--rsh=' + shlex.join(self.ssh[:-1])]
+        if basis is not None:
+            # For single-file transfers rsync looks up the destination basename
+            # in --compare-dest. Force reconstruction even for equal size/mtime.
+            command += ['--compare-dest=' + str(basis.parent), '--ignore-times']
+        command += [self.ssh[-1] + ':' + str(source), str(archive)]
         completed = subprocess.run(command, env=self.environment(), check=True,
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                    text=True, timeout=timeout)
-        (self.evidence / (archive.stem + '-rsync.log')).write_text(completed.stdout)
+        return completed.stdout
 
     def collect(self, component, output, timeout=600):
         """Original package/XML/logs only; budget includes archive and transfer."""
-        output = Path(output)
+        output = canonical_directory(output)
         if output.exists():
             raise ValueError('do not overwrite an existing received build')
         started = time.monotonic()
@@ -229,7 +232,7 @@ a.unlink()
                 raise TimeoutError('build transfer budget exhausted')
             return value
         archive = self.evidence / (component + '-output.tar')
-        if archive.exists():
+        if os.path.lexists(archive):
             raise ValueError('do not overwrite an existing transport archive')
         remote_archive = output.parent / ('.' + output.name + '-' + component + '-transport.tar')
         code = '''import pathlib,tarfile,sys,hashlib,json
@@ -247,15 +250,23 @@ print(json.dumps({'sha256':h.hexdigest(),'size':a.stat().st_size}))
         expected = json.loads(self.call(['python3', '-c', code, str(output), str(remote_archive), component],
                               stdout=subprocess.PIPE, text=True, timeout=remaining()).stdout)
         basis = self.transfer_basis(component)
-        if basis is not None:
-            shutil.copyfile(basis, archive)
-        self.download(remote_archive, archive, remaining())
         digest = hashlib.sha256()
-        with archive.open('rb') as stream:
-            for block in iter(lambda: stream.read(1048576), b''):
-                digest.update(block)
-        if digest.hexdigest() != expected['sha256'] or archive.stat().st_size != expected['size']:
-            raise ValueError('received archive digest/size mismatch')
+        # Same filesystem, private per transfer. Interrupted or corrupt downloads
+        # never appear as a completed transport. Publish without overwriting.
+        with tempfile.TemporaryDirectory(prefix=archive.stem + '.', dir=self.evidence) as tmp:
+            received = Path(tmp) / (basis.name if basis else archive.name)
+            stats = self.download(remote_archive, received, remaining(), basis)
+            (self.evidence / (archive.stem + '-rsync.log')).write_text(stats)
+            if received.is_symlink() or not received.is_file() or received.stat().st_nlink != 1:
+                raise ValueError('invalid received archive')
+            with received.open('rb') as stream:
+                for block in iter(lambda: stream.read(1048576), b''):
+                    digest.update(block)
+            if digest.hexdigest() != expected['sha256'] or received.stat().st_size != expected['size']:
+                raise ValueError('received archive digest/size mismatch')
+            remaining()
+            os.link(received, archive, follow_symlinks=False)
+            received.unlink()
         remaining()
         output.mkdir(mode=0o700, parents=True)
         safe_extract(archive, output)

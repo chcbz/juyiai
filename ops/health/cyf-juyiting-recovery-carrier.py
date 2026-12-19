@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 CANONICAL = "/usr/local/sbin/cyf-api-kit"
-CANONICAL_SHA256 = "03432bc13b93f58d847e48d032591ee8cf43e0392fbc8b1e247f6f5148eec975"
+CANONICAL_SHA256 = "6b6ef4ead2c4e37790cbebdd345046033687bd399dfde9a398c370827d7778bb"
 MEMORY_CGROUP_ROOT = "/sys/fs/cgroup/memory"
 PROC_SELF_CGROUP = "/proc/self/cgroup"
 MAX_CANONICAL_BYTES = 1024 * 1024

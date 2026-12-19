@@ -1,0 +1,17 @@
+[Unit]
+Description=Archive sealed forward-only Runtime state after channel verification
+After=cyf-oss-read.service network-online.target
+Wants=cyf-oss-read.service
+# Receipt bursts must never disable the path watcher. Retry only contention (EX_TEMPFAIL).
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+RestartForceExitStatus=75
+RestartSec=120s
+Slice=system-cyfcleanup.slice
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/cyf/runtime_state_tier.py archive
+Nice=19
+IOSchedulingClass=idle
+RuntimeMaxSec=60min

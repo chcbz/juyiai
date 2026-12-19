@@ -1,10 +1,14 @@
 #!/usr/bin/python3
 """Isolated task TTL tests. Production task tree is never modified."""
+import errno
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import socket
+import stat
+from types import SimpleNamespace
 import tempfile
 import time
 import unittest
@@ -21,6 +25,48 @@ spec.loader.exec_module(m)
 class Journal:
     def __init__(self): self.events=[]
     def log(self, event): self.events.append(event)
+
+
+class TaskRootAccessTests(unittest.TestCase):
+    def test_pinned_acl_only(self):
+        valid = (m.TASK_ROOT_ACL, OSError(errno.ENODATA, 'no default ACL'))
+        missing = OSError(errno.ENODATA, 'no ACL')
+        for uid, gid, mode, acl, expected in (
+            (0, 0, 0o1775, valid, True),
+            (1000, 0, 0o1775, valid, False),
+            (0, 1000, 0o1775, valid, False),
+            (0, 0, 0o775, valid, False),
+            (0, 0, 0o1777, valid, False),
+            (0, 0, 0o1775, (b'other writer ACL',), False),
+            (0, 0, 0o1775, (missing,), False),
+            (0, 0, 0o1775, (m.TASK_ROOT_ACL, b'default ACL'), False),
+        ):
+            with self.subTest(uid=uid, gid=gid, mode=mode, acl=acl):
+                info = SimpleNamespace(st_uid=uid, st_gid=gid, st_mode=stat.S_IFDIR | mode)
+                with mock.patch.object(m.os, 'getxattr', side_effect=acl):
+                    self.assertEqual(m.task_root_access_ok(42, info), expected)
+
+    def test_exception_only_for_exact_final_component(self):
+        safe = SimpleNamespace(st_uid=0, st_mode=0o755)
+        writable = SimpleNamespace(st_uid=0, st_mode=0o1775)
+        for path, metadata, allowed in (
+            (m.TASK_ROOT, [safe, safe, writable], True),
+            (m.TASK_ROOT, [safe, writable], False),
+            (m.TASK_ROOT / 'child', [safe, safe, writable], False),
+            (m.TASK_ROOT.with_name('other'), [safe, safe, writable], False),
+        ):
+            with self.subTest(path=path, metadata=metadata), \
+                 mock.patch.object(m.os, 'open', return_value=42), \
+                 mock.patch.object(m.os, 'close'), \
+                 mock.patch.object(m.os, 'fstat', side_effect=metadata), \
+                 mock.patch.object(m, 'task_root_access_ok', return_value=True) as check:
+                if allowed:
+                    self.assertEqual(m.open_physical(path, secure=True), 42)
+                    check.assert_called_once()
+                else:
+                    with self.assertRaises(m.Unsafe):
+                        m.open_physical(path, secure=True)
+                    check.assert_not_called()
 
 
 class TTLTests(unittest.TestCase):
@@ -226,6 +272,70 @@ class TTLTests(unittest.TestCase):
             with m.Journal() as j:j.log(dict(event='next'))
             self.assertTrue((audit/'audit.previous.jsonl').exists())
             self.assertIn('next',(audit/'audit.jsonl').read_text())
+
+    def audited_unlink_fixture(self):
+        p = self.file()
+        backup = self.base / 'baks'
+        backup.mkdir()
+        a = backup / 'link-a'
+        b = backup / 'link-b'
+        os.link(p, a)
+        os.link(p, b)
+        def sig():
+            s = p.stat()
+            return [s.st_dev, s.st_ino, s.st_mode, s.st_uid, s.st_gid,
+                    s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns]
+        before = sig()
+        cutoff = max(m.stamp(s) for s in self.inv().values()) + 0.005
+        time.sleep(0.025)
+        a.unlink()
+        middle = sig()
+        time.sleep(0.025)
+        b.unlink()
+        after = sig()
+        audit = backup / 'host-cleanup' / 'backup-24h'
+        audit.mkdir(mode=0o700, parents=True)
+        def line(path, old, new):
+            return json.dumps(dict(event='removed', policy=m.BACKUP_POLICY, path=str(path),
+                                   reclaimed=0, link_change=dict(before=old, after=new)))+'\n'
+        for name, data in [('audit.previous.jsonl', line(a, before, middle)),
+                           ('audit.jsonl', line(b, middle, after))]:
+            f = audit / name
+            f.write_text(data)
+            f.chmod(0o600)
+        return p, cutoff, audit, backup
+
+    def load_fixture_receipts(self, cutoff, audit, backup):
+        # Test tree sits under /tmp; bypass only the trusted ancestor check.
+        with mock.patch.object(m, 'BACKUP_AUDIT', audit), mock.patch.object(m, 'BACKUP_ROOT', backup), \
+             mock.patch.object(m, 'open_physical', side_effect=lambda p, **kw: os.open(p, m.DIR_FLAGS)):
+            return m.backup_link_receipts(cutoff, time.time())
+
+    def test_backup_unlink_chain_does_not_extend_task_age(self):
+        p, cutoff, audit, backup = self.audited_unlink_fixture()
+        receipts = self.load_fixture_receipts(cutoff, audit, backup)
+        self.assertEqual(len(receipts), 1)
+        self.assertGreater(m.stamp(p.stat()), cutoff)
+        self.assertLess(m.task_stamp(p.stat(), receipts), cutoff)
+        self.result['cutoff'] = cutoff
+        m.delete_unit(self.fd, 'task', self.inv(), self.journal, self.result, set(), receipts=receipts)
+        self.assertFalse(p.exists())
+
+    def test_audited_unlink_followed_by_real_metadata_change_is_not_ignored(self):
+        p, cutoff, audit, backup = self.audited_unlink_fixture()
+        receipts = self.load_fixture_receipts(cutoff, audit, backup)
+        p.chmod(0o600)
+        self.assertEqual(m.task_stamp(p.stat(), receipts), m.stamp(p.stat()))
+        self.result['cutoff'] = cutoff
+        with self.assertRaises(m.Unsafe):
+            m.delete_unit(self.fd, 'task', self.inv(), self.journal, self.result, set(), receipts=receipts)
+        self.assertTrue(p.exists())
+
+    def test_insecure_or_missing_receipt_cannot_make_task_due(self):
+        p, cutoff, audit, backup = self.audited_unlink_fixture()
+        (audit/'audit.jsonl').chmod(0o644)
+        receipts = self.load_fixture_receipts(cutoff, audit, backup)
+        self.assertGreater(m.task_stamp(p.stat(), receipts), cutoff)
 
     def test_cross_unit_own_unlink_does_not_invalidate_old_plan(self):
         a=self.file('a/x'); b=self.file('b/placeholder'); b.unlink(); os.link(str(a),str(self.root/'b/x'))

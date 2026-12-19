@@ -30,6 +30,17 @@ class ColdTest(unittest.TestCase):
             self.files.append(p)
         archive.save(self.meta)
 
+    def test_verified_retry_rechecks_remote_bytes(self):
+        source=archive.VAULT/'archive'
+        source.write_bytes(self.raw)
+        self.meta.update(path=str(source),ctime=source.stat().st_ctime_ns,verified=archive.time.time())
+        archive.save(self.meta)
+        with patch.object(archive,'upload_checked') as upload:
+            self.assertEqual(archive.verified_or_upload(source,self.meta['sha']),self.meta['id'])
+            self.files[0].write_bytes(b'bad')
+            with self.assertRaises(ValueError):archive.verified_or_upload(source,self.meta['sha'])
+            upload.assert_not_called()
+
     def test_restore_exact(self):
         with tempfile.TemporaryFile() as f:
             archive.readback(self.meta, f)
@@ -64,4 +75,31 @@ class ColdTest(unittest.TestCase):
         with patch.object(archive, 'cli', side_effect=[None, OSError('offline')]):
             with self.assertRaises(OSError):
                 archive.expire()
-        self.assertEqual(archive.load(self.meta['id']), self.meta)
+        self.assertEqual(archive.load(self.meta['id']), dict(self.meta, state='expiring', next_chunk=1))
+        with patch.object(archive, 'cli') as cli:
+            archive.expire()
+            self.assertEqual([c[0][-1] for c in cli.call_args_list], [archive.PREFIX+p.name for p in self.files[1:]])
+        self.assertFalse(list(archive.VAULT.glob('*.json')))
+
+    def test_invalid_expiry_cursor(self):
+        archive.save(dict(self.meta, state='expiring', next_chunk=-1))
+        with patch.object(archive, 'cli') as cli, self.assertRaises(ValueError):
+            archive.expire()
+        cli.assert_not_called()
+
+    def test_background_config(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(archive.subprocess, 'run') as run:
+            archive.cli('stat','object')
+            self.assertEqual(run.call_args[1]['env']['HOME'], '/root')
+
+    def test_internal_transfer(self):
+        source = archive.VAULT/'example.jar'
+        source.write_bytes(self.raw)
+        source.chmod(0o600)
+        def upload(_,local,remote,*args):
+            (archive.MOUNT/remote.split('/')[-1]).write_bytes(Path(local).read_bytes())
+        with patch.object(archive, 'cli',side_effect=upload),patch.object(archive.tempfile,'TemporaryDirectory',return_value=tempfile.TemporaryDirectory()):
+            ident = archive.upload_checked(source,self.meta['sha'])
+            self.assertEqual(archive.load(ident)['state'],'verified')
+            archive.readback(archive.load(ident))
+        with self.assertRaises(ValueError):archive.upload(source,self.meta['sha'])

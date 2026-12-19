@@ -2,4 +2,4 @@
 SHELL=/bin/sh
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 MAILTO=""
-* * * * * root /usr/bin/python3 -I /usr/local/libexec/cyf-juyiting-health.py --check-once
+* * * * * root /usr/bin/sleep 8 && /usr/bin/python3 -I /usr/local/libexec/cyf-juyiting-health.py --check-once

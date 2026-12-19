@@ -1,6 +1,6 @@
-# Unified custom cleanup: daily 03:15 Asia/Shanghai, subject to idle admission.
-# No daytime/hourly pressure triggers. Busy nights defer to the next daily run.
+# Unified custom cleanup: daily 03:17 + 23s Asia/Shanghai, subject to idle admission.
+# No daytime/hourly pressure triggers. Up to three samples spaced five minutes apart.
 SHELL=/bin/sh
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 MAILTO=root
-15 3 * * * root /usr/bin/systemctl start --no-block cyf-host-cleanup.service
+17 3 * * * root /usr/bin/sleep 23 && /usr/bin/systemctl start --no-block cyf-host-cleanup.service

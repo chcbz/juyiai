@@ -1,0 +1,8 @@
+[Unit]
+Description=Trigger backup transfer on API installation receipt changes
+
+[Path]
+PathChanged=/home/isp/state/cyf-api-flow/record.json
+
+[Install]
+WantedBy=multi-user.target

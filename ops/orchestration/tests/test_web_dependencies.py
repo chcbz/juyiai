@@ -25,7 +25,7 @@ from build_storage import build_environment
 
 class StoreTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(dir=str(SCRIPTS)))
+        self.tmp = Path(tempfile.mkdtemp(dir="/var/tmp"))
         self.source = self.tmp / 'source'
         self.source.mkdir()
         (self.source / 'package.json').write_text('{"name":"fixture","version":"1.0.0"}')
@@ -237,6 +237,8 @@ class StoreTest(unittest.TestCase):
         before = state()
         (self.source / 'node_modules').symlink_to(modules)
         (self.source / 'package.json').write_text('{"type":"module"}')
+        (self.source / '.env.production').write_text(
+            'VITE_API_BASE_URL=https://fixture.invalid\nVITE_OAUTH_CLIENT_ID=fixture\n')
         (self.source / 'vite.config.js').write_text(
             "import {defineConfig} from 'vite'; import path from 'node:path'; "
             "import {fileURLToPath} from 'node:url'; "

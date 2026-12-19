@@ -28,6 +28,7 @@ TRANSPORT_CLEANUP=/usr/local/libexec/cyf/deployed_transport_cleanup.py
 HISTORY_CLEANUP=/usr/local/libexec/cyf/release_history_cleanup.py
 BACKUP_TTL_CLEANUP=/usr/local/libexec/cyf/backup_ttl_cleanup.py
 TASKS_TTL_CLEANUP=/usr/local/libexec/cyf/tasks_ttl_cleanup.py
+STATE_LAYOUT_CHECK=/usr/local/libexec/cyf/check_state_layout.py
 GRADLE_CACHE_KEEP_DAYS="${GRADLE_CACHE_KEEP_DAYS:-2}"
 COMPLETED_TASK_KEEP_HOURS="${COMPLETED_TASK_KEEP_HOURS:-24}"
 PROCESS_SCANNER=/usr/local/libexec/cyf/host_cleanup_processes.py
@@ -583,15 +584,23 @@ run_tasks_ttl() {
   /usr/bin/python3 -I -B "$TASKS_TTL_CLEANUP" "${args[@]}"
 }
 
+check_state_layout() {
+  /usr/bin/python3 -I -B "$STATE_LAYOUT_CHECK"
+}
+
 main() {
   case "$MODE" in
     check)
       print_status
       echo
+      local layout_failed=0
+      check_state_layout || layout_failed=1
       run_flow check
+      (( layout_failed == 0 )) || return 4
       ;;
     plan)
       print_status
+      check_state_layout || echo 'WARNING: state layout drift; inspect details above.' >&2
       snapshot_active_paths
       echo
       echo '== Task trees: 72h since last update (status/use-independent) =='
@@ -633,6 +642,7 @@ main() {
       echo
       echo '== Flow retention =='
       local stage_failed=0
+      if ! check_state_layout; then stage_failed=1; echo 'WARNING: state layout drift; retention scope is unchanged.' >&2; fi
       if ! run_flow clean; then stage_failed=1; echo 'WARNING: Flow retention failed/stopped safely; inspect cleanup log.' >&2; fi
       echo '== All backup copies: 24-hour expiry =='
       if ! run_runtime_backups clean; then stage_failed=1; echo 'WARNING: 24-hour backup cleanup stopped safely.' >&2; fi
@@ -682,4 +692,11 @@ main() {
     *) usage >&2; exit 2 ;;
   esac
 }
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then main; fi
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main
+  # Only after successful local retention. Do not hold the host lock over network IO.
+  if [[ "$MODE" == clean && "${CYF_IDLE_ADMITTED:-}" == 1 && -n "${CYF_ARCHIVE_DEADLINE:-}" && -d /home/isp/conf/cyf-oss-cold ]]; then
+    exec 9>&-
+    /usr/bin/python3 -I -B /usr/local/libexec/cyf/mysql_closed_archive.py night
+  fi
+fi

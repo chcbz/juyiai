@@ -12,8 +12,8 @@ CARRIER=/usr/local/libexec/cyf-juyiting-recovery-carrier.py
 CONFIG=/etc/cyf-juyiting-health.json
 STATE_DIR=/home/isp/state/cyf-juyiting-health
 CRON=/etc/cron.d/cyf-juyiting-health
-CANDIDATE_MONITOR_SHA=922fc752ff5120355449973870bb2d24917e16f5a01054bfdd8389f9b138f310
-CANDIDATE_CARRIER_SHA=564bd88e5e0bab90d25704f76f3bb39ee5d11d45c7e707f119dd6b15ed5a4414
+CANDIDATE_MONITOR_SHA=4e5d0c0c1f8bb85b1a9769e65e018edefb1caf34803145ed4467bea834710343
+CANDIDATE_CARRIER_SHA=944c720290cfcd49115192e80baa3a4b32096c45622e7c1023bb314b429e60fb
 
 fail() { echo "ERROR: $*" >&2; exit 2; }
 

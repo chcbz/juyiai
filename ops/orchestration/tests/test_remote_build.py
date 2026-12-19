@@ -10,6 +10,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from remote_build import RemoteBuild, safe_extract
@@ -177,14 +178,21 @@ class RemoteBuildTest(unittest.TestCase):
             return subprocess.run(command, check=True, **kw)
         worker.call = local_call
         worker.transfer_basis = lambda component: basis
-        def download(source, archive, timeout):
+        run = subprocess.run
+        def download(source, archive, timeout, reference):
             self.assertGreater(timeout, 0)
-            result = subprocess.run(['rsync', '--no-whole-file', '--stats', str(remote_tar), str(archive)],
-                                    stdout=subprocess.PIPE, check=True, text=True, timeout=timeout)
-            (root / 'rsync.log').write_text(result.stdout)
+            self.assertFalse(archive.exists())
+            def local_rsync(argv, **kw):
+                self.assertEqual(argv[0], 'rsync')
+                argv = [arg for arg in argv if not arg.startswith('--rsh=')]
+                argv[-2] = str(remote_tar)
+                return run(argv, **kw)
+            with patch('remote_build.subprocess.run', side_effect=local_rsync):
+                stats = RemoteBuild.download(worker, source, archive, timeout, reference)
             if corrupt:
                 with archive.open('ab') as stream:
                     stream.write(b'corruption')
+            return stats
         worker.download = download
         return worker
 
@@ -198,13 +206,17 @@ class RemoteBuildTest(unittest.TestCase):
             self.assertFalse((output / 'build/old.jar').exists())
             transfer = worker.receipt['transfers'][-1]
             self.assertEqual('rsync-block-delta', transfer['algorithm'])
-            self.assertIn('Matched data:', (root / 'rsync.log').read_text())
+            log = (worker.evidence / 'api-output-rsync.log').read_text()
+            self.assertRegex(log, r'Matched data: [1-9]')
+            self.assertEqual((root / 'basis.jar').read_bytes(), b'unchanged-JAR-library' * 65536)
+            self.assertEqual((worker.evidence / 'api-output.tar').stat().st_nlink, 1)
             self.assertFalse((root / 'worker-transport.tar').exists())
             worker.close()
 
     def test_runtime_collection_excludes_duplicate_source_and_payload(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d); worker = self.collect_fixture(root)
+            worker.transfer_basis = lambda _: None
             (root / 'worker-output/build/source').mkdir()
             (root / 'worker-output/build/source/package.json').write_text('{}')
             (root / 'worker-output/t').mkdir()
@@ -222,6 +234,54 @@ class RemoteBuildTest(unittest.TestCase):
                 worker.collect('api', root / 'received', timeout=20)
             self.assertFalse((root / 'received').exists())
             self.assertTrue((root / 'worker-transport.tar').exists())
+            self.assertFalse((worker.evidence / 'api-output.tar').exists())
+            self.assertFalse(any(p.is_dir() for p in worker.evidence.iterdir()))
+            worker.close()
+
+    def test_failed_transfer_cleans_only_private_partial(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); worker = self.collect_fixture(root)
+            def fail(source, target, timeout, basis):
+                target.write_bytes(b'partial')
+                raise subprocess.TimeoutExpired('rsync', timeout)
+            worker.download = fail
+            with self.assertRaises(subprocess.TimeoutExpired):
+                worker.collect('api', root / 'received', timeout=20)
+            self.assertEqual(list(worker.evidence.iterdir()), [worker.askpass])
+            self.assertFalse((root / 'received').exists())
+            worker.close()
+
+    def test_collision_does_not_replace_concurrent_archive(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); worker = self.collect_fixture(root)
+            archive = worker.evidence / 'api-output.tar'
+            transfer = worker.download
+            def race(*args):
+                stats = transfer(*args)
+                archive.write_bytes(b'other')
+                return stats
+            worker.download = race
+            with self.assertRaises(FileExistsError):
+                worker.collect('api', root / 'received', timeout=20)
+            self.assertEqual(archive.read_bytes(), b'other')
+            self.assertFalse((root / 'received').exists())
+            worker.close()
+
+    def test_compare_dest_identical_file_remote_shell_mode(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); worker = self.make(root)
+            basis = root / 'same.jar'; basis.write_bytes(os.urandom(65536))
+            target = worker.evidence / basis.name
+            # Real rsync sender/receiver protocol, but run both locally instead of ssh.
+            shell = root / 'local-shell'
+            shell.write_text('#!/bin/sh\nshift\nexec "$@"\n'); shell.chmod(0o700)
+            worker.ssh = [str(shell), 'local']
+            before = basis.stat()
+            stats = worker.download(basis, target, 20, basis)
+            self.assertRegex(stats, r'Matched data: [1-9]')
+            self.assertEqual(target.read_bytes(), basis.read_bytes())
+            self.assertNotEqual(target.stat().st_ino, before.st_ino)
+            self.assertEqual(basis.stat().st_ctime_ns, before.st_ctime_ns)
             worker.close()
 
     def test_transfer_has_only_remaining_build_budget(self):

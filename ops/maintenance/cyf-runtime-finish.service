@@ -1,0 +1,14 @@
+[Unit]
+Description=Release verified redundant Runtime portable staging after supersession
+StartLimitIntervalSec=10min
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/cyf/runtime_stage_finish.py finish
+TimeoutStartSec=5min
+Restart=on-failure
+RestartSec=30s

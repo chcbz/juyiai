@@ -1,0 +1,15 @@
+[Unit]
+Description=Offload sealed MySQL logs with authenticated readback
+After=mysql.service cyf-oss-read.service network-online.target
+Wants=cyf-oss-read.service
+StartLimitIntervalSec=1h
+StartLimitBurst=40
+
+[Service]
+Type=oneshot
+Slice=system-cyfcleanup.slice
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/cyf/mysql_closed_archive.py rotated
+UMask=0077
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=30min

@@ -46,7 +46,8 @@ def name(meta, i):
 
 def cli(*args):
     subprocess.run(['/usr/local/bin/aliyun', 'ossutil', *args, '--region', 'cn-shenzhen', '--endpoint', EP],
-                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=90)
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=90,
+                   env=dict(os.environ, HOME='/root'))
 
 
 def save(meta):
@@ -102,19 +103,42 @@ def readback(meta, output=None):
 
 
 def upload(source, sha):
+    require(source.parent.parent == Path('/home/isp/baks/cyf-agent-runtime-v1') and source.name=='state.tar.gz',
+            'only historical runtime snapshots are supported')
+    return upload_checked(source, sha)
+
+
+def verified_or_upload(source, sha):
+    """Caller holds the vault lock. Never trust a prior receipt alone after a restart."""
+    st = source.lstat()
+    for entry in VAULT.glob('*.json'):
+        meta = load(entry.stem)
+        if (meta['state'] == 'verified' and meta['sha'] == sha and meta.get('path') == str(source)
+                and meta['size'] == st.st_size and meta.get('ctime') == st.st_ctime_ns
+                and 0 <= time.time() - meta['verified'] < 86400):
+            mounted()
+            readback(meta)
+            require(time.time() - meta['verified'] < 86400, 'archive expired during verification')
+            return meta['id']
+    return upload_checked(source, sha)
+
+
+def upload_checked(source, sha):
+    """Internal transfer only: caller holds the vault lock and validates its source scope."""
     mounted()
     s = source.lstat()
     require(source.resolve() == source and s.st_mode == 0o100600 and not s.st_uid and s.st_nlink == 1 and
             0 < s.st_size <= BLOCK * 1024 and re.fullmatch('[a-f0-9]{64}', sha), 'unsafe input')
-    require(source.parent.parent == Path('/home/isp/baks/cyf-agent-runtime-v1') and source.name=='state.tar.gz',
-            'only historical runtime snapshots are supported')
     meta = dict(format='oss-cold-v1', id=secrets.token_hex(24), key=secrets.token_hex(32), sha=sha,
                 path=str(source), ctime=s.st_ctime_ns, size=s.st_size, state='uploading', created=time.time())
     save(meta)
     print('started', meta['id'], flush=True)
     aes = AESGCM(bytes.fromhex(meta['key']))
     local, remote = hashlib.sha256(), hashlib.sha256()
-    with tempfile.TemporaryDirectory(dir='/home/isp/tasks') as d, source.open('rb') as f, ThreadPoolExecutor(1) as pool:
+    with tempfile.TemporaryDirectory(dir='/home/isp/tasks') as d, os.fdopen(
+            os.open(str(source), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as f, ThreadPoolExecutor(1) as pool:
+        opened = os.fstat(f.fileno())
+        require(os.path.samestat(opened, s) and opened.st_ctime_ns == s.st_ctime_ns, 'source replaced')
         prev = None
         for i in chunks(meta):
             plain = f.read(BLOCK)
@@ -127,7 +151,7 @@ def upload(source, sha):
             tmp.unlink()
             if prev is not None:
                 remote.update(prev.result())
-            prev = pool.submit(read_chunk, meta, i)
+            prev = pool.submit(read_chunk, load(meta['id']), i)
             print(int(time.time()), i+1, len(chunks(meta)), flush=True)
         remote.update(prev.result())
         require(not f.read(1) and os.fstat(f.fileno()).st_ctime_ns == s.st_ctime_ns and
@@ -136,6 +160,7 @@ def upload(source, sha):
     meta.update(state='verified', verified=time.time())
     save(meta)
     print('verified', meta['id'], sha, flush=True)
+    return meta['id']
 
 
 def expire():
@@ -143,8 +168,18 @@ def expire():
         meta = load(path.stem)
         if time.time() - max(meta['created'], meta.get('verified',0)) <= 86400:
             continue
-        for i in chunks(meta):
+        # The idle job has a finite time budget. Mark partial sets unavailable
+        # before the first DELETE and resume after the last acknowledged object.
+        if meta['state'] != 'expiring':
+            require(meta['state'] in ('verified', 'uploading'), 'unknown archive state')
+            meta.update(state='expiring', next_chunk=0)
+            save(meta)
+        count = len(chunks(meta))
+        require(type(meta['next_chunk']) is int and 0 <= meta['next_chunk'] <= count, 'invalid expiry cursor')
+        for i in range(meta['next_chunk'], count):
             cli('api','delete-object','--bucket',BUCKET,'--key',PREFIX+name(meta,i))
+            meta['next_chunk'] = i + 1
+            save(meta)
         path.unlink()
         print('expired', path.stem)
 

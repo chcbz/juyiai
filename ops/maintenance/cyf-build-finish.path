@@ -1,0 +1,9 @@
+[Unit]
+Description=Observe ECS release receipts, not build traffic
+
+[Path]
+PathChanged=/home/isp/state/cyf-api-flow/record.json
+PathChanged=/home/isp/state/cyf-web-flow/record.json
+
+[Install]
+WantedBy=multi-user.target

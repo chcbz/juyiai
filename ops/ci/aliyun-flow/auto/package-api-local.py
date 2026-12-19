@@ -496,10 +496,25 @@ def publish(output, data, before_publish):
     return {**proof, 'path': str(output)}
 
 
+def check_controller_output(output):
+    # The standalone producer can also be called without local_build.py.
+    if not os.path.lexists('/usr/local/libexec/cyf/host-layout.json'):
+        return
+    storage = Path(__file__).resolve().parents[3] / 'orchestration/build_storage.py'
+    spec = importlib.util.spec_from_file_location('cyf_package_storage', storage)
+    impl = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(impl)
+        require(impl.build_write_path(output, 'task') == Path(output), 'PATH_UNSAFE')
+    except (OSError, ValueError) as exc:
+        raise Rejected('PATH_UNSAFE') from exc
+
+
 def produce(args):
     require(args.opt_in is True, 'INPUT_INVALID')
     require(not any(os.environ.get(key) for key in ('PIPELINE_ID', 'BUILD_NUMBER', 'CYF_FLOW_GRADLE_ACTIVE')),
             'INPUT_INVALID')
+    check_controller_output(args.output)
     identity = {'version': token(args.version), 'buildId': token(args.build_id),
                 'commit': hex_value(args.commit, 40), 'tree': hex_value(args.tree, 40)}
     source = physical(args.source_root, 'directory')

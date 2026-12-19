@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import argparse,datetime,fcntl,gzip,hashlib,json,os,pathlib,signal,subprocess,tarfile,time,shutil
-from build_storage import require_disk, build_environment, canonical_host_path
+from build_storage import require_disk, build_environment, canonical_host_path, build_write_path, controller_layout
 from web_dependencies import ensure as ensure_dependencies, verify as verify_dependencies
 P=pathlib.Path; D=P(__file__).resolve().parent;T=time.monotonic()
 parser=argparse.ArgumentParser(description='Fixed-source LOCAL Web release baseline/build/package; never installs.')
@@ -8,9 +8,11 @@ parser.add_argument('--source',type=P,required=True)
 parser.add_argument('--output',type=P,required=True)
 parser.add_argument('--batch-id',required=True)
 parser.add_argument('--expected-commit',required=True)
-parser.add_argument('--dependency-store',type=P,default=P('/home/isp/state/cyf-local-build/web-dependencies'))
+parser.add_argument('--dependency-store',type=P)
 parser.add_argument('--regression-test',action='append',default=[])
-args=parser.parse_args();S=canonical_host_path(args.source);B=canonical_host_path(args.output);args.dependency_store=canonical_host_path(args.dependency_store)
+args=parser.parse_args();S=canonical_host_path(args.source);B=build_write_path(args.output, "task")
+base = P('/home/isp/cache' if controller_layout() else '/home/isp/state')
+args.dependency_store=build_write_path(args.dependency_store or base / 'cyf-local-build/web-dependencies', "cache")
 for p in (S,B):
  if not p.is_absolute() or p!=p.resolve():raise ValueError('source/output must be absolute physical paths')
 if B==S or S in B.parents:raise ValueError('output must be outside source')
@@ -46,7 +48,7 @@ try:
   if k.startswith(('PIPELINE_','CI_COMMIT','CYF_FLOW_')) or k in ['CI','BUILD_NUMBER']:env.pop(k,None)
  # npm config may redirect the cache to tmpfs; inspect its effective value.
  cache=P(subprocess.check_output(['npm','config','get','cache'],cwd=S,env=env,universal_newlines=True).strip())
- require_disk(cache)
+ require_disk(build_write_path(cache, "cache"))
  with open('/tmp/cyf-gradle.lock','a+') as lock:
   t=time.monotonic();fcntl.flock(lock,fcntl.LOCK_EX);R['queueSeconds']=round(time.monotonic()-t,3)
   t=time.monotonic();stage={'name':'dependencies'};R['stages'].append(stage);save()

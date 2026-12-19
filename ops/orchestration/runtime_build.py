@@ -19,8 +19,9 @@ for relative in a.regression_test:
  if Path(relative).is_absolute() or '..' in Path(relative).parts or not relative.endswith('.test.mjs'):parser.error('regression tests must be source-relative .test.mjs files')
 repo=a.source;B=a.output;src=B/'build/source';out=B/'package';start=time.monotonic()
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from build_storage import require_disk,build_environment,canonical_host_path
-for field in ("source", "output", "dependencies", "node", "codex_bin"):
+from build_storage import require_disk,build_environment,canonical_host_path, build_write_path
+a.output=build_write_path(a.output, "task")
+for field in ("source", "dependencies", "node", "codex_bin"):
  setattr(a,field,canonical_host_path(getattr(a,field)))
 repo=a.source;B=a.output;src=B/'build/source';out=B/'package'
 os.umask(0o077);[require_disk(p) for p in (B,repo,a.dependencies)];

@@ -119,7 +119,7 @@ class DependencyCacheTest(unittest.TestCase):
             stack.enter_context(patch.object(O, 'atomic_write'))
             stack.enter_context(patch.object(O, 'EVIDENCE_LOCK', Path(self.temp.name)/'evidence.lock'))
             stack.enter_context(patch.object(O, 'GRADLE_LOCK', Path(self.temp.name)/'gradle.lock'))
-            stack.enter_context(patch.object(O.time, 'monotonic', side_effect=[10.0, 12.345]))
+            stack.enter_context(patch.object(O.time, 'monotonic', side_effect=[8.0, 9.0, 10.0, 10.0, 12.345, 13.0]))
             run = stack.enter_context(patch.object(O.subprocess, 'run'))
             run.return_value.returncode = 0
             with redirect_stdout(StringIO()) as out:

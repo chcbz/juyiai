@@ -21,7 +21,7 @@ import time
 import urllib.error
 import urllib.request
 
-from build_storage import require_disk, canonical_host_path
+from build_storage import require_disk, canonical_host_path, build_write_path
 from remote_build import RemoteBuild
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,17 +98,24 @@ def remaining_build_seconds(stages):
 
 
 def retire_deployed_transports(evidence_dir, result):
-    """Record deferral only; archive cleanup runs in the idle nightly service.
-
-    No subprocess, hashing or deletion in build/release traffic. Kept as a small
-    compatibility hook so existing result consumers still see transportCleanup.
-    """
+    """Hand off only this build's outer envelopes after evidence persistence."""
     archives = [evidence_dir / 'ssh' / (component + '-output.tar') for component in ('api', 'web')]
-    if not any(os.path.lexists(str(p)) for p in archives):
+    present = [p for p in archives if os.path.lexists(str(p))]
+    if not present:
         return {'status': 'no-return-archives'}
-    return {'status': 'deferred-to-scheduled-retention',
-            'reason': 'idle-nightly-cleanup-policy',
-            'service': 'cyf-host-cleanup.service'}
+    # Do not make an installation depend on cleanup or invoke a global scan.
+    cmd = ['/usr/bin/systemd-run', '--no-block', '--quiet', '--collect',
+           '--property=Nice=19', '--property=IOSchedulingClass=idle',
+           '/usr/bin/python3', '-IB', '/usr/local/libexec/cyf/deployed_transport_cleanup.py', 'clean']
+    for p in present:
+        if not re.fullmatch(r'/home/isp/tasks/[a-zA-Z0-9_./-]+', str(p)) or '..' in p.parts:
+            return {'status': 'deferred', 'reason': 'outside ECS task scope'}
+        cmd.extend(['--archive', str(p)])
+    try:
+        subprocess.run(cmd, check=True, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {'status': 'deferred', 'reason': type(exc).__name__}
+    return {'status': 'submitted', 'archives': [str(p) for p in present]}
 
 
 def main():
@@ -128,8 +135,10 @@ def main():
     parser.add_argument('--ssh-known-hosts', type=Path, default=Path('/home/isp/conf/cyf-build/known_hosts'))
     parser.add_argument('--ssh-auth-file', type=Path, default=Path('/root/.codex/auth.json'))
     args = parser.parse_args()
-    for field in ("api_source", "web_source", "output", "evidence_dir", "cache_home"):
+    for field in ("api_source", "web_source"):
         setattr(args, field, canonical_host_path(getattr(args, field)))
+    for field in ("output", "evidence_dir", "cache_home"):
+        setattr(args, field, build_write_path(getattr(args, field), "cache" if field == "cache_home" else "task"))
     if args.build_host and not args.web_runtime_config:
         raise ValueError('SSH release requires an explicit expected public Web runtime configuration')
     if bool(args.build_host) != bool(args.remote_root):

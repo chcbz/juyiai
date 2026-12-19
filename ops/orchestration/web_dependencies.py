@@ -14,7 +14,7 @@ import stat
 import subprocess
 import tempfile
 
-from build_storage import require_disk, canonical_host_path
+from build_storage import require_disk, build_write_path
 
 FORMAT = 'cyf-web-dependencies-v1'
 CI = ['ci', '--no-audit', '--no-fund', '--include=dev', '--include=optional',
@@ -154,7 +154,7 @@ def discard_owned_staging(staging):
 
 
 def ensure(source, store, env, log):
-    source, store = Path(source).resolve(), canonical_host_path(store)
+    source, store = Path(source).resolve(), build_write_path(store, "cache")
     if not store.is_absolute() or store != store.resolve():
         raise ValueError('dependency store must be an absolute physical path')
     if source == store or source in store.parents or store in source.parents:
@@ -167,7 +167,7 @@ def ensure(source, store, env, log):
     require_disk(store)
     cache = subprocess.check_output(['npm', 'config', 'get', 'cache'],
                                    cwd=str(source), env=env, universal_newlines=True).strip()
-    require_disk(cache)
+    require_disk(build_write_path(cache, "cache"))
     inputs = identity(source, env)
     key = key_for(inputs)
     published = store / key

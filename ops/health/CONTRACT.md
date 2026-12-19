@@ -4,6 +4,18 @@ Frozen on 2026-09-06 before the availability-policy source change. This file is
 implementation input and review material, not installation, resume, mail, or API
 lifecycle authorization.
 
+## Routine monitor offset and digest reuse (supersedes routine invocation below)
+
+Cron still probes every minute, eight seconds after dispatch. Only the initial
+local observation uses `cyf-api-kit monitor-status`. The same lock, runtime
+record, listener, user, PID and health checks apply. A root-owned atomic file
+in `/run/cyf-api` binds the SHA-256 to PID/start ticks and the JAR device,
+inode, size, mtime and ctime (ns). No sliding refresh: after one monotonic
+hour, a changed identity, or unreadable cache, compute the digest again.
+This is not continuous bit-rot detection. Operator `status`, deployment, and
+pre/post recovery observations never use the cached digest. Update the kit,
+carrier and monitor pins together under the monitor and lifecycle locks.
+
 ## Event and API catalog
 
 Only these read-only observations exist:

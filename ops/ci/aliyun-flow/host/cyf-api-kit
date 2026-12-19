@@ -84,7 +84,7 @@ if (( $# > 1 )); then
 fi
 case "$ACTION" in
   -h|--help) usage; exit 0 ;;
-  start|restart|stop|status|validate-lock-contract|validate-curl-contract) ;;
+  start|restart|stop|status|monitor-status|validate-lock-contract|validate-curl-contract) ;;
   *) usage >&2; exit 2 ;;
 esac
 if [[ "$ACTION" == validate-lock-contract || "$ACTION" == validate-curl-contract ]]; then
@@ -394,9 +394,30 @@ PY
 }
 
 acquire_lifecycle_lock_contract() {
-  exec 9<>"$LOCK_FILE"
-  verify_lock_fd 9 "$LOCK_FILE"
-  flock -x 9 || die "API 生命周期锁等待被中断"
+  if [[ -n "${CYF_LIFECYCLE_LOCK_INHERITED_FD:-}${CYF_LIFECYCLE_LOCK_DEVICE:-}${CYF_LIFECYCLE_LOCK_INODE:-}${CYF_LIFECYCLE_LOCK_HELD:-}" ]]; then
+    [[ "${CYF_LIFECYCLE_LOCK_INHERITED_FD:-}" == 9 && "${CYF_LIFECYCLE_LOCK_HELD:-}" == 1 \
+        && "${CYF_LIFECYCLE_LOCK_DEVICE:-}" =~ ^[0-9]+$ && "${CYF_LIFECYCLE_LOCK_INODE:-}" =~ ^[0-9]+$ ]] \
+      || die "继承生命周期锁标记无效"
+    verify_lock_fd 9 "$LOCK_FILE"
+    [[ "$(stat -Lc '%d:%i' /proc/$$/fd/9)" == "$CYF_LIFECYCLE_LOCK_DEVICE:$CYF_LIFECYCLE_LOCK_INODE" ]] \
+      || die "继承生命周期锁 inode 漂移"
+    /usr/bin/python3 -I -B - "$LOCK_FILE" <<'PYLIFECYCLE' || die "继承 FD9 没有可证明的排他 flock"
+import os,sys
+p=os.lstat(sys.argv[1]); f=os.fstat(9)
+if (p.st_dev,p.st_ino)!=(f.st_dev,f.st_ino): raise SystemExit(1)
+key=(os.major(f.st_dev),os.minor(f.st_dev),f.st_ino); found=False
+for line in open('/proc/self/fdinfo/9'):
+    a=line.split()
+    if len(a)>=9 and a[0]=='lock:' and a[2:5]==['FLOCK','ADVISORY','WRITE']:
+        major,minor,inode=a[6].split(':')
+        if (int(major,16),int(minor,16),int(inode))==key: found=True
+raise SystemExit(0 if found else 1)
+PYLIFECYCLE
+  else
+    exec 9<>"$LOCK_FILE"
+    verify_lock_fd 9 "$LOCK_FILE"
+    flock -x 9 || die "API 生命周期锁等待被中断"
+  fi
 }
 
 if [[ "$ACTION" == validate-lock-contract ]]; then
@@ -662,6 +683,60 @@ clear_pid_files() {
   rm -f "$PID_FILE" "$ARCHIVE_PID_FILE" "$RUNTIME_RECORD"
 }
 
+# Only the routine monitor may reuse an observation. All deployment, recovery
+# and operator status calls continue to hash the live artifact in full.
+monitor_digest() {
+  /usr/bin/python3 -I -B - "$JAR" "$RUNTIME_DIR" "$1" "$2" <<'PYMONITOR'
+import hashlib, json, os, re, stat, sys, tempfile, time
+jar, root, pid, ticks = sys.argv[1:]
+cache = os.path.join(root, 'monitor-sha256.json')
+def trusted(s):
+    return s.st_uid == 0 and not s.st_mode & 0o022
+
+def identity(s):
+    return [pid, ticks, s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns]
+
+base = os.lstat(root)
+if not stat.S_ISDIR(base.st_mode) or not trusted(base) or os.path.realpath(root) != root:
+    raise SystemExit(1)
+with os.fdopen(os.open(jar, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as f:
+    info = os.fstat(f.fileno())
+    if not stat.S_ISREG(info.st_mode) or not trusted(info):
+        raise SystemExit(1)
+    key = identity(info)
+    now = time.monotonic()
+    digest = None
+    try:
+        with os.fdopen(os.open(cache, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as src:
+            meta = os.fstat(src.fileno())
+            if stat.S_ISREG(meta.st_mode) and trusted(meta) and meta.st_nlink == 1 and meta.st_size <= 1024:
+                row = json.load(src)
+                if (row['key'] == key and 0 <= now-row['at'] < 3600
+                        and re.fullmatch('[0-9a-f]{64}', row['sha'])):
+                    digest = row['sha']
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    if digest is None:
+        h = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024*1024), b''):
+            h.update(chunk)
+        digest = h.hexdigest()
+        tmp = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=root, mode='w', delete=False) as out:
+                tmp = out.name
+                json.dump(dict(key=key, at=now, sha=digest), out)
+            os.replace(tmp, cache)
+        except OSError:
+            if tmp:
+                try: os.unlink(tmp)
+                except OSError: pass
+    if identity(os.fstat(f.fileno())) != key or identity(os.lstat(jar)) != key:
+        raise SystemExit(1)
+    print(digest)
+PYMONITOR
+}
+
 show_status() {
   local pid="${1:-}" status_file listener ticks jar_sha attestation_rc
   if [[ -z "$pid" ]]; then
@@ -695,7 +770,11 @@ show_status() {
   diagnostic_mark status_jar_hash.begin
   jar_sha=''
   if [[ -f "$JAR" && ! -L "$JAR" ]]; then
-    jar_sha="$(sha256sum "$JAR" | awk '{print $1}')"
+    if [[ "$ACTION" == monitor-status ]]; then
+      jar_sha="$(monitor_digest "$pid" "$ticks")" || die "监测制品读取失败"
+    else
+      jar_sha="$(sha256sum "$JAR" | awk '{print $1}')"
+    fi
   fi
   diagnostic_mark status_jar_hash.end
   set +e
@@ -875,7 +954,7 @@ start_api() {
     --archive.reader.enabled=true \
     --archive.reader.allowed-scopes[0].tenant-id=oH2zD1PUPvspicVak69uB4wDaFLg \
     --archive.reader.allowed-scopes[0].client-id=jiafewnnv58ec2379c \
-  ) > "$log_file" 2>&1 < /dev/null 5>&- 6>&- 7>&- 8>&- 9>&- &
+  ) > "$log_file" 2>&1 < /dev/null 5>&- 6>&- 7>&- 8>&- 9>&- 10>&- &
   pid=$!
   diagnostic_mark jvm_spawn.end
   diagnostic_mark startup_identity.begin
@@ -933,7 +1012,7 @@ start_api() {
 }
 
 case "$ACTION" in
-  status)
+  status|monitor-status)
     diagnostic_mark status.begin
     status_pid="$(current_pid)"
     show_status "$status_pid"

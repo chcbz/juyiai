@@ -5,6 +5,7 @@ No CLI root/TTL override: production deletion scope is fixed.
 """
 import argparse
 import contextlib
+import errno
 import fcntl
 import hashlib
 import json
@@ -12,10 +13,12 @@ import os
 from pathlib import Path
 import re
 import stat
+import struct
 import sys
 import time
 
-ROOT = Path('/home/isp/tasks')
+TASK_ROOT = Path('/home/isp/tasks')
+ROOT = TASK_ROOT
 AUDIT = Path('/home/isp/baks/host-cleanup/tasks-72h')
 KEEP_SECONDS = 72 * 3600
 COLLECTIONS = frozenset(('cyf-local-build', 'cyf-build', 'cyf-local-artifacts',
@@ -29,6 +32,12 @@ LOCKS = ('/run/lock/cyf-host-cleanup.lock', '/run/lock/cyf-clear-disk.lock',
 DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 MAX_ENTRIES = 1000000
 MAX_DEPTH = 100
+MAX_LINK_RECEIPTS = 50000
+MAX_RECEIPT_FILE = 48 * 1024 * 1024
+MAX_RECEIPT_LINE = 128 * 1024
+BACKUP_AUDIT = AUDIT.parent / 'backup-24h'
+BACKUP_ROOT = AUDIT.parent.parent
+BACKUP_POLICY = 'all-backup-copies-24h-20261120'
 
 
 class Unsafe(Exception):
@@ -45,6 +54,80 @@ def signature(s):
 
 def stamp(s):
     return max(s.st_mtime, s.st_ctime)
+
+
+
+def link_transition(before, after):
+    # Backup audit order: dev, inode, mode, uid, gid, nlink, size, mtime, ctime.
+    return (len(before) == len(after) == 9 and stat.S_ISREG(before[2])
+            and before[:5] == after[:5] and before[6:8] == after[6:8]
+            and before[5] > 1 and after[5] == before[5] - 1 and after[8] > before[8])
+
+
+def backup_link_receipts(cutoff, now):
+    """Index bounded, root-owned unlink receipts. Missing evidence means raw ctime."""
+    receipts = {}
+    try:
+        fd = open_physical(BACKUP_AUDIT, secure=True)
+    except (OSError, Unsafe):
+        return {}
+    try:
+        for name in ('audit.previous.jsonl', 'audit.jsonl'):
+            try:
+                f = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+            except OSError:
+                continue
+            with os.fdopen(f, 'rb') as stream:
+                s = os.fstat(stream.fileno())
+                if (not stat.S_ISREG(s.st_mode) or s.st_uid != 0 or s.st_nlink != 1
+                        or s.st_mode & 0o077 or s.st_size > MAX_RECEIPT_FILE):
+                    continue
+                remaining = s.st_size
+                while remaining > 0:
+                    line = stream.readline(min(remaining, MAX_RECEIPT_LINE + 1))
+                    if not line:
+                        break
+                    remaining -= len(line)
+                    if len(line) > MAX_RECEIPT_LINE or not line.endswith(b'\n'):
+                        # Don't resume parsing from the middle of a record.
+                        break
+                    if b'"link_change"' not in line:
+                        continue
+                    try:
+                        r = json.loads(line)
+                        path = Path(r['path'])
+                        if (r['event'] != 'removed' or r.get('policy') != BACKUP_POLICY
+                                or r.get('reclaimed') != 0
+                                or not path.is_absolute() or '..' in path.parts
+                                or BACKUP_ROOT not in path.parents or BACKUP_AUDIT.parent in path.parents):
+                            continue
+                        before = tuple(r['link_change']['before'])
+                        after = tuple(r['link_change']['after'])
+                        if (not all(type(i) is int and 0 <= i < 2**63 for i in before + after)
+                                or not link_transition(before, after)
+                                or not cutoff <= after[8] / 1e9 <= now):
+                            continue
+                    except (KeyError, ValueError, TypeError, RecursionError):
+                        continue
+                    key = after[:2]
+                    previous = receipts.get(key)
+                    base = previous[1] if previous is not None and previous[0] == before else before[8]
+                    if previous is None and len(receipts) >= MAX_LINK_RECEIPTS:
+                        return {}  # Exhaustion must not expand deletion eligibility.
+                    receipts[key] = (after, base)
+    finally:
+        os.close(fd)
+    return receipts
+
+
+def task_stamp(s, receipts):
+    if receipts and stat.S_ISREG(s.st_mode):
+        receipt = receipts.get((s.st_dev, s.st_ino))
+        current = (s.st_dev, s.st_ino, s.st_mode, s.st_uid, s.st_gid,
+                   s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+        if receipt is not None and current == receipt[0]:
+            return max(s.st_mtime_ns, receipt[1]) / 1e9
+    return stamp(s)
 
 
 def inside(p, base):
@@ -84,17 +167,52 @@ def boundaries():
     return result
 
 
+# Linux POSIX ACL xattr format. The sole named writer is isp (host UID 1000).
+# Pin the complete ACL so group/other writers or inheritance cannot slip in.
+TASK_ROOT_ACL = struct.pack(
+    '<I' + 'HHI' * 5, 2,
+    0x01, 7, 0xffffffff,  # owner (root)
+    0x02, 7, 1000,        # named user (isp)
+    0x04, 5, 0xffffffff,  # owning group (root)
+    0x10, 7, 0xffffffff,  # ACL mask
+    0x20, 5, 0xffffffff,  # other
+)
+
+
+def task_root_access_ok(fd, s):
+    if (s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode)) != (0, 0, 0o1775):
+        return False
+    try:
+        if os.getxattr(fd, 'system.posix_acl_access') != TASK_ROOT_ACL:
+            return False
+    except OSError as e:
+        if e.errno == errno.ENODATA:
+            return False
+        raise
+    try:
+        os.getxattr(fd, 'system.posix_acl_default')
+    except OSError as e:
+        if e.errno == errno.ENODATA:
+            return True
+        raise
+    return False
+
+
 def open_physical(path, secure=False):
     """Open absolute directory component by component without following links."""
     fd = os.open('/', DIR_FLAGS)
     try:
-        for part in Path(path).parts[1:]:
+        path = Path(path)
+        parts = path.parts[1:]
+        for index, part in enumerate(parts):
             child = os.open(part, DIR_FLAGS, dir_fd=fd)
             os.close(fd)
             fd = child
             s = os.fstat(fd)
             if secure and (s.st_uid != 0 or s.st_mode & 0o022):
-                raise Unsafe('unsafe control directory: ' + str(path))
+                if not (path == TASK_ROOT and index == len(parts) - 1
+                        and task_root_access_ok(fd, s)):
+                    raise Unsafe('unsafe control directory: ' + str(path))
         return fd
     except BaseException:
         os.close(fd)
@@ -127,7 +245,10 @@ def unit_names(rootfd):
     for name in sorted(os.listdir(rootfd)):
         if name == 'AGENTS.md':
             continue  # Policy document, not task payload.
-        s = os.stat(name, dir_fd=rootfd, follow_symlinks=False)
+        try:
+            s = os.stat(name, dir_fd=rootfd, follow_symlinks=False)
+        except FileNotFoundError:
+            continue  # A task owner removed their entry after readdir.
         if name in COLLECTIONS and stat.S_ISDIR(s.st_mode):
             fd = os.open(name, DIR_FLAGS, dir_fd=rootfd)
             try:
@@ -215,7 +336,7 @@ class Journal:
         os.close(self.dirfd)
 
 
-def delete_unit(rootfd, rel, rows, journal, result, blocked, own_links=None):
+def delete_unit(rootfd, rel, rows, journal, result, blocked, own_links=None, receipts=None):
     """Delete only snapshotted entries, dirfd-relative, no recursive rm/rmtree."""
     fresh = inventory(rootfd, rel, blocked)
     own_links = {} if own_links is None else own_links
@@ -231,8 +352,8 @@ def delete_unit(rootfd, rel, rows, journal, result, blocked, own_links=None):
                 and signature(old) == recorded['initial'])
         if signature(current) != signature(old) and not ours:
             raise Unsafe('unit changed after plan')
-        effective.append(recorded['stamp'] if ours else stamp(current))
-    if max(effective) > result['cutoff']:
+        effective.append(recorded['stamp'] if ours else task_stamp(current, receipts))
+    if max(effective) >= result['cutoff']:
         raise Unsafe('unit refreshed after plan')
     rows = fresh
     digest = hashlib.sha256(json.dumps([(p, signature(rows[p])) for p in sorted(rows)]).encode()).hexdigest()
@@ -279,10 +400,12 @@ def delete_unit(rootfd, rel, rows, journal, result, blocked, own_links=None):
                 os.unlink(name, dir_fd=parentfd)
                 after = signature(os.fstat(fd))
                 changed_links[key] = after
-                if current.st_nlink > 1:
+                before = signature(current)
+                if (current.st_nlink > 1 and before[:-2] == after[:-2]
+                        and before[-1] == after[-1] + 1 and before[-2] <= after[-2]):
                     previous = own_links.get(key)
                     if previous is None or previous['after'] != signature(current):
-                        previous = dict(initial=signature(current), stamp=stamp(current))
+                        previous = dict(initial=signature(current), stamp=task_stamp(current, receipts))
                     previous['after'] = after
                     own_links[key] = previous
                 result['removed_files'] += 1
@@ -311,11 +434,16 @@ def run(mode, inherited=None):
         rootfd = open_physical(ROOT, secure=True)
         try:
             blocked = boundaries()
+            try:
+                receipts = backup_link_receipts(result['cutoff'], now)
+            except OSError:
+                receipts = {}
+            result['backup_link_receipts'] = len(receipts)
             plans = []
             for rel in unit_names(rootfd):
                 try:
                     rows = inventory(rootfd, rel, blocked)
-                    latest = max(stamp(s) for s in rows.values())
+                    latest = max(task_stamp(s, receipts) for s in rows.values())
                     if latest >= result['cutoff']:
                         result['recent'].append(str(ROOT / rel))
                         continue
@@ -336,7 +464,7 @@ def run(mode, inherited=None):
                         try:
                             # Reread mount table before each unit; locks serialize all
                             # known publishers, but task-level process use is NOT a pin.
-                            delete_unit(rootfd, rel, rows, journal, result, boundaries(), own_links)
+                            delete_unit(rootfd, rel, rows, journal, result, boundaries(), own_links, receipts)
                             result['removed_units'].append(str(ROOT / rel))
                         except (OSError, Unsafe) as e:
                             result['errors'].append(dict(path=str(ROOT / rel), reason=str(e)))

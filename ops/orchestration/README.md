@@ -2,6 +2,8 @@
 
 > **2026-11-16 现行统一策略：** Web/API/Runtime默认在自有SSH worker `203.32.84.239` 测试、构建和打包；控制机固定输入、回传核验并执行已授权的原LOCAL安装事务。不自动启动付费Flow、不自动回退控制机重型构建。完整规则见[根AGENTS](../../AGENTS.md#juyiting-build-release-policy)，具体执行见本文[SSH入口](#ssh-构建服务器2026-11-16迁移入口)。Web/API必须显式选择SSH参数，Runtime使用原参数化builder与同一传输，不宣称三端一键发布。下文冲突的Flow-only或控制机默认构建说明只作历史；身份/ACL、锁、摘要、备份恢复与独立验收不变。
 
+> 2026-12-17 ECS 一次性任务收尾：[交付后释放与发布事件保护](../maintenance/BUILD_FINISH.md)。独立 SSH 构建未部署且已结束消费时，Owner 按整包路径和原始摘要显式收尾；运行中或待部署不能删除。
+
 ## 本地构建存储（2026-11-08）
 
 - Web/API本地入口 `local_web_build.py`、`local_build.py` 与组合入口 `local_release.py` 共用 `build_storage.py`：启动前按实际文件系统拒绝 tmpfs/ramfs 上的源码/输出及对应缓存、组合入口证据目录；包含符号链接、挂载别名及尚未创建的目录，不只匹配 `/dev/shm` 字符串。Web额外检查 npm 当前有效缓存目录。

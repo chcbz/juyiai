@@ -3,7 +3,7 @@
 -- Run through the authorized local MySQL client; credentials never belong here.
 USE `jia`;
 DELIMITER $$
-CREATE PROCEDURE `cyf_core_log_retention_7d`(
+CREATE PROCEDURE `cyf_core_log_retention_3d`(
     IN p_cutoff_ms BIGINT,
     IN p_upper_id BIGINT,
     OUT p_deleted BIGINT
@@ -30,13 +30,14 @@ BEGIN
     IF @@session.autocommit <> 1 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'audit retention requires autocommit';
     END IF;
+    -- Keep the legacy lock key so old and new procedures cannot run together.
     SELECT GET_LOCK('jia.core_log.retention_7d', 0) INTO v_locked;
     IF COALESCE(v_locked, 0) <> 1 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'audit retention already running';
     END IF;
-    SET v_cutoff = CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3) - INTERVAL 7 DAY) * 1000 AS UNSIGNED);
+    SET v_cutoff = CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3) - INTERVAL 3 DAY) * 1000 AS UNSIGNED);
     -- Optional older cutoff/ID ceiling binds the first run to its exact backup.
-    -- Callers cannot shorten the seven-day retention window.
+    -- Callers cannot shorten the three-day retention window.
     IF p_cutoff_ms IS NOT NULL THEN
         SET v_cutoff = LEAST(v_cutoff, p_cutoff_ms);
     END IF;
@@ -68,11 +69,11 @@ BEGIN
     DO RELEASE_LOCK('jia.core_log.retention_7d');
 END$$
 
-CREATE EVENT `cyf_core_log_retention_7d`
+CREATE EVENT `cyf_core_log_retention_3d`
     ON SCHEDULE EVERY 1 DAY
     STARTS CURRENT_TIMESTAMP + INTERVAL 1 DAY
     ON COMPLETION PRESERVE
     ENABLE
-    COMMENT 'Rolling seven-day core_log retention; unknown timestamps preserved'
-    DO CALL `jia`.`cyf_core_log_retention_7d`(NULL, NULL, @cyf_audit_deleted)$$
+    COMMENT 'Rolling three-day core_log retention; unknown timestamps preserved'
+    DO CALL `jia`.`cyf_core_log_retention_3d`(NULL, NULL, @cyf_audit_deleted)$$
 DELIMITER ;

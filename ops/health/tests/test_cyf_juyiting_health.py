@@ -1359,7 +1359,7 @@ class StaticContractTests(unittest.TestCase):
     def test_fixed_recovery_and_mail_commands(self):
         with open(MODULE_PATH, "r") as stream:
             source = stream.read()
-        self.assertIn('[CANONICAL, "status"]', source)
+        self.assertIn('[CANONICAL, "monitor-status" if routine else "status"]', source)
         self.assertIn('SYSTEMD_RUN, "--quiet", "--scope", "--slice=system.slice"', source)
         self.assertIn('MAIL_PYTHON, "-I", RECOVERY_CARRIER', source)
         self.assertNotIn("MemorySwappiness=60", source)
@@ -1686,7 +1686,7 @@ print('MIME_SUBJECTS_OK:%d' % len(subjects))
         path = os.path.join(HERE, "cyf-juyiting-health.cron")
         with open(path, "r") as stream:
             text = stream.read()
-        command = "* * * * * root /usr/bin/python3 -I /usr/local/libexec/cyf-juyiting-health.py --check-once"
+        command = "* * * * * root /usr/bin/sleep 8 && /usr/bin/python3 -I /usr/local/libexec/cyf-juyiting-health.py --check-once"
         self.assertIn(command, text)
         self.assertNotIn("systemd-run", text)
         self.assertNotIn("curl", text)
