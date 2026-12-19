@@ -225,6 +225,25 @@ systemd-run --unit="cyf-${BATCH}" --wait --pipe --collect \
 
 本地入口强制全新buildDir，未命中标准JavaCompile缓存时本来就需要全量javac。专用init将JavaCompile.options.incremental设为false，避免生成后续批次无法复用的增量依赖/类路径分析；不改项目开发构建、不关闭标准内容寻址build-cache，不改javac/注解处理器输入及必要测试/分层/fresh JAR。真实隔离fixture已验证原模式与新模式缓存键相同、跨新输出命中、无缓存重新编译的生成源码/class摘要及运行结果一致；这不是完整应用构建达标证明，完整批次另计。
 
+## isp 发起受控安装（2026-12-19）
+
+生产机以 `isp` 登录，使用 `cyf-publish`，不需要 `sudo`。`status` 返回本次安装前必须固定的 `previous`，API 为原 JAR 摘要，Web 为入口和台账双摘要。构建前分别记录；安装时不能另取新值覆盖别人的版本。仅限已授权、固定的 LOCAL 候选，不能把构建成功当授权。
+
+```bash
+cyf-publish status api
+cyf-publish status web
+# 先验真，确认测试、回传和公开配置，安装 API 并核对健康后才装 Web。
+cyf-publish verify api --result "$API/result.json" --package "$API/api.tar" --previous "$API_BEFORE"
+cyf-publish verify web --result "$WEB/result.json" --package "$WEB/web.tgz" --previous "$WEB_BEFORE"
+cyf-publish install api --result "$API/result.json" --package "$API/api.tar" --previous "$API_BEFORE"
+cyf-publish install web --result "$WEB/result.json" --package "$WEB/web.tgz" --previous "$WEB_BEFORE"
+```
+
+- 沿下节的固定构建机、真实任务、600 秒和定向测试策略；API 输出目录 `/home/isp/state/cyf-local-build/<buildId>/api`，Web `/home/isp/state/cyf-build/<buildId>`，buildId 分别为 `cyf-<小写批次>-api`、`cyf-<小写批次>-web`。回传时 Web `manifest.json` 与 `result.json` 同目录。可用已验证前代作只读 rsync 字节基准，必须重新校验整包。技能走正式岗位发布与单独的报价/安装授权，不走此入口。
+- `ops/ci/aliyun-flow/host` 中 `cyf-isp-release.socket` 与 `cyf-isp-release@.service` 安装在 `/etc/systemd/system/`，`cyf-isp-release.conf` 在 `/etc/tmpfiles.d/`，`cyf-publish` 在 `/usr/local/bin/`，`isp_release.py`、`cyf-isp-release-askpass` 在 `/usr/local/libexec/cyf/`。文件均由 root 控制。启用 socket，非驻留请求按连接执行；套接字 0600 加 peer uid 校验。重启后 tmpfiles 仅给 isp 原有两把编排锁的读写权限，禁止改写或替换锁。isp 使用本任务自己的 `CYF_ORCHESTRATOR_NOTIFICATION_OUTBOX`。
+- 适配器独立读取固定 SSH worker 的真实结果与包哈希；网络验证以 isp 运行，使用既有凭据来源和 root 固定的 `build-worker-known-hosts`，不传递给安装器。Web 配置以 `/var/lib/cyf-isp-release/web-config.sha256` 的生产公开配置摘要校验，变更须另行核实。只传包字节，不接受调用方命令、安装路径、环境或自定义回滚策略。只支持兼容回滚，仍经原生 `--source-local` 事务。服务保留真实生产锁及 API 进程生命周期，不在服务结束时清理已启动 JVM。
+- 安装响应不明先查 `status` 和原生记录，不反复提交。诊断使用 `journalctl -u 'cyf-isp-release@*'` 和本批 root 私有暂存目录中的 `install.log`。API、Web 不是跨组件原子事务。停用入口只停用 socket，不停止进行中的服务或业务 JVM。先核实在途事务及备份有效期，再按原生安装器流程恢复。
+
 ## SSH 构建服务器（2026-11-16：迁移入口）
 
 根AGENTS已将 Web/API/Runtime 今后默认构建位置统一为用户指定的 `203.32.84.239`；该主机只测试、构建、打包，不接收生产安装权限、不启动 Flow。生产机继续执行原 LOCAL 安装器，版本、身份/ACL、锁、备份、恢复、健康及线上资源摘要检查不变。Web/API显式参数见下文，Runtime参数化builder与原生闭包见下方专节；不是三端一键发布器，生产发布仍由既有受控事务负责。

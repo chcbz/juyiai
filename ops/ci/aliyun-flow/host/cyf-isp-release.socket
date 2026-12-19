@@ -1,0 +1,13 @@
+[Unit]
+Description=CYF restricted LOCAL deployment requests from isp
+
+[Socket]
+ListenStream=/run/cyf-isp-release.sock
+SocketUser=isp
+SocketMode=0600
+Accept=yes
+MaxConnections=3
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
