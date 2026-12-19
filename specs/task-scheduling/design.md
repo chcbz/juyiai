@@ -14,10 +14,10 @@
 ## 持久待办
 新增task模块专属表`task_scheduled_work`，与task_plan/item隔离；DDL候选位于API `task/jia-task-mapper/src/main/resources/db/task-scheduled-work-v1.sql`，尚未迁移生产。
 - 复合主键：tenant_id/client_id/handler/business_key/target_node；空target_node表示集群任务，非空表示指定节点。业务引用不落用户正文或凭据。字符串使用utf8mb4_0900_bin，大小写和尾空格不合并。
-- 字段：version、requested_revision、due_at、claim_token、claim_revision、claim_until、next_wake_at。时间统一epoch毫秒；有在途claim时next_wake_at为claim_until，否则为due_at。没有额外完成状态枚举、completedRevision或并行的第二份状态机；空闲行保留版本，不在每轮完成时删建。
+- 字段：version、requested_revision、due_at、claim_token、claim_revision、claim_until、next_wake_at。时间统一epoch毫秒；有在途claim时next_wake_at为claim_until，否则为due_at。没有额外完成状态枚举、completedRevision或并行的第二份状态机；普通可复用业务键的空闲行保留版本，不在每轮完成时删建。已消费的单次 cron 发生点例外见下文。
 - 索引`(tenant_id,target_node,next_wake_at)`；范围查询在排序/LIMIT/锁定前限定可信进程tenant、节点归属及已配置client。全局任意client进程与固定client进程均不依赖HTTP上下文。表字段长度是SQL键存储界限，不向业务新增数量/时间门槛。
 - `ScheduledWorkStore`从FixedTenantAdmissionPolicy取得tenant；内部业务键只带client/handler/business/node，调用方不能覆盖tenant。TaskTenantConfiguration仍仅处理旧表；新Mapper的每条存储SQL自行完整分区，以`@InterceptorIgnore(tenantLine="true")`跳过重复解析。实际回归发现JSqlParser会把FOR UPDATE SKIP LOCKED放到ORDER/LIMIT前；这里只避免新Mapper的重复改写，不取消其他Mapper的公共隔离。
-- 登记加入调用方同库事务：确保行存在→锁定该键→状态转换→版本条件更新。不自动重试业务事务。取消不存在的键不插入空行。
+- 登记加入调用方同库事务：`signal`、`reschedule` 按完整分区主键（唯一冲突键）单条原子插入或更新。首次版本和请求修订均为1；冲突时在数据库行锁内分别递增，`signal` 取较早待办期限，`reschedule` 替换期限。保留现有租约，领取期间索引唤醒时间仍为租约到期点。仅提交后通知，不自动重试业务事务。取消仍锁定并按版本更新，不存在的键不插入空行。状态等价回归：`ScheduledWorkStoreMySqlTest.atomicScheduleMatchesStateMachineAcrossClaimAndCancellation`。
 - worker读取数据库当前时间，按到期索引`FOR UPDATE SKIP LOCKED`批量锁定并更新领取；提交后返回业务引用和claim。完成/重试/续租各自短事务读取最新状态，校验token/revision/租期并更新；执行中登记的新revision不被旧完成覆盖。版本CAS额外阻止陈旧快照写回。
 - store已有条件装配，未在生产启用或执行DDL；真实持久化/协调测试不等于收费消费者已经完成。
 - 单次到期、cron、合并事件分别定义触发身份；同一cron发生点不能因重复通知生成另一轮任务。
@@ -51,6 +51,7 @@
 已实现RedisScheduleCoordinator与RedisScheduleWakeup候选，协调分区所有者并跨节点通知，数据库保存待办及claim事实。已核对common现有RedissonDistributedLock：未指定租期时采用watchdog锁，指定租期时固定到期；ILock仅包装释放，没有失锁通知/所有权查询契约。不能将拿锁成功视为永久所有者，不能跨线程转交解锁，也不能仅凭isLocked（可能属于其他节点）继续领取。协调实现需在task适配层明确同线程获取/释放及领取前所有权确认，数据库claim/CAS与费用幂等仍负责失锁并发安全；不为调度修改所有公共锁消费者。本机独占Redis双客户端所有权、通知、交接已验证；Redis不可用无降级用例为故障注入，不冒充真实集群故障演练。
 - 所有者在启动/接管时读最近dueAt，设置一次性闹钟；到点按索引分批领取，执行后重新安排。
 - 新的更早任务/余额事件通知所有者重新安排；收到无关通知不扫描全部业务表。
+- 执行结束后只唤醒所属分区。全局与本机分区共享执行名额；若某分区因名额耗尽跳过扫描或无法继续查期限，按控制/普通执行池分别记入等待集合。该池释放名额时一次唤醒这些分区并去重；失败重试同样归还名额。分区仍先确认所有权再查库。
 - 保留集中低频索引补查恢复提交后通知丢失，不允许各业务各自增加周期空扫。
 - Redis故障不能无锁退化为所有容器自由调度。待办保留、到期入口按真实租期判断；既有事项执行不因调度故障强停。
 - 只读核对主机PID4136为 `/home/isp/apps/redis/bin/redis-server`，位于root会话cgroup而非redis/redis-server同名systemd服务；未读取凭据或改进程。不能据此认定其高可用拓扑或将本机测试视为线上故障验收。
@@ -60,6 +61,9 @@
 - 业务失败/等待外部事实/可重试异常区分；不自动重放结果未知的付费Provider调用。
 - Memory旧@Scheduled和统一cron同时切换；TaskAlert虽有cron但旧executor未真实触发，不能随升级偷偷启用生产提醒。
 - 派发队列只迁移唤醒，不复制其ACK/领取状态机。文件回执恢复在所属节点执行；SSE/语音心跳保留连接归属。
+- 议事派发与悬赏启动分别记录连续空闲次数。成功空查后依次在15、30、60秒补查，60秒封顶；收到提交后通知即重置，可提前唤醒。已知到期、在途及失败恢复不沿用空闲退避。若通知丢失且没有更早的唤醒，补查间隔比原来最多增加45秒。
+- Agent离线判定默认每10秒执行；本机连接补写在未指定扫描周期且心跳超时至少60秒时每20秒检查一次，否则沿用原周期。显式扫描周期同时适用于两者。
+- WebSocket状态上报保留会话与身份锁校验，回执直接投影实时状态；同次模型报告和回执共用当前配置，不跨请求缓存。提交后仍复核归属及最新运行状态再广播；回执和状态广播均不读历史事项或角色详情。能力变化仍刷新名单，HTTP更新仍返回完整详情。
 - fixed-tenant灰度/非执行节点继续禁用后台领取。不能以注册存在判定当前部署可执行。
 - 旧业务定时器在该项正式切换时移除；不长期双跑，也不一次性删除未迁移任务。
 
@@ -95,6 +99,7 @@
 
 `task_cron_schedule`仅保存表达式/时区/策略、启用状态及下一发生点，不承担执行租约；现有`task_scheduled_work`仍是唯一执行队列。原子事务锁定确切游标→登记目标handler的`cron:<epochMillis>`发生点→推进游标→登记下一闹钟。停机恢复或两个旧/新owner重叠回调不能重复生成同一发生点；无需按每个错过分钟循环，也无第二个轮询器。两个表的写入失败共同回滚。
 
+- 单次发生点退役：仅在 `ScheduledWorkStore.succeed` 确认有效租约、无后续唤醒、无较新修订后，对规范 `cron:<epochMillis>` 键按租户、客户端、处理器、节点非锁定读取同一游标；仅当下一发生时间已严格越过该点时，在原结算事务中以版本和租约条件删除本条队列行，而非更新为空闲行。不得逆序加锁游标。游标、派发闹钟、普通业务键、失败重试、续租及较新通知不随之删除。未推进、游标缺失、取消或无下一次的情况仍保存原有结算状态。此逻辑不追删历史，不新增扫描。回归：`ScheduledWorkStoreMySqlTest`。
 - 相同定义重启保留原游标；显式配置改变只影响未来，已接受发生点保留。显式取消关闭未来闹钟，不中断已接受业务。
 - `COALESCE`：错过多个时点时仅登记最早未处理发生点一次，然后转到当前数据库时间之后的下一时点；并非重放全部历史业务。
 - `SKIP`：只有另一个后继发生点也已到期才跳过旧点；普通队列延迟几毫秒不算错过。时区/DST以各发生点的真实epoch区分。

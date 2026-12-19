@@ -8,6 +8,8 @@
 
 **SC-1（2026-12-17，[限定范围上线](optimization/scheduled-commission-release.md)）**：[定时委托与独立事项详设](optimization/scheduled-commission-design.md) · [设计评审](optimization/scheduled-commission-review.md) · [2.1 开发顺序](optimization/tasks.md#sc1-work) · [专项验收](optimization/acceptance.md#sc1-accept)。[取代：事项列表混入定时计划、按计划折叠或仅显示最近一期的提案]。事项按编号独立展示，计划管理未来，执行记录关联每次派单。上线范围不含自动识别聊天意图。
 
+**PM-1（2026-12-16，目标设计）**：[全局密议与内容协作详设及复评](optimization/private-discussion-design.md)。[取代：独立密议工作台、业务页顶部双页签和常驻聊天栏提案]。普通密议与关联话头均不绑定正式事项；原型演示不代表已接通真实收件列表或对象授权。
+
 ### 责任与业务流程
 API提供页级读模型；Web维护连续显示窗口和交互；原型只定义交互不冒充上线。
 

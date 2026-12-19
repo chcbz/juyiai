@@ -3,11 +3,51 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-11-17T19:10:34+08:00",
+    "updated_at": "2026-12-19T11:32:07+08:00",
     "critical_path": [
-      "JUYIAI-OPEN-SOURCE-MIGRATION"
+      "JUYIAI-OPEN-SOURCE-MIGRATION",
+      "DIRWAKE-1217",
+      "PULSE-1217",
+      "FENCE-1217",
+      "PROBE-1217",
+      "SPREAD-1217",
+      "MSG-1218-API",
+      "MSG-1218-RT",
+      "VHB-1218-API",
+      "VHB-1218-RT",
+      "TASKPROP-1218"
     ],
     "tasks": {
+      "RT-SELECT-1215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "1b0640d124ef48fd11d9da44039043479436236f",
+          "tree_sha": "54063f45739a4d13f8d433ab08b2410629f360bb"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Code and worker checks complete; NOT deployed. Pending capacity and release authorization. /home/isp/tasks/cyf-select1215/RESULT.md"
+      },
+      "RT-DECISION-1215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "b91d8acd4b38631e5238e7fbf2bed4e9cb344afe",
+          "tree_sha": "5169aa76ecc74466cee15c035b1e130413d0a44e"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Development and worker tests complete, NOT deployed. Capacity and release authorization required; /home/isp/tasks/cyf-decision1215/RESULT.md"
+      },
+      "RT-ARTIFACT-1215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "c6fd1c25b1b9bde5d92f1653a73c306a4381e987",
+          "tree_sha": "5875cf9ec162be6579707b86d9a5f79754dac376"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Released 1.3.129, 6/6 ready, four serial orders 1116–1119; limitations and timings: /home/isp/tasks/cyf-art1215/RESULT.md"
+      },
       "JUYIAI-OPEN-SOURCE-MIGRATION": {
         "owner": null,
         "exact_sha_tree": {
@@ -161,6 +201,928 @@ runtime_ledger_json: |
         "current_gate": "deferred",
         "blocker": null,
         "next_action": "已修复部署并完成定向UI回归11PASS/1内容FAIL/1前台NOT_RUN；GitHub网络恢复后只读确认远端再同步本地develop（API50218c4/Webd2aa361），不需重建重部署。内容缺口未定位另处理；报告见handoff。"
+      },
+      "TOOL-MAKER-API-20261202": {
+        "owner": {
+          "agent": "tool_bundle_owner",
+          "profile": "developer",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "2f1738d67570e3e74cd94d5062550c792bd0af4f",
+          "tree_sha": "e06f56cec1f78d695dd0666997e46df36cf2d6cc"
+        },
+        "current_gate": "targeted_verification",
+        "blocker": null,
+        "next_action": "Test authenticated fixed-version input binding with existing task-creation authority on exact installed baseline."
+      },
+      "TOOL-PUBLIC-WIRE-20261203": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "54c1cbae2c843bf8f82d032aa827e09cf5365883",
+          "tree_sha": "2068e8d83cda8b1b9a577a20a54b1dbed7393584"
+        },
+        "current_gate": "deferred",
+        "blocker": null,
+        "next_action": "Historical candidate installed; previous verification and any outstanding acceptance preserved, not marked complete. Verify private authoring, installation authorization, public tool visibility and release against current production baseline."
+      },
+      "WX-MINI-CODE-20261203": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "a83e25d7ef8465f1e29e56012326d40a7adc7cbe",
+          "tree_sha": "3521d1608b3e89d87745cdbf86c3b5357a11892d"
+        },
+        "current_gate": "deferred",
+        "blocker": null,
+        "next_action": "Historical candidate installed; previous verification and any outstanding acceptance preserved, not marked complete. Verify private authoring, installation authorization, public tool visibility and release against current production baseline."
+      },
+      "BILI-SUBTITLES-20261203": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "25203c6536a5b35da1423106db568cff2473d43c",
+          "tree_sha": "24519746e90af30063438ead3735e5046b755ab0"
+        },
+        "current_gate": "deferred",
+        "blocker": null,
+        "next_action": "Historical candidate installed; previous verification and any outstanding acceptance preserved, not marked complete. Verify private authoring, installation authorization, public tool visibility and release against current production baseline."
+      },
+      "ARMORY-20261203": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "0de04f1d50f2d3e38947645e4e4da17940d8f849",
+          "tree_sha": "ed0853cfe385d5c180c21b16a45005663d86205f"
+        },
+        "current_gate": "deferred",
+        "blocker": null,
+        "next_action": "Historical candidate installed; previous verification and any outstanding acceptance preserved, not marked complete. Verify private authoring, installation authorization, public tool visibility and release against current production baseline."
+      },
+      "RETIRE-PLATFORM-20261203": {
+        "owner": {
+          "agent": "retire_platform_owner",
+          "profile": "retire_platform_owner",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "9e12876ac3aa31ce5d7d17e0a50447f23602aec4",
+          "tree_sha": "f9c93dd0d12c1cb6761945285b61e913c31c2db8"
+        },
+        "current_gate": "targeted_verification",
+        "blocker": null,
+        "next_action": "Release just the removal of the subtitle endpoint from the installed API baseline."
+      },
+      "MAKER-CONTRACT-20261203": {
+        "owner": {
+          "agent": "maker_contract_owner",
+          "profile": "maker_contract_owner",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "bd73b43ee74fb02124138b4649f8a879c6559f27",
+          "tree_sha": "70960f2b39ea02df035f56575d83aa5ccc38e8b6"
+        },
+        "current_gate": "targeted_verification",
+        "blocker": null,
+        "next_action": "Verify maker draft terms on the installed API baseline."
+      },
+      "ARMORY-LIVE-20261204": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "d2662dfcc9e38006a37376c3f2cf725915a0d68b",
+          "tree_sha": "0bb2f5dd932704878d3f36e6ed83e50d0507e3b5"
+        },
+        "current_gate": "accepted",
+        "blocker": null,
+        "next_action": "JSON 表单已上线并完成生产定向验收，见 /home/isp/tasks/cyf-armory-json-1204/RESULT.md"
+      },
+      "ARMORY-DELETE-20261204": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "640de253acb9ecdbe06ca34c51769037b5d29e03",
+          "tree_sha": "90888b6d735c4e204fdcf7feda113a30771b10b6"
+        },
+        "current_gate": "accepted",
+        "blocker": null,
+        "next_action": "删除功能已上线并验收；历史事项856保留。/home/isp/tasks/cyf-armory-delete-1204/RESULT.md"
+      },
+      "TOOL-COLD-20261205": {
+        "owner": {
+          "agent": "tool-cold-owner",
+          "profile": "tool-cold-owner",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "58ce7776482c0f9602d66f89bfff4bd16ba06761",
+          "tree_sha": "4d497c90aa6954f09411851ba29bbc42c04a3b4f"
+        },
+        "current_gate": "targeted_verification",
+        "blocker": null,
+        "next_action": "Combined dispatch latency release: verify isolated API candidate and Runtime 9f9b50d, then install and measure one full order"
+      },
+      "UNIFIED-HANDOFF-20261207": {
+        "current_gate": "targeted_verification",
+        "owner": {
+          "agent": "unified-handoff",
+          "profile": "unified-handoff",
+          "mode": "writer"
+        },
+        "blocker": null,
+        "exact_sha_tree": {
+          "commit_sha": "ef987708af9947da42311384ba62634b3a8bf291",
+          "tree_sha": "6c578090437634e76adaeeb857a9cbb5f6801500"
+        },
+        "next_action": "Retest revoked status translation including consent switch"
+      },
+      "TOOLS-NEWONLY-20261207": {
+        "owner": {
+          "agent": "tool_newonly_owner",
+          "profile": "developer",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "0449a4a319fe96cb86ff50b987ad521262428a6a",
+          "tree_sha": "905003e6b120baf9e7a9aab53d1d63944119fa7e"
+        },
+        "current_gate": "targeted_verification",
+        "blocker": null,
+        "next_action": "Run targeted SSH API build of fixed legacy removal candidate; verify actual installation and authored tool."
+      },
+      "TOOL-ACCEPTANCE-20261208": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "a19881f898fc4ee14f41a238e32b0ac92daca7c5",
+          "tree_sha": "031f1a857b9e17025fda11a69ff76d31acd19370"
+        },
+        "blocker": null,
+        "next_action": "API/Web live; chcbz/Lin Chong tool revision 10, orders 922 and 923 accepted once; preaccept HTTP 200 preview/409 download, closed-browser recovery; evidence /home/isp/tasks/cyf-tool-accept-Qqh7/verified.json. WeChat hardware not tested."
+      },
+      "TOOL-THUMBNAILS-20261208": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "f26c7358905755e3f815753d27795149487b7876",
+          "tree_sha": "c334ba73abf8e731c12d86a583b825503ebce998"
+        },
+        "blocker": null,
+        "next_action": "SDK and capabilities deployed; chcbz revision 2 draft verified in browser, cancel retained, removal cleared, no order; /home/isp/tasks/cyf-edit-thumb-ZVO7/thumbnail-verified.json; WeChat device not tested"
+      },
+      "TOOL-NEW-ROUND-20261208": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "b7a522ce155948db2264f6321dee2be7d2ad2248",
+          "tree_sha": "465cf451e928cf8bdfdb508295d8cc4b141738f1"
+        },
+        "blocker": null,
+        "next_action": "线上 H5 草稿：生成 937/938，编辑 939/940，渲染替换及换图再提均通过。公开工具版未发布。"
+      },
+      "TOOL-ACTIVITY-20261209": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "def7eb83197a244df92d4b0af6246e2e43229b7f",
+          "tree_sha": "933ab5eaf3a93ae0ab5cb0044f92c419bf32add5"
+        },
+        "blocker": null,
+        "next_action": "生产定向验收完成：946 单次下单、真实等待、SSE重连恢复、自动验收和 PNG 下载；证据 /home/isp/tasks/cyf-activity-r2-sLY2/verified.json"
+      },
+      "TOOL-FILE-MIME-20261209": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "cba1c4064c71ad4234222c33b2fb655ab491e7f7",
+          "tree_sha": "d1f4f16f64fcd898a580b6361062932eb637385b"
+        },
+        "blocker": null,
+        "next_action": "API cba1c406 deployed/health+attestation; 114 targeted and release baseline tests passed. develop aad00f9d19. Linchong saved draft r5 only; H5 order 952 accepted and HTTP 200 application/pdf, four A4 pages/last blank/.pdf download verified. Evidence /home/isp/tasks/cyf-image-pdf-5qOgf0/."
+      },
+      "TOOL-SHARE-TRANSPARENT-20261210": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "e55c0434e3f6a2be4114bd01c0b8c54f372a61f7",
+          "tree_sha": "535a52bd361d806ec74db476fa726a15f8a2d8a0"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API e55c0434 / Web cf4f38fe installed and attested; actual WeChat alpha PNG and unauthenticated rejection, Chromium PDF 抽页 share and standard code downloads passed. WeChat device scan/long-press not tested. Evidence: /home/isp/tasks/cyf-share-transparent-release-CXHreE/"
+      },
+      "HALL-NEWS-20261212": {
+        "owner": {
+          "agent": "hall_news_1212",
+          "profile": "main_orchestrator",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "4e7e222bef16ccdc50757d2ccac22d022237c008",
+          "tree_sha": "0a39e0c840965d71fc15541b2b577cf5e28a4482"
+        },
+        "current_gate": "targeted_verification",
+        "blocker": null,
+        "next_action": "定时事项直接使用 Runtime 执行与订单回执，不转移历史授权、不补发"
+      },
+      "WUYONG-REFERENCE-PRICE-20261212": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "160f4b7aeef0b26148c4d5594f3c426c28e3231c",
+          "tree_sha": "b6b30b4e0d7d065b234eed30662733287f6b1c70"
+        },
+        "blocker": null,
+        "next_action": "API 1.1.68-SNAPSHOT (160f4b7aee) installed and attested; scoped Xray loopback proxy + bounded gzip, existing timeout preserved. 113 tests PASS, worker plus return 582.844s. Real Wuyong private price commit HTTP 200 in 4369ms; CREATED and exact price/version readback verified. No Runtime upgrade or hosting plan changes in this remediation. Evidence /home/isp/tasks/cyf-wuyong-runtime-1212-EYYH/1213/reference-price-live-verified.json."
+      },
+      "AGENT-MODEL-SYNC-20261213": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "efba3b7b96e31517483ef7656ae07465a5d540a0",
+          "tree_sha": "1c9860437d40788b1474171a50b03ecf584b1bd7"
+        },
+        "blocker": null,
+        "next_action": "Eva和Linode完成，三机8个在线实例8个APPLIED；证据cyf-model-switch-1213/REPORT.md"
+      },
+      "LOGIN-GRANT-20261213": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "f8499d98a3570afd02f29acdf9d031f858375f31",
+          "tree_sha": "e344258a1c4736dacc5657b849b945ed4bbe78de"
+        },
+        "blocker": null,
+        "next_action": "开发及定向验证完成；未发布，外置活动配置须与API同步切换，见cyf-login-grant-1213/REPORT.md"
+      },
+      "LOGIN-GRANT-RELEASE-20261213": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "ffe2a9e1187da16d4fa27cc0598bb70a720542cc",
+          "tree_sha": "5ced5238506ba076dc35cc9cacad90d539a7cd5d"
+        },
+        "blocker": null,
+        "next_action": "已上线，验证及OAuth回调重复请求观察见cyf-login-grant-1213/live/REPORT.md"
+      },
+      "TOOL-PROGRAM-20261213": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "c307410e466f4acf562691b3d334e1537a3443f5",
+          "tree_sha": "4040fc013293af66cb720102f64ae5a08a70afbb"
+        },
+        "blocker": null,
+        "next_action": "P0/P1 三款已发布定向验收，见 /home/isp/tasks/cyf-sort-1213/handoff.md；真机由用户验证"
+      },
+      "TOOL-COMMON-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "96de99316b3b587818281b354124595e08d5cba6",
+          "tree_sha": "634d1458d06679264fbde46268fb72e852b4ed41"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "公共性能分析优化与定向验证完成，未上线；API 119通过，Runtime 967通过11跳过，8款隔离输出匹配。见 /home/isp/tasks/cyf-common-perf-1214/handoff.md。发布须先恢复空间并重建沙箱镜像。"
+      },
+      "TOOL-COMMON-VERIFY-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "1f6f08d693a636054adc230847e42fa947933583",
+          "tree_sha": "3d17a96aa20bd8e7fa861161130e316bc0436703"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "公共查询与验收优化定向验证和回传完成，API 120通过。无生产发布，Runtime空间不足，详见 /home/isp/tasks/cyf-common-perf-1214/handoff.md。"
+      },
+      "TOOL-INPUT-LOCK-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "d60740f3f1a50403c7aeb4627ae7e2a980157857",
+          "tree_sha": "89a0cf3666d1425ef250dd6697beab0541391cfb"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API d60740f3 已安装，200项定向验证和8单验收通过。另见handoff.md岗位技能同步锁序风险，未修复。"
+      },
+      "TOOL-IDLE-LOCK-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "aca23cdfe6f01987e8589db9f346767f0d8ffcb7",
+          "tree_sha": "fd70ed6850c18f3110fdda7f21c558298ddbc5d3"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "候选验证完成，API 201项通过，Runtime 977通过11跳过，未上线。容量风险与混合负载详见 /home/isp/tasks/cyf-common-perf-1214/sched/RESULT.md"
+      },
+      "ARMORY-IDEAS-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "fe54ae0088c5188b002101503c4de5b1e2c7d4e6",
+          "tree_sha": "a2577239f913e14cfb087d5b75c2ff801080155d"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "源码已提交，API 130通过、Web 96通过2 pending，隔离SQL验证通过。未部署，待另授权建表及上线验收。/home/isp/tasks/cyf-armory-1214/REPORT.md"
+      },
+      "MYSQL-LOGIN-20261214": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "6205ebc6bf41ed2beb3dee3a509f1559bf4f3be5",
+          "tree_sha": "475896588250388a7ffb151fa67ee51692a0e76c"
+        },
+        "blocker": null,
+        "next_action": "API develop 6205ebc6bf，04 构建通过，157项无失败/跳过，未发布；见 /home/isp/tasks/cyf-mysql-login-1214/REPORT.md"
+      },
+      "ARMORY-LIVE-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "161412a4123d569a767d85bb1f4f29114c56fc30",
+          "tree_sha": "d6590490d2ebab213d48ac2d941b30740ff60f16"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "已上线，正式站同码密议制作、预览与清理通过；证据 /home/isp/tasks/cyf-armory-live-1214/REPORT.md"
+      },
+      "TOOL-MONITOR-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "f8806f624ea70ae81bdd1225c7ecab6865e40e77",
+          "tree_sha": "0925d4c2e21fd53b84a422049f964aeaae1dc18d"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "周期刷新让行已发布，215测试及跨版本8单验收；另有1053任务与身份反序待处理。/home/isp/tasks/cyf-common-perf-1214/monitor/RESULT.md"
+      },
+      "MYSQL-LOGIN-LIVE-20261214": {
+        "owner": null,
+        "current_gate": "done",
+        "exact_sha_tree": {
+          "commit_sha": "0c1b83b0421ff024ecc07f43cab056307730b2ce",
+          "tree_sha": "4e72b67da1d876ceff40e58f2ad24a7d41bb9fdb"
+        },
+        "blocker": null,
+        "next_action": "API 1.1.80 0c1b83b042 已上线，157项通过，健康和摘要一致，匿名浏览器定向验证通过；真实微信授权待用户确认。/home/isp/tasks/cyf-mysql-login-live-1214/REPORT.md"
+      },
+      "TOOL-FAIR-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "457886b4512757c5fdb1b54a584a174803ccb1e5",
+          "tree_sha": "0611b008fda23ecd5b07dd30f4e972ba0d8e4ff4"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "已发锁序、页内轮转及交易准入，8+1订单；冷启动、生成页拒绝恢复及跨页公平留跟进。/home/isp/tasks/cyf-common-perf-1214/fair/RESULT.md"
+      },
+      "TOOL-RETRY-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "282ae06345c00387e4f8f581bef2f74571bec757",
+          "tree_sha": "c04eec243a2cef126058efff401d03cf4d3246a0"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Web、技能及13项工具已发布验证；分层容量数据非端到端。/home/isp/tasks/cyf-common-perf-1214/retry/RESULT.md"
+      },
+      "TOOL-WINDOW-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "658c8dbe195c473ff1218dbd10601593acd5233f",
+          "tree_sha": "da015c3e9ff00002d4f926a6b3446371785ea63f"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API事务外短时等待已上线，隔离分层验证及生产三单验收通过；/home/isp/tasks/cyf-common-perf-1214/window/RESULT.md"
+      },
+      "TOOL-TUNE-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "4add098ba40b92c129ec96e9ca2169f60528801a",
+          "tree_sha": "2dcd355ffb21df18163719294a73207d82c6d645"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "已验3/4/5/6/8槽，保持5，API 1.1.83异步占位发布；启动期首单未建单，六通道就绪后三单通过。/home/isp/tasks/cyf-common-perf-1214/tune/RESULT.md"
+      },
+      "RUNTIME-POOLS-20261214": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "b2dfd874729cb9acc12c8e3c7b9d55ed4c905ea1",
+          "tree_sha": "47435291b2a98a44509ce813849663251f1a8799"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Runtime 1.3.128 已发布，6/6 就绪，订单1082-1084通过；/home/isp/tasks/cyf-common-perf-1214/live128/RESULT.md"
+      },
+      "TOOL-BURST-20261215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "c13461d538b1dc58fd614ae3d9f0dec9c6b69efd",
+          "tree_sha": "18530a2160a8dd8ceaf86ad96901a42a0f27f1e8"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "开发与隔离对照完成，候选未发布，300ms慢事务仍有拒绝。/home/isp/tasks/cyf-stability-1215/opt/RESULT.md"
+      },
+      "TOOL-INPUT-20261215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "5046a4e138b545aa727611d7e6fc47953a597972",
+          "tree_sha": "1f23da366ab89d412aec532a6614e45e45afd14a"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "已发布、专项验证完毕，3秒未全面达标。/home/isp/tasks/cyf-stability-1215/opt/profile/RESULT.md"
+      },
+      "SHARED-GRANT-20261215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "b266c179571bb792c28411b0c76b3b221ebb260e",
+          "tree_sha": "acb8b1b631e31378a9ec76713a710bfdf8d38f19"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "已完成共享授权精简、302测试通过；未部署。/home/isp/tasks/cyf-shared-1215/RESULT.md"
+      },
+      "SHARED-IDLE-20261215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "6c328da00a33aade4958e2e22edb417ecbab6634",
+          "tree_sha": "6ff974040bf5562176a386b8eefd51b6ed4aa45c"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "已发布1.1.91，341项通过、6单验收与数据库采样见 /home/isp/tasks/cyf-shared-1215/phase/RESULT.md"
+      },
+      "SHARED-SSE-20261215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "66f195aff26d5ba0d30ed60680b3c4c2e0720036",
+          "tree_sha": "df3baeb755910169eab4a8a7228f8459355bd723"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "1.1.92上线，122测试通过，66条停止空投，实测SSE重连与去重。/home/isp/tasks/cyf-sse-1215/RESULT.md"
+      },
+      "TOOLS-DIRECT-1215": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "c0f781b41a716539a8816526ab9ebaa72efc8b61",
+          "tree_sha": "cebf637bf7d296a01e477c54c4fe1a7aec4c7b17"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Cancellation and recovery scheduling released; evidence /home/isp/tasks/cyf-recovery1216/RELEASE.md; mixed-origin 821 remains unacknowledged"
+      },
+      "PM-INBOX-1216": {
+        "owner": {
+          "agent": "codex-pm-1216",
+          "profile": "developer",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "d80d983ab868ffa3ef414fda87e9fd3d99fefd88",
+          "tree_sha": "dbd9ba8a0951bfe74cafc17b56770431f96a86c4"
+        },
+        "current_gate": "targeted_verification",
+        "blocker": null,
+        "next_action": "Verify dual execution modes, schedule identity and published tool regressions"
+      },
+      "HOST-WAKE-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "ce0b948d2125d7e93692438a2ecbf9fef92dcd0c",
+          "tree_sha": "da20ef5d89fdc43ed1c9e716cc493abc08cdc67d"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "源码验证完成，未发布。API ce0b948d21 114通过，Runtime 03dfd11 800通过10跳过。证据 /home/isp/tasks/cyf-host-idle-BLP0jw/REPORT.md"
+      },
+      "HOST-AUDIT-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "bcbf16a561bb1c559d733dbcf75cee251ca08148",
+          "tree_sha": "62f71b350bb1da0667e977f7fb0b6240d5ba7089"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API 1.1.100已上线，122项通过，空闲同步/异步0条，403保留1条，6/6就绪。/home/isp/tasks/cyf-audit1217/REPORT.md"
+      },
+      "RT-WAKE-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "12d66e283e86952ce410ec602219f0fb2dd77887",
+          "tree_sha": "08660bddb521e4f1b25c538fd1c118fe8518f8ea"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "ECS 1.3.143 已上线，6/6，46秒252→17；/home/isp/tasks/cyf-rtwake1217/REPORT.md"
+      },
+      "PRESENCE-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "51c56c1bb86ad3a3553ef7e456014d2d91d52280",
+          "tree_sha": "3efa9590f45fc427b2acafce87170189bbbe3e9c"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API 1.1.101上线，125测试，清理1024643条状态，保留657事项与全部用户/助手消息，6/6 ready。/home/isp/tasks/cyf-presence1217/REPORT.md"
+      },
+      "CRON-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "6c1bedf238e2ae3733a58f1a79fe0b3774361915",
+          "tree_sha": "7e59879488b0a59ec8b31192175e68ae9ab897bf"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "1.1.102上线，148通过，12闹钟就绪，新单次发生点无空行积累。历史只盘点。/home/isp/tasks/cyf-cron1217/REPORT.md"
+      },
+      "CAP-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "a1c00c85a7481a27f18a0d48864847e9e11e0e56",
+          "tree_sha": "e31f959f39815fdb4bd62a72517bc5a8b28736d6"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "1.1.103已上线，125通过，ES请求104降至24，整机峰值下降未证实。/home/isp/baks/host-cleanup/cyf-cap1217/REPORT.md"
+      },
+      "IDLE-1217-R": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "b1358120178027fa52358066ade8b12776be7f5b",
+          "tree_sha": "1de881df1d9328878f56390e44bac54ff03fcdf3"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "1.1.104已上线，152测试通过，在线表更新每分钟64至16，议事空闲12至4。/home/isp/baks/host-cleanup/cyf-idlerelay1217/REPORT.md"
+      },
+      "IDLE-1217-S": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "9c3703e08f6370a6c84bc19237ccbe439633556c",
+          "tree_sha": "e459ff9c66c9b0b22756d078884b715c4b26ac7b"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API 1.1.105已发布，293项及生产授权SSE启停验证通过；证据 /home/isp/baks/host-cleanup/cyf-idleboot1217/REPORT.md"
+      },
+      "IDLE-1217-P": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "d16204faf202f8548ab67e46afb0aa37675aaaf8",
+          "tree_sha": "0ac06ba4f753589cfba9bdb831f1e0004f5d0db3"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "107已上线，271项及双窗口实测，事项历史92→16次/分钟，见 /home/isp/baks/host-cleanup/cyf-pollcheck1217/REPORT.md"
+      },
+      "IDLE-1217-Q": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "8263775a6ac15e2e104edad44d8c792e475900a0",
+          "tree_sha": "fb6c26a813cdd525dd347226c8139b57b5c05ca7"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "108发布验证；空闲8类SQL 784→0/min，证据 /home/isp/baks/host-cleanup/cyf-idleq1217/REPORT.md"
+      },
+      "IDLE-1217-A": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "1c79bd0729ac0aa01aafa258b455f049ada8c87a",
+          "tree_sha": "3141af13e855ea4bb23ad16520cfe117a6513cce"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "1.1.109 installed and verified; evidence /home/isp/baks/host-cleanup/cyf-accept1217/REPORT.md"
+      },
+      "IDLE-1217-C": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "8b198215ec1fc4bbcea2c0041f2181c1af6edb4c",
+          "tree_sha": "4aeeef59ffba60ca7590deca6bc97e75cf77244c"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "110 installed; sample rows 115→10; /home/isp/baks/host-cleanup/cyf-claim1217/REPORT.md"
+      },
+      "POS-1217-API": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "a92132469f554578940f083d053d3e89d1cea265",
+          "tree_sha": "674474487c2148ec1c5d0735c4b31db1e8d52190"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "111 deployed old clients healthy; negotiated test follows in POS-1217-RT"
+      },
+      "POS-1217-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "0205931fdc22faccf1e0a1b5b0d684196d30f441",
+          "tree_sha": "e777a6a59b32f68f1841cd8d5083eb935468ad43"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "三机1.3.144就绪，稳定6分钟岗位查询8次，审计 /home/isp/baks/host-cleanup/cyf-pos1217/REPORT.md"
+      },
+      "WAKEWRITE-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "c5e0e2162c77d9dfba203da282ec972939326a6a",
+          "tree_sha": "0adfc1290604164a4ebb31c2cbef5aacdf586a25"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "1.1.112 deployed 164 passed stable 8/8; /home/isp/baks/host-cleanup/cyf-wakewrite1217/REPORT.md"
+      },
+      "IDLEBACK-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "4620f483f21199da4ed4f33e4a6bd7f69e230157",
+          "tree_sha": "bacc2e4610e5bb14b0d8813db3c819beb883e006"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API installed, 148 passed; 120s idle updates 206 to 146; /home/isp/baks/host-cleanup/cyf-idleback1217/REPORT.md"
+      },
+      "DIRWAKE-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "14f95dcaaf72fe78a3a806e83c168e9f9750142c",
+          "tree_sha": "7eb3ae99a669c85470c9e3060712578cc9ce628c"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API 1.1.114 deployed, 167 passed; /home/isp/baks/host-cleanup/cyf-dirwake1217/REPORT.md"
+      },
+      "PULSE-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "db334c0e66ffeaf04d23065f514411e5e255ac4d",
+          "tree_sha": "73e640aad4201eea662254a5ab62d32e60a9b98e"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API 1.1.115 deployed, 316 passed, 8/8 online; /home/isp/baks/host-cleanup/cyf-pulse1217/REPORT.md"
+      },
+      "SC1-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "09d941c5d7069375a5256a6120a77ee8862fa296",
+          "tree_sha": "e2967bb352e39e1b33194d4f03f8b3318b907365"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "SC-1 scoped release API 121 + Web 180 verified, see scheduled-commission-release.md; no live paid commission or model RPC claimed"
+      },
+      "FENCE-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "0187fbbdd75d4b67e850813f97e522a182b7b98e",
+          "tree_sha": "e25ac066e0dc88365a9446fc27ec8ffb78cbe7d6"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API 1.1.117 installed 318 passed; 26 host tests; /home/isp/baks/host-cleanup/cyf-fence1217/REPORT.md"
+      },
+      "PROBE-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "85865dd70c8c00e5c8f9d58f3a96c56861155090",
+          "tree_sha": "286bbd59525958c2434b5da1f11761e7f2a258da"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API 1.1.120 verified, 357 tests, 8/8 online; see /home/isp/baks/host-cleanup/cyf-probe1217/REPORT.md"
+      },
+      "SPREAD-1217": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "a7d901e1a86b0b508aa13453ef20fe6c071b8a85",
+          "tree_sha": "3b351ecb453edef413d2b42bd529f68b3858cb06"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Local Runtime 1.3.145 verified; /home/isp/baks/host-cleanup/cyf-spread1217/REPORT.md"
+      },
+      "MSG-1218-API": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "519ae64d4ef3a50840c8d8163f987c43b668b36c",
+          "tree_sha": "05e349f573e4493ad83fce9d7ed68fb458921a10"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Deployed and verified ECS message wake; /home/isp/baks/host-cleanup/cyf-msg1218/REPORT.md"
+      },
+      "MSG-1218-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "1c98543cb235c044b19f2f9ed370f003dc50361f",
+          "tree_sha": "71b775c7ae66c8430732d05c3fbe9c9449191955"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Deployed and verified ECS message wake; /home/isp/baks/host-cleanup/cyf-msg1218/REPORT.md"
+      },
+      "VHB-1218-API": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "a1ec5823191bb58a33455d3dccba5128c6d44afa",
+          "tree_sha": "0e75d2e712e130d397cbbbfb418c6ffc5489169f"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Deployed and verified ECS video heartbeat; /home/isp/baks/host-cleanup/cyf-vhb1218/REPORT.md"
+      },
+      "VHB-1218-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "dcddfa1a1fbefb62f713905e1c8cae44ce615bc9",
+          "tree_sha": "c265932d54d87ad5e84e66b720cb32ab85c4e315"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Deployed and verified ECS video heartbeat; /home/isp/baks/host-cleanup/cyf-vhb1218/REPORT.md"
+      },
+      "PROP-1218": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "ae9698b2b8d51782a55ea65ba6acd41442603eca",
+          "tree_sha": "5bfcd3dd57455d7d78f94385562361513d9496b0"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "API 126 Web 182 installed, private native real two-turn suggestion and open/cancel passed. No new wallet charge; provider costs pending. See scheduled-commission-release.md."
+      },
+      "ASYNC-1218-API": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "345d21fb7b38597bec7251a9b1a5554c9ea4d610",
+          "tree_sha": "2f477cf6dc4adb64d596b1d20097dfe5d90b0324"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Generic deferred-effect source validated only; no deployment. Production adapter and legacy result migration outstanding."
+      },
+      "ASYNC-1218-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "cf550926790f0271883f9c1e7ca8f6b76d996038",
+          "tree_sha": "bf3c793bdaa037863519de647d35a54f9459af04"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Generic deferred-effect source validated only; no deployment. Production adapter and legacy result migration outstanding."
+      },
+      "JOBHOST-1218": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "b6e2c87761562cb1453158db1c27c46aee16aefe",
+          "tree_sha": "ef5703a390c308625139fc014e5dc48d93384471"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Source verified only; no deployment. Legacy submission and heartbeat cutover still pending."
+      },
+      "ACTION-1218-API": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "f18e2b5781d8db9ab9739363f901d9bc51c0300b",
+          "tree_sha": "b3b6567a7432ed30e3eba12de66beb24d90b40b0"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Source verified 115 passed. Backend before Runtime. Not deployed."
+      },
+      "ACTION-1218-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "cdd748ecb95d6b0a69fe5993e30987eb0de1dc3c",
+          "tree_sha": "2c6073796d94e8800ae0fbdaccc45e6d02716c8c"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Source verified only; backend first; no public side effects or deployment."
+      },
+      "OWNERJOB-1218-API": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "96f5e1459c51a32aa1d60d880f3554fcc90d7f51",
+          "tree_sha": "073aa2741059204923578385ef7cf067f57f3e54"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Source and offline verification complete. No deployment, no public submission. Reconcile existing actions before coordinated cutover."
+      },
+      "OWNERJOB-1218-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "153d47ee976ea83294a4bd8f4218cb461e81c022",
+          "tree_sha": "2827bc61932c35354a7f62dec6821ee8b8c1708b"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Source and offline verification complete. No deployment, no public submission. Reconcile existing actions before coordinated cutover."
+      },
+      "TASKPROP-1218": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "69cb6eb70870ac6cbc7c1e214c35e4b7fa8cf5d1",
+          "tree_sha": "de999ed35421888c4b81b501b5f9782ae36563a6"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "S19 single-agent real two-turn suggestion, open/edit/cancel and wallet checks passed on Web 183 API 129 Runtime 151. Provider usage pending. See scheduled-commission-release.md."
+      },
+      "CUT-1218-API": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "878a88a47df42c73a668d743d52a8e9b3416287c",
+          "tree_sha": "c482dc7efda1c0c3cf6ee96461f7dba107a5c8eb"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Local coordinated release verified; see host-cleanup/cyf-cut1218. No real submission or live bind assertion."
+      },
+      "CUT-1218-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "06df0f18bde29070e1c4a56c4db641a822525ff2",
+          "tree_sha": "86ee22580fe6ce82009b494ab8a130e93b13e4dc"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Local coordinated release verified; see host-cleanup/cyf-cut1218. No real submission or live bind assertion."
+      },
+      "ARMFIN-1218": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "b0aa5dbcee60c359e31648663f46e30669ea1ec0",
+          "tree_sha": "99f72decd7b0893c09450999e315c6460bb2e7d8"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Web 184 installed; 438 passed, two pending. Real maker v1 to v5, unlisted publication, cleanup passed. Usage pending. See armory-release-1218.md."
+      },
+      "ARMSCROLL-1218": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "68c2b9235fa8ca46d6f59ea36b9ac5b1270c2b47",
+          "tree_sha": "69be44ed5c0b20c94256e0e58e62442895df00ae"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Web 1.16.185 已上线，两端吸顶及自动续载通过，见 armory-release-1218.md"
+      },
+      "IMG1136-1218-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "ff52c3497941546a7e2a723410dd132cc5d6a50d",
+          "tree_sha": "0b6d78d56178e342edf45f0a1484c589f0377a62"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "1.3.152 installed, 6/6 ready. Single approved provider response replayed with matching PNG SHA; no order retry. /home/isp/docs/isp-access-1218/HANDOVER.md"
+      },
+      "WXTOOL-1218-WEB": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "319f58fd0020118d8d8ca9443b20ec157b3d12f4",
+          "tree_sha": "1d49b1e204b5d157462ef8c40b9ec28e02da2ac7"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Web 1.16.185 hotfix installed from SSH batch cyf-wxtool1218-w1; 275 live resources verified; tool frame and service worker bytes match; Chromium srcdoc and live sandbox pass with fixture-only bridge; WeChat device acceptance not run. /home/isp/tasks/cyf-wechat-tool-frame-1218/production-release.json"
+      },
+      "IMG1138-1219-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "9453aa9b4cf893142e55e5925d1543788de382f0",
+          "tree_sha": "23a2876f5448fdbbbf0c27a71b8972e140522848"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Runtime 1.3.153 deployed, 6/6 ready; local TLS waits >305s passed. Upstream latency investigation pending gateway logs; no billable retry."
+      },
+      "IMG1140-1219-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "a758c5cfaeaf2a13c4f33c7128999da8a1e70152",
+          "tree_sha": "4b59d7640a3c3830c4387f0bfcb7cc9295e51219"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Runtime 1.3.154 verified 6/6; production UI 1139 accepted, downloaded PNG matches committed hash. Gateway transfer bottleneck measured."
+      },
+      "IMGGZIP-1219-RT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": "eed2bd1019985b0eb9ee0066dff6a45d63275234",
+          "tree_sha": "627309ac3908583537d36b84037af2aeefe775e2"
+        },
+        "current_gate": "done",
+        "blocker": null,
+        "next_action": "Runtime 1.3.155 development, build and synthetic HTTPS checks complete. NOT installed; release and paid validation separate."
       }
     }
   }
