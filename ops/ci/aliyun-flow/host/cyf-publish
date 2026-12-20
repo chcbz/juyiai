@@ -1,0 +1,39 @@
+#!/usr/bin/python3 -I
+"""isp client. Only bytes travel to the installer, never local paths or commands."""
+import argparse
+import json
+import socket
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument('action', choices=['status', 'verify', 'install'])
+parser.add_argument('component', choices=['api', 'web'])
+parser.add_argument('--result', type=Path)
+parser.add_argument('--package', type=Path)
+parser.add_argument('--previous', help='expected predecessor from status')
+args = parser.parse_args()
+request = dict(action=args.action, component=args.component)
+if args.action != 'status':
+    if not (args.result and args.package and args.previous):
+        parser.error('explicit --result, --package and --previous are required')
+    result = json.loads(args.result.read_text())
+    if args.component == 'web':
+        m = json.loads((args.result.parent / 'manifest.json').read_text())
+        source = dict(result['source'], buildId=m['buildId'], version=m['version'])
+        sha = result['artifact']['sha256']
+    else:
+        source = result['package']['identity']
+        sha = result['package']['package']['sha256']
+    request.update(source=source, previous=args.previous, sha256=sha)
+with socket.socket(socket.AF_UNIX) as sock:
+    sock.connect('/run/cyf-isp-release.sock')
+    sock.sendall(json.dumps(request).encode() + b'\n')
+    with sock.makefile('rb') as response:
+        answer = json.loads(response.readline())
+        if answer.get('receive'):
+            with args.package.open('rb') as stream:
+                sock.sendfile(stream)
+            sock.shutdown(socket.SHUT_WR)
+            answer = json.loads(response.readline())
+        print(json.dumps(answer, sort_keys=True))
+        raise SystemExit(0 if answer.get('ok') else 1)

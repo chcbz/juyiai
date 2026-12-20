@@ -1,0 +1,16 @@
+[Unit]
+Description=CYF pinned LOCAL release transaction
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/cyf/isp_release.py
+# The native API helper starts the managed JVM in the caller's cgroup.
+# Do not tear down that process, override its namespaces, or change its locks.
+KillMode=process
+TimeoutStopSec=infinity

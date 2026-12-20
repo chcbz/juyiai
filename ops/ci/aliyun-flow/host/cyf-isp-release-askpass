@@ -1,0 +1,19 @@
+#!/usr/bin/python3 -I
+"""OpenSSH credential callback only. Read as the existing worker account owner."""
+import json
+import os
+import pwd
+import stat
+import sys
+
+if os.getuid() != pwd.getpwnam('isp').pw_uid or len(sys.argv) != 2 or 'password' not in sys.argv[1].lower():
+    sys.exit(1)
+owner = pwd.getpwnam('isp')
+with os.fdopen(os.open('/home/isp/.codex/auth.json', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)) as handle:
+    info = os.fstat(handle.fileno())
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != owner.pw_uid or info.st_mode & 0o077:
+        sys.exit(1)
+    auth = json.load(handle)
+if auth['JYT_BUILD_SERVER'] != '203.32.84.239' or auth['JYT_BUILD_LOGIN'] != 'root':
+    sys.exit(1)
+sys.stdout.write(auth['JYT_BUILD_PASSWORD'] + '\n')
