@@ -459,7 +459,7 @@ API `013cda02485a0cf774091fd7f043447ede6f1ad4` 的 `HostingRentLedgerServiceImpl
 - 工具在宿主提供的`CYF_PROVIDER_USAGE_DIR`写每调用UUID的STARTED/TERMINAL原始回执；先持久化开始再发请求，收到JSON后先留usage再校验图片/执行缩放，因此坏图片/后处理失败仍可核算真实消耗。网络未知或缺usage记录null，不记0、不重发付费请求。
 - Runtime仅按执行目录扫描通用Provider回执，复制到原skill-runs可信journal，利用原发现/重试/独立ACK投递。源及ACK与业务成果回执分离，已验收/取消也允许按原授权补记。只对新调用有效，不重放历史任务；不得删除尚未投递的scratch/.provider-usage目录。文件永久丢失不能恢复未知用量，不保证覆盖绕开授权技能脚本的自行调用。
 - 新`POST /internal/agent/tasks/{taskId}/runs/{runId}/conversation/provider-usage`使用既有Q/R、Runtime认证和native fence。请求data为executionId、observation（schemaVersion=1、invocationId、protocol、channel、tier、priceVersion、requestedModel、operation、phase、observedAt、evidence）。evidence仅含usage/responseModel/providerRequestId，不含提示词、图片正文、端点凭据。响应复用executionId/attemptId/revision/status/costYuan。owner与task来源于原执行历史绑定，不接收用户指定归属。
-- API按`NATIVE_PROVIDER_CALL`与`executionId:invocationId`记账，started/terminal对应revision1/2。第一次STARTED选择与priceVersion精确匹配的人民币价表，TERMINAL及ACK丢失重投复用已存快照，不因当前价格变更重算；缺价保持pending。响应模型若明确变化，则不沿请求模型价表错价；不明alias不自动替换。
+- API按`NATIVE_PROVIDER_CALL`与`executionId:invocationId`记账，started/terminal对应revision1/2。第一次STARTED选择与priceVersion精确匹配的人民币价表，TERMINAL及ACK丢失重投复用已存快照，不因当前价格变更重算；缺价保持pending。2026-12-20 更新：生图和改图（`openai-images-v1`）的成本及样本均以 `requestedModel` 为准，`responseModel` 只保留在原始回执中，不映射、不参与选价或样本准入。仍核对起止请求身份、用量、摘要和成本路由；不重算历史快照，不影响事项报价和用户扣费。
 - `openai-images-v1`规范化以input_tokens_details.text_tokens/image_tokens与output_tokens为准，输入分项必须与总量一致。INPUT/CACHED_INPUT分别表示非缓存/缓存文本，新增IMAGE_INPUT/CACHED_IMAGE_INPUT/IMAGE_OUTPUT。缓存总量须有可解释的文本/图片分项；正缓存数无分项、冲突计数、负数或未知输出模态留PENDING_USAGE。保留原始usage以便之后明确修订，不把不确定usage记成0。
 - 记录金额人民币6位HALF_UP；所有类别先相加再舍入。新输出类别不计入长上下文输入阈值；当前统一单价，无长上下文加价。
 
