@@ -16,13 +16,13 @@ CODE = r't_[A-Za-z0-9_-]{22}'
 DETAIL = re.compile(r'/quick-tools/(' + CODE + r')/?\Z')
 DIRECTORY = '/quick-tools'
 ORIGIN = 'https://kit.chaoyoufan.cn'
-BASE_TITLE = '顺手小工具｜聚义'
+BASE_TITLE = 'AI小工具｜聚义'
 BASE_DESCRIPTION = '在手机或电脑上使用聚义的在线工具，处理图片和 PDF，或玩一局益智小游戏。'
 HEAD = re.compile(r'<title>[^<]*</title>|<meta (?:name="(?:description|robots|twitter:(?:title|description|image:alt))"|property="og:(?:title|description|url|image:alt)")[^>]*>|<link rel="canonical"[^>]*>')
 APP = '<div id="app"></div>'
 HOME_FALLBACK = ('<noscript><main><h1>聚义 AI 协作工作台</h1>'
                  '<p>使用在线工具处理图片、PDF，或玩益智小游戏。</p>'
-                 '<p><a href="/quick-tools">查看顺手小工具</a></p></main></noscript>')
+                 '<p><a href="/quick-tools">查看AI小工具</a></p></main></noscript>')
 
 
 class PublicTools:
@@ -84,7 +84,7 @@ def page(path, shell, api):
     if path.rstrip('/') == DIRECTORY:
         items = ''.join(f'<li><a href="{DIRECTORY}/{code}">{escape(title)}</a></li>'
                         for code, title in api.catalog().items())
-        body = '<main><h1>顺手小工具</h1><p>' + BASE_DESCRIPTION + '</p>'
+        body = '<main><h1>AI小工具</h1><p>' + BASE_DESCRIPTION + '</p>'
         body += '<ul>' + items + '</ul>' if items else '<p>暂无公开工具。</p>'
         body += '<p><a href="/">聚义首页</a></p></main>'
         return 200, 'text/html', render(shell, BASE_TITLE, BASE_DESCRIPTION, body, DIRECTORY).encode()

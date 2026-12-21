@@ -46,7 +46,7 @@ class ToolPagesTest(unittest.TestCase):
 
     def test_catalog_links_and_canonical(self):
         html = self.render('/quick-tools/')
-        self.assertIn('<h1>顺手小工具</h1>', html)
+        self.assertIn('<h1>AI小工具</h1>', html)
         self.assertIn(f'<a href="/quick-tools/{LISTED}">图片转 PDF &amp; &lt;图片&gt;</a>', html)
         self.assertIn(f'rel="canonical" href="{ORIGIN}/quick-tools"', html)
         self.assertEqual(html.count('rel="canonical"'), 1)
