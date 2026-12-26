@@ -428,7 +428,7 @@ SKILL-01仅验本次目录投影；技能执行由相应技能用例负责。“
 ## 6. 旧17项映射与历史证据
 
 - [旧核心手册](../juyiting-skill-execution/core-ui-regression.md)、[固定通过基线](../juyiting-skill-execution/core-ui-regression-baseline.json)、[背景checker](../juyiting-skill-execution/tools/check-flat-graphic-background.mjs)保留原字节及SHA，不以新全局目录覆盖。
-- 历史R5报告：[report.md](/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md)；[verification-summary.json](/home/isp/state/juyiting-root-cause-20261109/full-r5/verification-summary.json)。历史候选：Web1.16.136 `092962d10134970851159e6ae348597700b55d19`；API1.1.47-SNAPSHOT `cbeab0d8c51fc7fdabfb724a71bde35251dac955`；Runtime1.3.71 / bridge1.1.59 `01914a4f8b1777e0e7496548d240cb46d138efde`。
+- 历史R5报告（原验收主机留档，仓库不含原件）：`/home/isp/state/juyiting-root-cause-20261109/full-r5/report.md`；`/home/isp/state/juyiting-root-cause-20261109/full-r5/verification-summary.json`。历史候选：Web1.16.136 `092962d10134970851159e6ae348597700b55d19`；API1.1.47-SNAPSHOT `cbeab0d8c51fc7fdabfb724a71bde35251dac955`；Runtime1.3.71 / bridge1.1.59 `01914a4f8b1777e0e7496548d240cb46d138efde`。
 - R5历史结论为 `PASS_WITH_ORACLE_CORRECTION`：旧JYT-17固定条带碰到前景抗锯齿；保留原252/249非白计数，修正为饱和颜色定义前景框、排除框及8px后严格RGB255/全图alpha255，254负例失败。**不证明全语义背景或未编辑区逐像素不变。**旧R4失败不重标。
 
 | 原ID | 全局ID | 场景 |

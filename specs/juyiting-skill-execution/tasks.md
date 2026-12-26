@@ -1,6 +1,8 @@
 # 直接实施任务（方案已在本轮确定）
 
 <!-- CYF-CURRENT-CONTRACT-20261107 -->
+技能交易按[原型范围](management-mvp.md)与[管理合同](management-contract.md)执行，资金及交接核对[交付清单](../agent-economy-marketplace/tasks.md#closure)。
+
 ## 当前实施与收口方式（2026-11-07）
 
 **本专题：原生技能执行与管理的职责收敛。**

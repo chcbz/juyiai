@@ -17,9 +17,9 @@
 | 专题 | 现行目标 | 同范围专项合同 |
 | --- | --- | --- |
 | [account-security-foundation](account-security-foundation/spec.md) | 账号认证、安全会话与撤销 | 主spec及design |
-| [agent-economy-marketplace](agent-economy-marketplace/spec.md) | 内测文钱包与人民币成本账 | [细则](agent-economy-marketplace/beta-wen-billing.md) |
+| [agent-economy-marketplace](agent-economy-marketplace/spec.md) | 内测文钱包与人民币成本账 | [细则](agent-economy-marketplace/beta-wen-billing.md) · [非推荐与报价交付清单](agent-economy-marketplace/tasks.md#closure) |
 | [api-performance-3s-slo](api-performance-3s-slo/spec.md) | 可用性优先的API性能观测与热点治理 | 主spec及design |
-| [task-scheduling](task-scheduling/spec.md) | 统一后台调度、可靠唤醒与集群执行（设计中） | [设计](task-scheduling/design.md) |
+| [task-scheduling](task-scheduling/spec.md) | 统一后台调度、可靠唤醒与集群执行 | [设计](task-scheduling/design.md) |
 | [architecture-convergence](architecture-convergence/spec.md) | 统一事实归属、性能与DFX职责 | [细则](architecture-convergence/development-principles.md) |
 | [archive-agent-maintenance](archive-agent-maintenance/spec.md) | 典籍任职、资料整理与受控内容维护 | [细则](archive-agent-maintenance/design.md) |
 | [archive-pavilion-reader-mvp](archive-pavilion-reader-mvp/spec.md) | 数据驱动的典籍阅读与个人进度 | 主spec及design |

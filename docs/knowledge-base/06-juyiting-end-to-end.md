@@ -314,7 +314,7 @@ Web `1e779e9798c2d93098cb27a9c9916dcc6eeed505`：业务CAS由body revision构造
 - 私人start当前仅校验返回STARTED；私人编辑器 `currentExecution` 旧回执优先是已知展示风险。此处不复用旧Runtime拒单结论作为当前事实。
 - 个人收入案卷与正式根archived分别保留；都不是新增验收成功证据。
 
-详细现状图、推荐目标与定位见 [状态架构审计](/home/isp/wsps/cyf/specs/juyiting-ui-baseline-20261006/state-flow-architecture-and-gap-20261017.md)，生产只读回执与源码摘要由该文链接。该文中的目标统一投影和稳定待验收方案尚未实现，不当作线上知识。
+详细现状图、推荐目标与定位见 [状态架构审计](../../specs/juyiting-ui-baseline-20261006/state-flow-architecture-and-gap-20261017.md)，生产只读回执与源码摘要由该文链接。该文中的目标统一投影和稳定待验收方案尚未实现，不当作线上知识。
 
 ### 2026-10-20 局部核对：文字议事到验收
 核对源码：API `0afd50f70e`、Web `38667d01`、Runtime `f30cb5a`；仅文字主流程，其他章节仍保留原基线。成果提交完成通过事务内持久化事件和提交后既有relay实时推送；前端只以权威submission/review版本刷新验收入口，不能将模型final或口头“已提交”当领域事实。普通待验收问题保留批次；明确自然修改经审核决定及独立child重新提交；用户按钮确认验收。Runtime模型schema须与后置语义校验一致：text非空，无合法deliveryParent只能输出null关联。实际生产验证/边界见`../../specs/juyiting-ui-baseline-20261006/evidence/implementation-20261019/mainflow-20261020/verification.md`，不代表全量方案已验收。
