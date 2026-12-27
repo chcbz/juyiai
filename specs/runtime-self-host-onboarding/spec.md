@@ -1,6 +1,6 @@
 # Runtime接入与租约分离规范
 
-租约与 Runtime 接入主线已于 2026-11-13 记录部署及补充回归完成，提交用户验收，并非用户已验收。见[分版本交付记录](../agent-economy-marketplace/delivery-status.md#closure-evidence)。以下状态仅指当时的设计阶段。
+租约与 Runtime 接入主线已于 2026-11-13 记录部署及补充回归完成，提交用户验收，并非用户已验收。见[L1 隔离验收](../agent-economy-marketplace/acceptance.md#closure-evidence)。以下状态仅指当时的设计阶段。
 
 ## 当前决定：先删除不必要的设计（2026-11-13）
 

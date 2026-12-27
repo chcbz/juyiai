@@ -17,7 +17,7 @@
 | 专题 | 现行目标 | 同范围专项合同 |
 | --- | --- | --- |
 | [account-security-foundation](account-security-foundation/spec.md) | 账号认证、安全会话与撤销 | 主spec及design |
-| [agent-economy-marketplace](agent-economy-marketplace/spec.md) | 内测文钱包与人民币成本账 | [细则](agent-economy-marketplace/beta-wen-billing.md) · [非推荐与报价交付清单](agent-economy-marketplace/tasks.md#closure) |
+| [agent-economy-marketplace](agent-economy-marketplace/spec.md) | 文钱包、技能交易、托管收费与成本账 | [细则](agent-economy-marketplace/beta-wen-billing.md) · [L1 现行规格](agent-economy-marketplace/spec.md#closure) |
 | [api-performance-3s-slo](api-performance-3s-slo/spec.md) | 可用性优先的API性能观测与热点治理 | 主spec及design |
 | [task-scheduling](task-scheduling/spec.md) | 统一后台调度、可靠唤醒与集群执行 | [设计](task-scheduling/design.md) |
 | [architecture-convergence](architecture-convergence/spec.md) | 统一事实归属、性能与DFX职责 | [细则](architecture-convergence/development-principles.md) |

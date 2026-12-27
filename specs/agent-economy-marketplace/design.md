@@ -1,6 +1,8 @@
 # 文钱包设计入口
 
-现行入口核对：2026-11-10。业务流程为需求与报价事实→显式确认承办→资金预占→多轮办理→选版验收结算，或合法取消释放；单轮失败不自动释放事项预占。实际状态机、接口/持久化字段、锁序、成本与托管边界均按专项合同，不从旧SILVER设计转换出兼容执行分支。
+[现行规格](spec.md#closure) · [隔离验收](acceptance.md#closure-evidence)
+
+业务流程为需求与报价事实→显式确认承办→资金预占→多轮办理→选版验收结算，或合法取消释放；单轮失败不自动释放事项预占。实际状态机、接口/持久化字段、锁序、成本与托管边界均按专项合同，不从旧SILVER设计转换出兼容执行分支。
 
 
 ### 事项报价数据源修复（2026-11-14，已实施并部署）
@@ -17,6 +19,6 @@
 
 ## 导航与历史
 
-[主spec](spec.md) · [设计](design.md) · [实施](tasks.md) · [验收](acceptance.md) · [权威专项合同](beta-wen-billing.md)
+[主spec](spec.md) · [设计](design.md) · [组件改动](tasks.md) · [验收](acceptance.md) · [权威专项合同](beta-wen-billing.md)
 
 被取代的旧主文档保留为[原字节快照](history/2026-11-10-documentation/design.md.original)，相对引用按原文件位置解释。v0冻结合同、schema/fixture、integration pin和原receipt不改写；旧结果不升级为新业务通过。

@@ -1,8 +1,23 @@
-# 文钱包验收入口
+# 经济交易、技能市场与托管收费验收
 
-2026-12-26：按专项合同和固定候选分别记录隔离回归与真实业务验收，不继承历史 SILVER 检查项。
+[六项业务判据和测试入口](spec.md#closure) · [组件改动](tasks.md) · [计费合同](beta-wen-billing.md)
 
-[现行交付清单](tasks.md#closure) · [分版本证据](delivery-status.md#closure-evidence)
+<a id="closure-evidence"></a>
+## L1 隔离验收（2026-12-27）
+
+受测集成提交 `1f8fcfdb`：Runtime `a73d047`、API `4970daace`、Web `2a0f571d`。以下统计按复测后通过的用例去重，推荐、报价算法和供应商账单核销不计入。
+
+| 范围 | 结果与验证方法 |
+|---|---|
+| API | 205 项。钱包与成本 31、租约与技能接口 133、事项与续租换主 23、技能交易与成本投影 14、跨端用量 4。MySQL 联测覆盖并发、回滚、迟到回执、欠费边界和交接。 |
+| Runtime | 351 项。安装及协议 125、库存 6、回执与存储 36、计量 43、托管隔离 141。重启不重复下载，换主不继承私有授权。 |
+| Web | 206 项；另用 Chromium 在 1440、390、320 三种宽度执行 30 组检查，使用实际组件、模拟 HTTP 和身份。 |
+
+原生计量在断网 ARM64 KVM 内使用 Node 22.22.0、Codex CLI 0.167.0 与本地 TLS 服务，设置 `CYF_NATIVE_EXECUTION_ISOLATION_PROBE=1` 和 `CYF_CODEX_BIN` 运行 `metered-request-capture.test.mjs`，43 项全过，含此前跳过的 12 项。另运行 `hosting-lifecycle.test.mjs` 的 `private socket trusted-group`：UID 1001 / GID 1000 可通信，非信任组被拒。13 项补验已计入上表。
+
+库存首次拒绝可组写的 CLI，改用受保护副本复测。议事用量联测曾因冷启动未到达丢响应注入点；测试端逐条确认前四份回执后，`MeteredPeerMySqlTest` 四项复测通过，生产超时未改。旧阶段记录可从集成提交 `1f8fcfdb` 的 `specs/agent-economy-marketplace/delivery-status.md` 追溯。
+
+**发布边界：** 隔离验收不代表上线。发布前由用户确认价格、额度、时限、运营负责人及开关；真实扣款、解绑、迁移、部署与线上验收另行记录。
 
 ## 可观察范围
 
@@ -14,17 +29,3 @@
 - 托管/赠送/管理及双账号等场景须实际授权与隔离资源，未启用/未实现不得标PASS。
 
 聚义厅长期用例统一引用[全局ECON分类及相关TASK/DELIVERY用例](../juyiting-unified-experience/global-regression.md#cases-econ)，不复制第二套状态台账。
-
-## 唯一专项合同与责任
-
-当前业务细则由[内测文钱包与成本账](beta-wen-billing.md)维护：统一WEN/整数文、报价/预占/验收/取消、人民币成本与未知用量分别处理；不保留SILVER请求/读取兼容，不恢复旧充值/提现/分账/逐token设计。身份、业务权限、资金事务、幂等与恢复保护保留。
-
-技能定义/安装/岗位权限归技能与岗位责任层，economy只负责对应交易/资金事实；见[技能与经济职责分离](../juyiting-skill-execution/skill-economy-responsibility-separation.md)。统一执行与边界遵循[根规则](../../AGENTS.md)和[开发约束](../architecture-convergence/development-principles.md)。
-
-**状态边界：** 专项合同中的设计、已授权迁移、源码、安装和验收按各节原日期/精确候选区分；2026-11-10文档导航整理不把未落地的移除/跨Owner交接或新操作标成已上线，不重放旧任务，也不新增生产资金迁移授权。
-
-## 导航与历史
-
-[主spec](spec.md) · [设计](design.md) · [实施](tasks.md) · [验收](acceptance.md) · [权威专项合同](beta-wen-billing.md)
-
-被取代的旧主文档保留为[原字节快照](history/2026-11-10-documentation/acceptance.md.original)，相对引用按原文件位置解释。v0冻结合同、schema/fixture、integration pin和原receipt不改写；旧结果不升级为新业务通过。
