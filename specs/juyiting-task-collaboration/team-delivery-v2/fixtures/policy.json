@@ -1,0 +1,7 @@
+{
+  "testOnly": true, "policyRevision": "r1", "maxMembers": 3, "maxParallel": 2,
+  "preferredCounts": [2, 3], "templates": ["notice:1", "campaign:1", "campaign-trio:1"],
+  "feeBps": 500, "quotesWen": {"copy": "101", "story": "59", "faq": "40"},
+  "mandate": {"lead": "u1", "allowed": {"copy": ["u1"], "story": ["u2"], "faq": ["u3"]}, "maxMembers": 3, "maxTotalWen": "200"},
+  "replacement": {"enabled": true, "slot": "story", "alternate": "u4", "grossWen": "59", "capacityOk": true, "scopeOk": true, "confirmedFailure": true, "adopted": false, "inFlight": false, "paused": false}
+}

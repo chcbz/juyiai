@@ -1,6 +1,6 @@
 name = "architect"
 description = "Read-only CYF architecture and contract design across Web, API and Runtime; state machines, identity, transactions and recovery."
-model = "gpt-6.1-sol"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 approval_policy = "never"

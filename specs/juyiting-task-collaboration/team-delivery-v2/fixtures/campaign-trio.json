@@ -1,0 +1,107 @@
+{
+  "schema": "plan-1",
+  "template": "campaign-trio:1",
+  "parallelism": 2,
+  "participants": [
+    {
+      "slot": "copy",
+      "role": "LEAD",
+      "agentId": "u1"
+    },
+    {
+      "slot": "faq",
+      "role": "MEMBER",
+      "agentId": "u3"
+    },
+    {
+      "slot": "story",
+      "role": "MEMBER",
+      "agentId": "u2"
+    }
+  ],
+  "sources": [
+    {
+      "slot": "brand",
+      "fileId": "file-brand",
+      "version": "1",
+      "sha256": "04a9fba2f0c404565e6b9c8a4eca48d424f229222e391ab82ccfdb98958925db",
+      "byteLength": 5
+    },
+    {
+      "slot": "brief",
+      "fileId": "file-brief",
+      "version": "1",
+      "sha256": "29a8825bd242f14386ee528d76e0e8f1e38f3c8c4047d7b2d6df7493368a17d0",
+      "byteLength": 5
+    }
+  ],
+  "nodes": [
+    {
+      "nodeId": "merge",
+      "slot": "copy",
+      "kind": "FINAL",
+      "sources": [
+        "brand",
+        "brief"
+      ],
+      "upstream": [
+        {
+          "nodeId": "questions",
+          "port": "answers"
+        },
+        {
+          "nodeId": "shots",
+          "port": "timeline"
+        },
+        {
+          "nodeId": "social",
+          "port": "draft"
+        }
+      ],
+      "outputs": [
+        "faq",
+        "shots",
+        "social"
+      ]
+    },
+    {
+      "nodeId": "questions",
+      "slot": "faq",
+      "kind": "WORK",
+      "sources": [
+        "brand",
+        "brief"
+      ],
+      "upstream": [],
+      "outputs": [
+        "answers"
+      ]
+    },
+    {
+      "nodeId": "shots",
+      "slot": "story",
+      "kind": "WORK",
+      "sources": [
+        "brand",
+        "brief"
+      ],
+      "upstream": [],
+      "outputs": [
+        "timeline"
+      ]
+    },
+    {
+      "nodeId": "social",
+      "slot": "copy",
+      "kind": "WORK",
+      "sources": [
+        "brand",
+        "brief"
+      ],
+      "upstream": [],
+      "outputs": [
+        "draft"
+      ]
+    }
+  ]
+}

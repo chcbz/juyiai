@@ -37,7 +37,7 @@
 | [juyiting-live-map-preview](juyiting-live-map-preview/spec.md) | 复用同一地图状态的只读预览 | 主spec及design |
 | [juyiting-multimedia-deliberation](juyiting-multimedia-deliberation/spec.md) | 普通请求驱动的多媒体议事闭环 | 主spec及design |
 | [juyiting-skill-execution](juyiting-skill-execution/spec.md) | 原生技能执行与管理的职责收敛 | [细则](juyiting-skill-execution/native-execution-technical-design-20261027.md) |
-| [juyiting-task-collaboration](juyiting-task-collaboration/spec.md) | 任务/请求/回合扩展性与协作事实 | 主spec及design |
+| [juyiting-task-collaboration](juyiting-task-collaboration/spec.md) | 任务/请求/回合扩展性与协作事实；[协同交付 V2.2](juyiting-task-collaboration/team-delivery-v2/spec.md) | 主spec及design |
 | [juyiting-ui-baseline-20261006](juyiting-ui-baseline-20261006/spec.md) | 现行原型与议事消息/成果展示 | [细则](juyiting-ui-baseline-20261006/optimization/detailed-design.md) |
 | [juyiting-unified-experience](juyiting-unified-experience/spec.md) | 最小清晰办事体验与事实展示 | 主spec及design；[全局回归119项](juyiting-unified-experience/global-regression.md)及[用例数据](juyiting-unified-experience/global-regression-cases.json)（定义未执行） |
 | [juyiting-voice-conversation](juyiting-voice-conversation/spec.md) | 语音输入输出的基础适配 | 主spec及design |

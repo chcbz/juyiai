@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}$"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "plan-1"
+    },
+    "template": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}:[1-9][0-9]{0,8}$"
+    },
+    "parallelism": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/$defs/key"
+          },
+          "role": {
+            "enum": [
+              "LEAD",
+              "MEMBER"
+            ]
+          },
+          "agentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          }
+        },
+        "required": [
+          "slot",
+          "role",
+          "agentId"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/$defs/key"
+          },
+          "fileId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "byteLength": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32768
+          }
+        },
+        "required": [
+          "slot",
+          "fileId",
+          "version",
+          "sha256",
+          "byteLength"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "$ref": "#/$defs/key"
+          },
+          "slot": {
+            "$ref": "#/$defs/key"
+          },
+          "kind": {
+            "enum": [
+              "WORK",
+              "FINAL"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/key"
+            },
+            "minItems": 0,
+            "maxItems": 16,
+            "uniqueItems": true
+          },
+          "upstream": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nodeId": {
+                  "$ref": "#/$defs/key"
+                },
+                "port": {
+                  "$ref": "#/$defs/key"
+                }
+              },
+              "required": [
+                "nodeId",
+                "port"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 184,
+            "uniqueItems": true
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/key"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "nodeId",
+          "slot",
+          "kind",
+          "sources",
+          "upstream",
+          "outputs"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 24,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema",
+    "template",
+    "parallelism",
+    "participants",
+    "sources",
+    "nodes"
+  ],
+  "additionalProperties": false
+}

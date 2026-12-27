@@ -1,0 +1,179 @@
+{
+  "testOnly": true,
+  "headers": {
+    "Team-Protocol": "team-2",
+    "Idempotency-Key": "team-22-example-001"
+  },
+  "preview": {
+    "protocolVersion": 1,
+    "requestId": "req_team_1",
+    "data": {
+      "taskVersion": "7",
+      "requirementRevision": "3",
+      "goals": [
+        "basis",
+        "notice"
+      ],
+      "sources": [
+        {
+          "slot": "base",
+          "fileId": "file-base",
+          "version": "1",
+          "sha256": "cae662172fd450bb0cd710a769079c05bfc5d8e35efa6576edc7d0377afdd4a2"
+        },
+        {
+          "slot": "change",
+          "fileId": "file-change",
+          "version": "1",
+          "sha256": "12ea12eace7d655f471ce55e34f89b1b77a3d9d05a445ca82877dd2235beaa51"
+        }
+      ],
+      "mode": "RECOMMENDED",
+      "template": "notice:1",
+      "replacementPolicy": {
+        "enabled": false,
+        "lockedSlots": [],
+        "alternates": [],
+        "maxChanges": 0,
+        "expiresAtMs": "1800000000000"
+      }
+    }
+  },
+  "confirm": {
+    "protocolVersion": 1,
+    "requestId": "req_team_1",
+    "data": {
+      "taskVersion": "7",
+      "requirementRevision": "3",
+      "planId": "p1",
+      "planDigest": "9834504aa9dfbe6f5cf9c068ccdfd61a98b032b9ed5396e9d4ffe9a248c03ed6",
+      "quoteId": "q1",
+      "assignments": [
+        {
+          "slot": "base",
+          "agentId": "u1"
+        },
+        {
+          "slot": "change",
+          "agentId": "u2"
+        }
+      ]
+    }
+  },
+  "confirmed": {
+    "protocolVersion": 1,
+    "requestId": "req_team_1",
+    "data": {
+      "schema": "team-2",
+      "taskId": "t1",
+      "serverTimeMs": "1798387200000",
+      "operationId": "op1",
+      "state": "COMMITTED",
+      "planId": "p1",
+      "generation": "1",
+      "taskVersion": "8",
+      "controlVersion": "1",
+      "holdState": "HELD"
+    },
+    "code": "E0",
+    "msg": "ok"
+  },
+  "repeat": {
+    "protocolVersion": 1,
+    "requestId": "req_team_1",
+    "data": {
+      "schema": "team-2",
+      "taskId": "t1",
+      "serverTimeMs": "1798387200000",
+      "operationId": "op1",
+      "state": "COMMITTED",
+      "planId": "p1",
+      "generation": "1",
+      "taskVersion": "8",
+      "controlVersion": "1",
+      "holdState": "HELD"
+    },
+    "code": "E0",
+    "msg": "ok"
+  },
+  "unknown": {
+    "next": "GET /team/operations/request",
+    "Team-Operation": "CONFIRM"
+  },
+  "rejected": [
+    {
+      "status": 404,
+      "response": {
+        "protocolVersion": 1,
+        "requestId": "req_team_1",
+        "data": null,
+        "code": "TEAM_NOT_FOUND",
+        "msg": "TEAM_NOT_FOUND"
+      }
+    },
+    {
+      "status": 409,
+      "response": {
+        "protocolVersion": 1,
+        "requestId": "req_team_1",
+        "data": null,
+        "code": "TEAM_CAPABILITY_REQUIRED",
+        "msg": "TEAM_CAPABILITY_REQUIRED"
+      }
+    },
+    {
+      "status": 409,
+      "response": {
+        "protocolVersion": 1,
+        "requestId": "req_team_1",
+        "data": null,
+        "code": "KEY_REUSED",
+        "msg": "KEY_REUSED"
+      }
+    },
+    {
+      "status": 409,
+      "response": {
+        "protocolVersion": 1,
+        "requestId": "req_team_1",
+        "data": null,
+        "code": "PLAN_STALE",
+        "msg": "PLAN_STALE"
+      }
+    }
+  ],
+  "revision": {
+    "action": "TEAM_REVISION_V1",
+    "planId": "p1",
+    "generation": "1",
+    "controlVersion": "6",
+    "targetNodeIds": [
+      "change"
+    ],
+    "instruction": "仅订正变更单中的日期",
+    "deliveryRef": {
+      "deliveryId": "d1",
+      "deliveryVersion": "1",
+      "batchSha256": "4bb24efc9641afc5ded1ca77eabb6e2fcf062d2112ccd61bd8bd6acd89180bae"
+    }
+  },
+  "stage": {
+    "protocolVersion": 1,
+    "requestId": "req_team_1",
+    "data": {
+      "receiptId": "r1",
+      "disposition": "STAGED"
+    },
+    "code": "E0",
+    "msg": "ok"
+  },
+  "canonical": {
+    "value": {
+      "a": "\n\t",
+      "z": 2,
+      "甲": "新\"品"
+    },
+    "expected": "{\"a\":\"\\u000a\\u0009\",\"z\":2,\"甲\":\"新\\\"品\"}",
+    "sha256": "d0a32ff86cbb318cebc40da664be5fc0dd482c1e20f3a0ca443ca8c76ed8cc54"
+  }
+}

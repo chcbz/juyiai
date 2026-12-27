@@ -1,0 +1,86 @@
+# 仅排程输入，不是 claim、授权或工程台账。时间为冻结后的相对工作量单位，[start,end)。
+version: 3
+capacity: 3
+requires: [authorized_target_policy, clean_pins, three_verified_writers, contract_golden, cross_user_assignment_gate, split_ledger_gate, mandate_scope_gate, path_lock, isolated_test_environment]
+paths:
+  svc: api/agent/jia-agent-service/src/main/java/cn/jia/agent
+  mapper: api/agent/jia-agent-mapper/src/main/java/cn/jia/agent/dao/impl
+  tests: api/agent/jia-agent-service/src/test/java/cn/jia/agent/team
+jobs:
+  - id: CORE
+    role: developer
+    lane: 1
+    start: 0
+    units: 6
+    needs: []
+    owns: [api/agent/jia-agent-api, '$svc/service/impl/team/core', '$svc/api/TeamTaskController.java', '$svc/config/TeamPlanSchemaInitializer.java', '$svc/service/impl/AgentServiceImpl.java', '$svc/service/impl/AgentLegacyTaskCompatibilityService.java', '$svc/service/impl/AgentTaskExecutionGrantServiceImpl.java', '$svc/service/impl/TaskAssigneeAuthorityServiceImpl.java', '$svc/service/impl/AgentExternalServicePolicyServiceImpl.java', '$svc/service/impl/AgentTaskCollaborationAccessServiceImpl.java', '$svc/service/impl/AgentTaskContextPackServiceImpl.java', '$svc/service/impl/AgentTaskWorkspaceServiceImpl.java', '$svc/service/impl/AgentTaskCollaborationServiceImpl.java', '$mapper/team', '$tests/core']
+  - id: BRIDGE
+    role: developer
+    lane: 2
+    start: 0
+    units: 4
+    needs: []
+    owns: [runtime/conf/codex-bridge]
+  - id: UX
+    role: ux_designer
+    lane: 3
+    start: 0
+    units: 3
+    needs: []
+    owns: [web/prototypes/juyiting/index.html, web/prototypes/juyiting/specs/prototype-spec.md]
+  - id: WEB
+    role: developer
+    lane: 3
+    start: 3
+    units: 6
+    needs: [UX]
+    owns: [web/src/components/world/JuyiHall.vue, web/src/components/juyiting, web/src/composables/juyiting, web/src/stores/api.js, web/tests]
+  - id: MONEY
+    role: developer
+    lane: 2
+    start: 4
+    units: 5
+    needs: []
+    owns: [api/economy]
+  - id: DISPATCH
+    role: developer
+    lane: 1
+    start: 6
+    units: 5
+    needs: [CORE]
+    owns: [api/task, '$svc/service/impl/team/dispatch', '$svc/service/impl/AgentWorkItemLeaseServiceImpl.java', '$svc/service/impl/AgentWorkItemDependencyServiceImpl.java', '$svc/service/impl/AgentWorkItemReassignmentServiceImpl.java', '$svc/service/impl/AgentWorkItemResultCommitServiceImpl.java', '$svc/service/impl/AgentTaskAggregationCalculator.java', '$svc/service/impl/AgentTaskAggregationServiceImpl.java', '$tests/dispatch']
+  - id: NATIVE
+    role: developer
+    lane: 2
+    start: 9
+    units: 5
+    needs: [CORE, MONEY, BRIDGE]
+    owns: ['$svc/api/PersonalWorkspaceConversationRuntimeController.java', '$svc/service/impl/PersonalWorkspaceExecutionServiceImpl.java', '$svc/service/impl/team/nativeexec', '$mapper/PersonalWorkspaceExecutionDaoImpl.java', '$tests/nativeexec']
+  - id: CHAT
+    role: developer
+    lane: 3
+    start: 13
+    units: 3
+    needs: [CORE]
+    owns: [api/chat]
+  - id: CLOSE
+    role: developer
+    lane: 1
+    start: 11
+    units: 5
+    needs: [DISPATCH, MONEY]
+    owns: ['$svc/service/impl/team/close', '$svc/service/impl/AgentSelectedOutputFinalizationServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryDecisionServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryReadServiceImpl.java', '$svc/service/impl/AgentTaskCancellationServiceImpl.java', '$mapper/AgentTaskWorkItemDaoImpl.java', api/agent/jia-agent-mapper/src/main/java/cn/jia/agent/dao/AgentTaskWorkItemDao.java, api/agent/jia-agent-mapper/src/main/java/cn/jia/agent/mapper/AgentTaskWorkItemMapper.java, '$tests/close']
+  - id: SWAP
+    role: developer
+    lane: 3
+    start: 9
+    units: 4
+    needs: [CORE, MONEY]
+    owns: ['$svc/service/impl/team/replacement', '$svc/api/TeamReplacementController.java', '$tests/replacement']
+  - id: JOIN
+    role: developer
+    lane: 1
+    start: 16
+    units: 3
+    needs: [WEB, BRIDGE, NATIVE, CHAT, CLOSE, SWAP]
+    owns: ['$tests/integration']

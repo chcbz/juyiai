@@ -1,0 +1,17 @@
+feature_id: juyiting-task-collaboration
+status: draft
+design_revision: "2.2"
+decisions: {modes: [MANUAL, RECOMMENDED, DELEGATED], default_team_mode: RECOMMENDED, preferred_counts: [2, 3], member_cap: policy, replacement: scoped_opt_out, settlement: per_slot_fee_split, production_fee_bps: null}
+composition: task_eligible_agents_regardless_of_provider_owner
+owners: {api: unassigned, web: unassigned, runtime: unassigned}
+contract:
+  api_or_event_changes: proposed-team-2-plan-1
+  compatibility: negotiated-only; single unchanged
+source_observations:
+  root: {commit: 7dcc9b13722bd5fefb403c89c6c235e554812e87, tree: 1421248929b197fe8fa7ec8f1e63992d456b6399}
+  api: {commit: 3757b93b451647ea02f8bcd68f3f96617563be0c, tree: d0ac6d312edd9ef7a242d84fa028cab7173c4336}
+  web: {commit: 2a0f571d9e013b53f11a88a798f334689835cfee, tree: 4f8c5ad2d2de3b96c4a3c347233f094e1b35194d}
+  runtime: {commit: a73d047a028c4f8da561d33257d347b3c5a99a47, tree: fde8da939d0a138fe6efa90597a73343613eba8b}
+pinned_revisions: {root_base_commit: null, api_commit: null, web_commit: null, runtime_commit: null}
+verification: {api: pending, web: pending, runtime: pending, integration: pending}
+acceptance: {status: pending, evidence: pending}

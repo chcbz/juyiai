@@ -1,6 +1,6 @@
 name = "developer"
 description = "Single-owner CYF implementation across Vue Web, Java API and Agent Runtime, including high-risk correctness, focused tests and self-check."
-model = "gpt-6.1-terra"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 approval_policy = "never"

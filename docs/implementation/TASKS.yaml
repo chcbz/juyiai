@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-19T11:32:07+08:00",
+    "updated_at": "2026-12-28T00:01:36+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -15,7 +15,20 @@ runtime_ledger_json: |
       "MSG-1218-RT",
       "VHB-1218-API",
       "VHB-1218-RT",
-      "TASKPROP-1218"
+      "TASKPROP-1218",
+      "T22-G0",
+      "T22-CORE",
+      "T22-BRIDGE",
+      "T22-UX",
+      "T22-WEB",
+      "T22-MONEY",
+      "T22-DISPATCH",
+      "T22-NATIVE",
+      "T22-CHAT",
+      "T22-CLOSE",
+      "T22-SWAP",
+      "T22-JOIN",
+      "T22-GREY"
     ],
     "tasks": {
       "RT-SELECT-1215": {
@@ -1123,6 +1136,152 @@ runtime_ledger_json: |
         "current_gate": "done",
         "blocker": null,
         "next_action": "Runtime 1.3.155 development, build and synthetic HTTPS checks complete. NOT installed; release and paid validation separate."
+      },
+      "T22-G0": {
+        "owner": {
+          "agent": "team22-coordinator",
+          "profile": "main_orchestrator",
+          "mode": "verifier"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "8d7e4916f21ed2b756af11258ff60b43d71c6ac4",
+          "tree_sha": "fe5b78ea78a1bb56232f884ce705e3180b0d9b42"
+        },
+        "current_gate": "verifying",
+        "blocker": null,
+        "next_action": "Verify frozen port compilation and isolated fixture readiness, no product edits"
+      },
+      "T22-CORE": {
+        "owner": {
+          "agent": "01a2b83b-dee7-79b2-845f-ab45edd032d2",
+          "profile": "developer",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "8d7e4916f21ed2b756af11258ff60b43d71c6ac4",
+          "tree_sha": "fe5b78ea78a1bb56232f884ce705e3180b0d9b42"
+        },
+        "current_gate": "implementing",
+        "blocker": null,
+        "next_action": "T22-CORE core: implement and verify against team-delivery-v2/implementation.md"
+      },
+      "T22-BRIDGE": {
+        "owner": {
+          "agent": "01a2b83b-df84-74b2-a65c-3d59134e724b",
+          "profile": "developer",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "a73d047a028c4f8da561d33257d347b3c5a99a47",
+          "tree_sha": "fde8da939d0a138fe6efa90597a73343613eba8b"
+        },
+        "current_gate": "implementing",
+        "blocker": null,
+        "next_action": "T22-BRIDGE bridge: implement and verify against team-delivery-v2/implementation.md"
+      },
+      "T22-UX": {
+        "owner": {
+          "agent": "01a2b83b-e044-7033-8dd6-aeed744829f3",
+          "profile": "ux_designer",
+          "mode": "writer"
+        },
+        "exact_sha_tree": {
+          "commit_sha": "2a0f571d9e013b53f11a88a798f334689835cfee",
+          "tree_sha": "4f8c5ad2d2de3b96c4a3c347233f094e1b35194d"
+        },
+        "current_gate": "implementing",
+        "blocker": null,
+        "next_action": "T22-UX ux: implement and verify against team-delivery-v2/implementation.md"
+      },
+      "T22-WEB": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "blocked_dependency",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-WEB needs UX; isolated synthetic only"
+      },
+      "T22-MONEY": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "ready",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-MONEY needs ; isolated synthetic only"
+      },
+      "T22-DISPATCH": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "blocked_dependency",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-DISPATCH needs CORE; isolated synthetic only"
+      },
+      "T22-NATIVE": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "blocked_dependency",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-NATIVE needs CORE,MONEY,BRIDGE; isolated synthetic only"
+      },
+      "T22-CHAT": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "blocked_dependency",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-CHAT needs CORE; isolated synthetic only"
+      },
+      "T22-CLOSE": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "blocked_dependency",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-CLOSE needs DISPATCH,MONEY; isolated synthetic only"
+      },
+      "T22-SWAP": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "blocked_dependency",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-SWAP needs CORE,MONEY; isolated synthetic only"
+      },
+      "T22-JOIN": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "blocked_dependency",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-JOIN needs WEB,BRIDGE,NATIVE,CHAT,CLOSE,SWAP; isolated synthetic only"
+      },
+      "T22-GREY": {
+        "owner": null,
+        "exact_sha_tree": {
+          "commit_sha": null,
+          "tree_sha": null
+        },
+        "current_gate": "blocked_dependency",
+        "blocker": null,
+        "next_action": "team-delivery-v2/parallel-plan.yaml T22-GREY needs JOIN; isolated synthetic only"
       }
     }
   }

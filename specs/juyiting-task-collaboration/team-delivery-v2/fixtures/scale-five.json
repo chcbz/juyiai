@@ -1,0 +1,134 @@
+{
+  "schema": "plan-1",
+  "template": "scale-five:1",
+  "parallelism": 5,
+  "participants": [
+    {
+      "slot": "brand",
+      "role": "MEMBER",
+      "agentId": "u5"
+    },
+    {
+      "slot": "copy",
+      "role": "MEMBER",
+      "agentId": "u2"
+    },
+    {
+      "slot": "editor",
+      "role": "LEAD",
+      "agentId": "u1"
+    },
+    {
+      "slot": "proof",
+      "role": "MEMBER",
+      "agentId": "u4"
+    },
+    {
+      "slot": "story",
+      "role": "MEMBER",
+      "agentId": "u3"
+    }
+  ],
+  "sources": [
+    {
+      "slot": "brief",
+      "fileId": "file-brief",
+      "version": "1",
+      "sha256": "29a8825bd242f14386ee528d76e0e8f1e38f3c8c4047d7b2d6df7493368a17d0",
+      "byteLength": 5
+    }
+  ],
+  "nodes": [
+    {
+      "nodeId": "brand",
+      "slot": "brand",
+      "kind": "WORK",
+      "sources": [
+        "brief"
+      ],
+      "upstream": [],
+      "outputs": [
+        "draft"
+      ]
+    },
+    {
+      "nodeId": "copy",
+      "slot": "copy",
+      "kind": "WORK",
+      "sources": [
+        "brief"
+      ],
+      "upstream": [],
+      "outputs": [
+        "draft"
+      ]
+    },
+    {
+      "nodeId": "editor",
+      "slot": "editor",
+      "kind": "WORK",
+      "sources": [
+        "brief"
+      ],
+      "upstream": [],
+      "outputs": [
+        "draft"
+      ]
+    },
+    {
+      "nodeId": "merge",
+      "slot": "editor",
+      "kind": "FINAL",
+      "sources": [],
+      "upstream": [
+        {
+          "nodeId": "brand",
+          "port": "draft"
+        },
+        {
+          "nodeId": "copy",
+          "port": "draft"
+        },
+        {
+          "nodeId": "editor",
+          "port": "draft"
+        },
+        {
+          "nodeId": "proof",
+          "port": "draft"
+        },
+        {
+          "nodeId": "story",
+          "port": "draft"
+        }
+      ],
+      "outputs": [
+        "package"
+      ]
+    },
+    {
+      "nodeId": "proof",
+      "slot": "proof",
+      "kind": "WORK",
+      "sources": [
+        "brief"
+      ],
+      "upstream": [],
+      "outputs": [
+        "draft"
+      ]
+    },
+    {
+      "nodeId": "story",
+      "slot": "story",
+      "kind": "WORK",
+      "sources": [
+        "brief"
+      ],
+      "upstream": [],
+      "outputs": [
+        "draft"
+      ]
+    }
+  ]
+}

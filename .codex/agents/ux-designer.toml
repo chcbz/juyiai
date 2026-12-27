@@ -1,6 +1,6 @@
 name = "ux_designer"
 description = "CYF UX/UI design owner for task flows, information hierarchy, visual consistency, accessibility and the existing interactive prototype."
-model = "gpt-6.1-terra"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 approval_policy = "never"

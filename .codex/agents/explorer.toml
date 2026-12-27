@@ -1,6 +1,6 @@
 name = "explorer"
 description = "Read-only CYF code and evidence exploration: narrow facts, dependency/call-chain maps, consumer coverage and ownership conflicts."
-model = "gpt-6-luna"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 approval_policy = "never"

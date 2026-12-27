@@ -1,0 +1,70 @@
+# 交互与执行合同｜提议版本 team-2
+
+[设计](design.md)中的 S 由服务端认证与任务还原；P/G 表示 planId/generation。下文是拟议增量，不是对线上能力的声明。[结构定义](plan.schema.json)仅覆盖 `plan` 对象，**不是**整套 HTTP 验证器。G0 必须补齐可供三仓共同运行的请求、响应、摘要与错误金样。
+
+## 1. 用户端
+
+新接口位于 `/agent/tasks/{taskId}`，沿用项目认证与 JsonResult，仅发单人可调用团队用户接口，提供者账号不继承发单人权限。UTF-8 JSON，字段默认必填，拒绝重复键、额外字段、隐式转换、null；可选用缺省。业务 ID 沿原约束且最长 100 字符、非空无控制符；局部键按 schema。版本、时间戳毫秒、文用规范无符号十进制字符串，最大有符号 long，不得多余前导零；总价与行报价正数，服务费可以为零。摘要为 64 位小写十六进制 SHA-256。新成功响应 data 均含 `schema:"team-2",taskId,serverTimeMs`，新 POST 还含 `operationId,state:"COMMITTED"`（动作入库，非已执行），私有响应 no-store。
+
+| 方法与路径 | 请求正文 | 业务返回 |
+|---|---|---|
+| POST `/team/previews` | `taskVersion,requirementRevision,goals[],sources[],mode,replacementPolicy`；可选 `template,preferences[]`。goals 是登记的交付种类集合，sources 是 `{slot,fileId,version,sha256}`，preferences 为 `{slot,agentId}`，slot 对应模板职责 | `available,reasons[],candidates[]`，可用才给 `planId,planDigest,plan,quoteId,pricing,totalWen,expiresAtMs,taskVersion,requirementRevision,assignments[]`。不签约、不启动。重选时重新预览，不用旧选择默签 |
+| POST `/team/confirmations` | `taskVersion,requirementRevision,planId,planDigest,quoteId,assignments[]` | `planId,generation,taskVersion,controlVersion,holdState:HELD`。逐项比对原方案全体指派和目标，核价与资格；不允许传入自建图、总价或新文件 |
+| GET `/team/operations/request` | 无正文。头 `Team-Operation: PREVIEW/CONFIRM/CONTROL/ANSWER/MANDATE/REVOKE/MANDATE_PREVIEW/SWAP_PREVIEW/SWAP_CONFIRM` 之一及原 `Idempotency-Key` | 在当前读权限内返回原回执；查不到不是确定未提交。候选/文件已失权则隐藏敏感载荷并返回 `PLAN_STALE`，不可恢复旧权 |
+| GET `/team` | 无正文 | 成交后 `planId,plan,planDigest,generation,taskVersion,controlVersion,eventVersion,status,paused,mode,pricing,allocationRevision,assignmentRevision,replacementPolicy,totalWen,holdState,nodes[],allowedActions[]`；按情况附 `question,deliveryRef,blockedReason`。持有状态为 HELD/CAPTURED/RELEASED |
+| POST `/team/controls` | `planId,generation,controlVersion,action`，PAUSE_NEW/RESUME/DISABLE_REPLACEMENT 不收其他字段；RECOVER_FAILED 另收 `targetNodeIds[]` | `generation,controlVersion`。仅所有失败项均已核清、无不明/在途、独立支线已完、预算有余时才允许恢复 |
+| POST `/team/answers` | `planId,generation,controlVersion,questionId,basisDigest,choices[]`，每个待决字段恰一项 `{fieldId,optionId}` | `generation,controlVersion,decisionId`。待定只能用于允许省略的字段；需补新资料超出原许可时人工处理或取消 |
+
+`assignments[]` 为 `{slot,agentId}`，与 plan.participants 的同名字段投影完全一致。`candidates[]` 为 `{agentId,name,ownedByMe,slots[],available,reasonCodes[]}`。更多候选从已有 `GET /agent/tasks/{taskId}/assignee-candidates?afterAgentId=…&pageSize=50` 授权分页（首屏省略游标），非地图、个人名册或全站用户搜索。按偏好重验。可用预览和成交快照另含 `participantsView[]`，每项 `{slot,agentId,name,ownedByMe,inputLabels[],handoffs[]}`，handoffs 项 `{fromNodeId,port,toNodeId}`，向发单人说明获准的转交；不返回提供者账号、内部绑定或接单策略明细。`nodes[]` 为 `{nodeId,workItemId,status}`，可附 `waitReason,adoptedVersion,reusedFromGeneration`。`question={questionId,basisDigest,fields:[{fieldId,label,options:[{optionId,label}]}],affectedNodeIds[]}`，一次至多一张活动卡，依据固定后出题。`deliveryRef={deliveryId,deliveryVersion,batchSha256}`。`allowedActions` 按权限与状态给 PAUSE_NEW、RESUME、DISABLE_REPLACEMENT、PREVIEW_REPLACEMENT、CONFIRM_REPLACEMENT、RECOVER_FAILED、ANSWER、REVISE、ACCEPT、CANCEL 的子集，非授权凭证。
+
+例如对[推广样例](fixtures/campaign.json)确认；ID、摘要均为示意，不可用作金样：
+
+```json
+{"taskVersion":"7","requirementRevision":"3","planId":"p1","planDigest":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","quoteId":"q1","assignments":[{"slot":"copy","agentId":"u1"},{"slot":"story","agentId":"u2"}]}
+```
+
+**接单资格**。`ownedByMe` 为服务端布尔展示值，不能回传作为授权。公开图和确认指派仍只认 slot 与 agentId；`bindingSetDigest` 覆盖按 slot 排序的 E、接单策略版本、角色、材料和输出授权。自有与外部使用同一确认入口，跨用户无需第二次逐单邀请，确认仅消费现有接单许可。预览后任一成员关闭接单、换绑或版本变化返回 409 PLAN_STALE；不泄漏隐藏身份，不产生部分授权和预占。已签后的授权语义见[工程详设 §1.1](design.md)。
+
+**一致性**。方案摘要由服务端对 `{schema,scopeRef,taskVersion,requirementRevision,requirementDigest,plan,bindingSetDigest,policyRevision,mode,authorityDigest}` 规范编码后计算，scopeRef 为受域不透明值，计划不含自身摘要、报价、临时句柄、展示名。报价另绑定该摘要、付款主体、币种、总额、各行分配摘要、有效期和费率版本，避免循环。预览不中止其他端的有效报价；变更需求/目录使旧报价失效；有效期内按所确认的那一份报价成交。集合去重并按稳定键升序（slot、nodeId、生产节点+port、port、字段 ID），时间轴等语义序列不重排；对象键按 UTF-8 字节序，字符串不做 Unicode 归一化，拒绝孤立代理项，除双引号、反斜杠及控制字符不转义，前二者用短转义、控制字符用小写 `\u00xx`，无空白，整数十进制。文件按原始字节。Java、JS 金样逐字节一致才冻结。
+
+**并发**。新增 POST 用 `Idempotency-Key`（16–100 可见 ASCII，无空格）；同 S+主体+动作+键同规范负载重放，先核人类读权再查原，异载荷 409 KEY_REUSED。并发首写同根串行，事务内再次查原；未知时保留受域意图，查原或同键同内容，不换键不转单人。`taskVersion` 守签约等根事实；`controlVersion` 在初始化完成、暂停/恢复、问题生成/裁决、切代、提交、终态和可控条件变化时提升；`eventVersion` 在任一可见变化时递增，普通兄弟进度不用作操作前置条件。问题、退改还需校验具体来源。400 TEAM_INVALID；404 TEAM_NOT_FOUND 合并无权限/不存在；409 PLAN_STALE、DECISION_STALE、TEAM_CAPABILITY_REQUIRED、NOT_ELIGIBLE、HOLD_UNAVAILABLE；429 TEAM_LIMIT；503 TEAM_UNAVAILABLE，网络故障和不能证明回滚一律按未知处理。
+
+**沿用**。取消仍走 `POST /cancel`，原状态幂等。验收沿用 `GET /delivery-review-context`、`POST /delivery-review-operations`、原查原及版本校验。仅新版议事动作 `TEAM_REVISION_V1` 携 `deliveryRef,planId,generation,controlVersion,targetNodeIds[],instruction`，按原消息键查原；非空不重复目标集合限当前图，说明 1–500 码点、不可扩大目标或读域。需把修改指令按授权拆分，不能安全拆分则拒绝。普通聊天不自动执行；旧写入口、无具体动作的选版不能替代上述路径。
+
+### 1.1 组队、预授权及替换增量
+
+`team-2` 是新提议的外层用户协议，`plan-1` 图及原生 v6 不变。未协商到新协议不能签新团队，原单人及历史已签单沿原版读取。直接预览 `mode=MANUAL|RECOMMENDED`；手选必须在 preferences 指定完整槽位。`replacementPolicy={enabled,lockedSlots[],alternates[],maxChanges,expiresAtMs}`；alternates 为 `{slot,agentId}` 集合，未启用时名单为空、次数为 0；次数与人数用安全小整数。服务端按冻结身份、输出及材料转交关系重建读域，预览回显替补名单、材料与授权上限，禁止浏览器上送身份、费率或付款主体。`authorityDigest` 覆盖此次锁人、替补、候选绑定、读域及招募授权（无委托时取空授权），在确认时由 planDigest 绑定，修改必须重新预览。
+
+`pricing={feeRevision,feeBps,totalFeeWen,lines[]}`，每行 `{slot,agentId,offerId,grossWen,feeWen,netWen}`，按 slot 排序。feeBps 为整数；金额为文字符串，总价取外层 totalWen。新旧分配版、原预占和实际受益账户映射仅服务端写入。验收上下文团队扩展绑定 `planId,assignmentRevision,allocationRevision,allocationDigest` 至对应 deliveryRef，旧上下文与旧版请求都不能验收新批次。
+
+| 路径（相对事项） | 输入 | 输出及边界 |
+|---|---|---|
+| POST `/team/mandates` | `taskVersion,requirementRevision,templateIds[],goals[],sources[],leadId,allowedCandidates[],maxMembers,maxTotalWen,expiresAtMs,feeRevision,replacementPolicy,scopeDigest` | `mandateId,mandateVersion,status:ACTIVE,expiresAtMs`。候选按 `{template,slot,agentId}` 指定。scopeDigest 来自下行授权预览；越界不存。只记录一次性授权，不预占 |
+| POST `/team/mandate-previews` | 同上去掉 scopeDigest，查原动作 `MANDATE_PREVIEW` | `scopeDigest,policyRevision,feeRevision,candidateViews[],maxTotalWen,maxMembers,expiresAtMs`；候选视图为 participantsView 条目加 template，展示所选条件下所有可能转交边和接收人。明确主责只能是给定 leadId；集合按 template、slot、agentId 排序。无资格候选拒绝 |
+| GET `/team/mandates/{mandateId}`；POST `/team/mandates/{mandateId}/revocations` | GET 无正文；撤回含 `mandateVersion` | `mandateId,mandateVersion,status`，已消费附 `planId,operationId` 指向 T1；撤回先赢不得消费，后到显示已签约。只读不恢复权限 |
+| POST `/team/replacement-previews` | `planId,generation,controlVersion,assignmentRevision,targets[]`，targets 为 `{slot,agentId}` | `changeId,changeDigest,expiresAtMs,participantsView[],pricing,totalWen,disposition`；先拒绝不可转授的材料、越权访问和不合格候选，再判已有贡献冲突为 MANUAL_REVIEW；变价或新增职责、输入、目标为 NEW_ORDER_REQUIRED；同价同职责仅增加既有材料的合法接收者可为 CONFIRMABLE，须显示 `accessChanges[]` 每项 `{slot,agentId,refId,version,action:READ/RECEIVE}`，其余无授权变化的同价方案返回空数组。对比旧新方案，未同意不得授权读取 |
+| POST `/team/replacement-confirmations` | `planId,generation,controlVersion,assignmentRevision,changeId,changeDigest` | 只接受 CONFIRMABLE；返回 `planId,generation,controlVersion,assignmentRevision,allocationRevision`。changeDigest 必须覆盖具体候选、accessChanges 全集和转交差异；只接受发单人对该清单的显式确认，重验可转授权限后与新计划、授权版和回执同事务生效，旧替补授权不得随新读域扩大。自动换人走同一领域事务但由服务端核已有授权，不冒用用户 HTTP |
+
+新增 POST 沿用幂等键及作用域，依次对应 MANDATE、MANDATE_PREVIEW、REVOKE、SWAP_PREVIEW、SWAP_CONFIRM。`changeDigest` 绑定前版、受影响槽位、原持有、旧新分配摘要、新方案与材料边、截止和替补授权版。自动动作键分别为 S+mandateId+版本、S+指派版+失败集摘要+授权版；同动作重放先查原。主责按冻结策略通过内部 `ProposeTeam(mandateId,mandateVersion,template,assignments[])` 提案，调用主体绑定 E，非公开接口；不收金额与用户身份。授权、暂停、关闭替换、签约和换人互斥更新各自版本；换人增加 assignmentRevision、allocationRevision、generation 和 controlVersion，并发旧版本拒绝。409 MANDATE_STALE、BUDGET_EXCEEDED、REPLACEMENT_BLOCKED、ALLOCATION_STALE 分别提示重新授权、调低报价、查阻塞、刷新验收。详见[策略及资金合同](team-policy.md)。
+
+## 2. 原生执行｜按能力启用，不改 v6 闭合对象
+
+已有 `/internal/agent/executions/commands` 的查询主体须已获服务端登记的 `team-node-1` 能力且绑定当前指派。只有协商成功的命令外层携团队目的与上下文引用，**旧消费者在列表阶段即过滤**；不支持扩展外层则阻断上线，不能将团队伪装为普通 v6。以下路径相对 `/internal/agent/executions/{executionId}/runs/{runId}`。沿用既有执行主体认证；租约证明仅随原有受保护的 POST 载荷提交，不进 URL 或事件。禁止浏览器调用。
+
+| 顺序 | 现有或新增动作 | 行为合同 |
+|---|---|---|
+| 1 | 原 POST `/lease`、`/lease/renew` | 同事务绑定/续工作项和原生租约，核同一执行、当前代、双方期号与绑定；任一失败全不续，截止取较早者。无法原子绑定须先改造，不允许先读后补 |
+| 2 | 新 POST `/team/context` | 传原租约证明→`schema:team-node-1,workItemId,nodeId,actorAgentId,generation,attemptNo,workEpoch,nativeEpoch,bindingDigest,inputDigest,inputManifest[],outputPorts[],expiresAtMs`。清单 `{refId,kind,version,sha256,byteLength}`，只返回当前所需引用；原 `/inputs` 和 `/inputs/{inputRef}/content` 按同一白名单验权 |
+| 3 | 新 POST `/team/admission` | 证明及 `bindingDigest,inputDigest,mountedRefs[],workEpoch,nativeEpoch`→ `admissionId,limits,expiresAtMs`。服务端比对完整挂载清单与受信物化证明，再做设计 T2 的最终检查和预算预留。**每 execution 仅许一次受控调用**，limits 限输入、输出、时限与成本。调用网关持久去重，消费许可前再验授权与截止；暂停和取消与消费争同根，已预留未消费可证明未调用才释放。消费后未明则查原，不复发 |
+| 4 | 原 `/outputs/{outputId}/content`、`/result-commits/{manifestId}` | 固定字节上传，版本化团队证据作为约定输出文件，不改旧 manifest 结构。服务端验证 admission、双租约、输入、产物和证据，在确认收件前持久封存。原生结果成功**只代表 STAGED**，团队采纳/提交另走 T3/T4；原生终止不能清掉工作项封存依据 |
+| 5 | 新 POST `/team/receipt` | 原执行认证与 `bindingDigest,workEpoch,nativeEpoch` 查原，返回 `disposition:RESERVED/STARTED/RECONCILING/STAGED/ADOPTED/SUBMITTED/REJECTED/LATE` 和已有 `receiptId`，无内容、无新许可；失权后仅服务端对账。原 `/failure` 也不能自行判定未花费 |
+
+`bindingDigest` 绑定 [授权元组](design.md) 与两期号、输入摘要、允许动作和硬截止；可续租时刻不改变摘要。一次性写操作按完整执行域+动作+两期号收件，原生多文件另含输出 ID，心跳按原序号；异载荷冲突隔离，过期 409 STALE_EXECUTION。禁用团队的旧 resume 重新调用及任意 effects；模型实耗由受信计量通路按调用 ID 独立对账。仅能本地记一次、不能在调用网关阻止二次实际请求时，不开放付费验证。
+
+**受限输入增量**。`/team/context` 同时返回 `retained[]` 与本执行 `decisionDigest`。保留条目 `{port,deliveryId,refId,version,sha256,byteLength}` 与 `inputManifest` 的 RETAINED 引用逐一相符；仅获准 FINAL 可读，其他项返回空集合。`outputPorts` 为本次执行须生成的端口，与保留端口互斥、并集等于节点所有输出；服务端 T4 合并、逐件核验及固定引用。字段裁决以 DECISION 类型引用挂载，只含本节点获准的 `{fieldId,value,sourceRefIds[]}` 投影，引用不得越出允许的派生资料；`decisionDigest` 只覆盖该投影的规范数组。保留件和裁决均纳入绑定与输入摘要。`affectedNodeIds` 是阻塞计算输入，不是读取许可。
+
+**证据文件**：`{admissionId,bindingDigest,inputDigest,usedRefs[],decisionDigest,outputs[],fieldMap[]}`；每个输出 `{port,outputId,sha256,byteLength}`，集合与本次 outputPorts 相同；逐版对齐输入清单，最终必须覆盖全部上游。无获准投影取规范空数组摘要。`fieldMap` 每条 `{fieldId,sourceRefIds[],decision:KEEP/REPLACE/OMIT,reason}`；不得缺关键事实的去向。每件及证据各 ≤32768 字节，UTF-8。通知事实卡每份至多 32 条 `{fieldId,value,kind:BASE/CONFIRMED/ADDITION/TENTATIVE,refId,startByte,endByte}`，值至多 256 码点，偏移为可解码的半开字节区间。推广稿正文及分镜按端口验；分镜为 `{startMs,endMs,visual,caption}` 序列，整数毫秒从 0 连续正长至 30000。正文与依据分开存；禁止在事件或日志中转发内容。
+
+## 3. 状态刷新
+
+首取、重入、恢复联网、操作结果不明、断档或结构不识别时查询权威快照；利用现有 `GET /agent/tasks/{taskId}/events` 和 Last-Event-ID 传授权变更提示，不向旧严格 reducer 注入新枚举。若新增协商投影，只发 `{eventId,eventVersion,taskId,planId,generation,kind,occurredAtMs}`，可附 `nodeId,reasonCode`；kind 为 CONFIRMED、READY、STARTED、ADOPTED、QUESTION、ANSWERED、CONTROL、BLOCKED、REBASED、REPLACED、SUBMITTED、CLOSED。订阅游标与投影版本分开；先建流缓存再读快照，丢旧版、越代重取、合并刷新。断流退避重连并标示陈旧，允许手动刷新，不固定间隔扫全量。切身份销毁订阅和缓存。任务恢复独立于客户端。

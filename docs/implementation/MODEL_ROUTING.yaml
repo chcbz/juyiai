@@ -1,7 +1,7 @@
 schema_version: 12
-updated_at: "2026-10-28"
+updated_at: "2026-12-27"
 scope: cyf_project_development_agents_only
-policy_source: user_requested_project_role_model_reassignment_20261028
+policy_source: user_requested_project_role_model_reassignment_20261227
 # Current routing only. Historical M2/M3 assignments are in the archive, never dispatch inputs.
 historical_snapshot: docs/implementation/archive/2026-10-23-agent-roles/MODEL_ROUTING.yaml
 
@@ -51,21 +51,21 @@ execution_policy:
       review: no_independent_reviewer
 
 model_selection_policy:
-  allowed_models: [gpt-6.1-sol, gpt-6.1-terra, gpt-6-luna]
-  architecture_model: gpt-6.1-sol
-  ux_design_model: gpt-6.1-terra
-  implementation_model: gpt-6.1-terra
-  verification_model: gpt-6.1-terra
-  exploration_model: gpt-6-luna
+  allowed_models: [gpt-6.3-astra]
+  architecture_model: gpt-6.3-astra
+  ux_design_model: gpt-6.3-astra
+  implementation_model: gpt-6.3-astra
+  verification_model: gpt-6.3-astra
+  exploration_model: gpt-6.3-astra
   selection_basis: existing_project_allowed_models_and_task_responsibility_not_benchmark
   automatic_legacy_model_fallback: false
   unavailable_model_action: report_exact_error_no_silent_substitution
   current_session_model_changed: false
-  runtime_validation: role_reassignment_configured_not_spawn_verified
+  runtime_validation: verify_each_fresh_thread_before_writing
   scope_note: >-
-    2026-10-28按用户要求统一重新分配CYF项目角色模型，不改全局配置或当前主会话。
-    architect使用Sol high；ux_designer和developer使用Terra high；
-    test_runner使用Terra medium；explorer使用Luna medium。
+    2026-12-27按用户要求统一重新分配CYF项目角色模型，不改全局配置或当前主会话。
+    所有子角色固定 gpt-6.3-astra，architect、ux_designer、developer 使用 high；
+    test_runner、explorer 使用 medium。
     这是按职责集中配置的选择，不是模型性能、成本或可用性的实测结论。
     在途Agent保持当前模型和分工，不中断/重派；新配置需加载后核验实际调用，失败不静默降级。
 provider_health:
@@ -82,34 +82,34 @@ coordinator:
 
 roles:
   architect:
-    model: gpt-6.1-sol
+    model: gpt-6.3-astra
     reasoning_effort: high
     writes_code: false
     task_types: [architecture, cross_component_contract, state_machine, identity_design, transaction_design, migration_design, recovery_design]
     deliverable: decisions_invariants_affected_contracts_and_acceptance_cases
   ux_designer:
-    model: gpt-6.1-terra
+    model: gpt-6.3-astra
     reasoning_effort: high
     writes_code: true
     write_scope: assigned_existing_prototype_and_design_paths_only
     task_types: [user_flow, information_architecture, interaction_design, visual_design, responsive_design, accessibility, prototype]
     deliverable: interactive_prototype_visual_and_behavior_evidence_and_implementation_handoff
   developer:
-    model: gpt-6.1-terra
+    model: gpt-6.3-astra
     reasoning_effort: high
     writes_code: true
     write_scope: assigned_task_worktree_and_paths
     task_types: [web, api, runtime, integration, identity, acl, transaction, concurrency, migration, replay, recovery, focused_tests, bounded_fix]
     deliverable: implementation_tests_owner_self_check_and_integration_evidence
   test_runner:
-    model: gpt-6.1-terra
+    model: gpt-6.3-astra
     reasoning_effort: medium
     writes_code: false
     write_scope: assigned_temporary_fixtures_outputs_and_evidence_only
     task_types: [verification, browser_regression, targeted_test, authorized_flow_test_build, evidence_validation]
     deliverable: exact_candidate_pass_fail_untested_and_reproducible_findings
   explorer:
-    model: gpt-6-luna
+    model: gpt-6.3-astra
     reasoning_effort: medium
     writes_code: false
     task_types: [repository_exploration, dependency_analysis, call_chain, conflict_analysis, narrow_lookup, acceptance_mapping, evidence_index]

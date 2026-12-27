@@ -1,0 +1,79 @@
+{
+  "schema": "plan-1",
+  "template": "notice:1",
+  "parallelism": 2,
+  "participants": [
+    {
+      "slot": "base",
+      "role": "LEAD",
+      "agentId": "u1"
+    },
+    {
+      "slot": "change",
+      "role": "MEMBER",
+      "agentId": "u2"
+    }
+  ],
+  "sources": [
+    {
+      "slot": "base",
+      "fileId": "file-base",
+      "version": "1",
+      "sha256": "cae662172fd450bb0cd710a769079c05bfc5d8e35efa6576edc7d0377afdd4a2",
+      "byteLength": 4
+    },
+    {
+      "slot": "change",
+      "fileId": "file-change",
+      "version": "1",
+      "sha256": "12ea12eace7d655f471ce55e34f89b1b77a3d9d05a445ca82877dd2235beaa51",
+      "byteLength": 6
+    }
+  ],
+  "nodes": [
+    {
+      "nodeId": "base",
+      "slot": "base",
+      "kind": "WORK",
+      "sources": [
+        "base"
+      ],
+      "upstream": [],
+      "outputs": [
+        "card"
+      ]
+    },
+    {
+      "nodeId": "change",
+      "slot": "change",
+      "kind": "WORK",
+      "sources": [
+        "change"
+      ],
+      "upstream": [],
+      "outputs": [
+        "card"
+      ]
+    },
+    {
+      "nodeId": "merge",
+      "slot": "base",
+      "kind": "FINAL",
+      "sources": [],
+      "upstream": [
+        {
+          "nodeId": "base",
+          "port": "card"
+        },
+        {
+          "nodeId": "change",
+          "port": "card"
+        }
+      ],
+      "outputs": [
+        "basis",
+        "notice"
+      ]
+    }
+  ]
+}
