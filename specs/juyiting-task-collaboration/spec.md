@@ -15,6 +15,8 @@
 
 通用开发/验证约束：[统一开发约束](../architecture-convergence/development-principles.md)。业务字段、状态、错误及测试细节仍由本专题下文和详设维护。
 
+**团队交付候选（2026-12-28）**：[V2.2 详设](team-delivery-v2/spec.md)补充按事项资格而非好汉归属组队、明确授权和逐岗结算。只适用于隔离候选；[实测边界](team-delivery-v2/verification.md)与[放量前反例](team-delivery-v2/release-gaps.md)分别记录，不改变现行单承办协议或默认开关。
+
 ### 验收落点
 请求/回合/消息关联清楚、不同目标隔离、重复回报幂等、局部失败不污染无关执行、任务完成与成果验收分离。
 

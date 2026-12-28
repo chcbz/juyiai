@@ -453,6 +453,11 @@
       "specs/juyiting-ui-baseline-20261006/optimization/scheduled-commission-review.md",
       "specs/juyiting-ui-baseline-20261006/optimization/tasks.md",
       "specs/juyiting-ui-baseline-20261006/optimization/acceptance.md",
+      "specs/juyiting-task-collaboration/team-delivery-v2/spec.md",
+      "specs/juyiting-task-collaboration/team-delivery-v2/acceptance.md",
+      "specs/juyiting-task-collaboration/team-delivery-v2/commercial-readiness.md",
+      "specs/juyiting-task-collaboration/team-delivery-v2/release-gaps.md",
+      "specs/juyiting-task-collaboration/team-delivery-v2/verification.md",
       "specs/juyiting-unified-experience/global-regression.md",
       "specs/username-encoding-integrity/data-repair-plan.md"
     ],

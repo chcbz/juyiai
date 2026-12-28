@@ -98,3 +98,10 @@ V2.1 另行独立只读评审 `01a2b81d-6d36-7e11-b2f2-f735e5602ab2`（已核实
 - Web 写者 Astra High `01a2bc0e-820a-7dd1-afbf-a75f59604674`，`f124bd15`；独立只读 Astra High `01a2bc40-dfc5-79a3-a85d-da139d0ebd97` 对五个文件差量给出 ACCEPT。主控在写者提交上实跑 `unit21a.log` 71/71。`HallTeamOrder.vue` 只从本次明确的拒绝回执得出无占款结论；`HallTeamDelivery.vue` 复用原刷新和返回；`useHallTeamDelivery.js` 区分整链重置与翻页，刷新即撤下旧方案。共享错误提示不对签后资金状态作判断。独立评审没有运行测试，也不代表发布审核。
 - 原包 F 加入小写 `core_log` 后预热告警消失，审计仍失败。`base/jia-base-core` 的 `LogEntity` 声明 `CORE_LOG`，与 `base/jia-base-mapper` 和 `starter` 的测试建表脚本大小写不同。G 使用大写空表后未再出现同类审计告警，但跨整点触发 `JdbcMemoryJobRunStore.start`，临时库缺 `chat_memory_job_run`，仍不计通过。单靠健康 200 不能排除后台错表。各批只调整一次性环境，不更改包或共享数据库，正式环境仍须实查表名和审计写入。
 - `grey20h` 补齐消息、会话与调度记录，测试环境每 20 秒触发一次，健康稳定后至少观察 65 秒。第 882 行未发现成功扫描，异常链为 `MemoryJobHandler.execute → LongTermMemoryServiceImpl → memoryRepositoryImpl → NoSuchBeanDefinitionException`。灰度禁用 embedding 时空队列也解析了仓库。不能靠启用模型、关任务或跳过空扫描断言解决。独立设计核查 Astra High `01a2bc47-1aca-7402-aa3b-c6b2a1fed470` 后，选择显式按需解析，避免仅延迟代理导致先摘要、后发现依赖缺失。
+- CHAT 修复 `cd425a0df`（Astra High `01a2bc49-8511-7890-b1e0-0d872fb4101e`），独立只读核查 `01a2bc4f-7d6f-75c0-9fa3-7f495aa009bf` 同型号 High，ACCEPT。`ObjectProvider<MemoryRepository>` 只在有待办、汇总对象或清理任务时强制解析。待办须先取仓库再生成摘要；清理须在本地删除之前解析。已解析后向量删除失败仅记录日志的既有风险不在本次变更内。合入 `d7fc424e9`，树与写者完全相同，无灰度配置改动。
+
+### 防止误判：账务与事件流
+
+- 独立只读 Astra High `01a2bc54-d763-7fc3-9d56-ee2c3dd689eb` 按实际断言复查 P0：旧 `TeamBillingMySqlTest` 先破坏收款账户再改变付款方限制，第二次拒付不足以证明限制独立生效。反序锁测的是共享收款账户、允许两次成功，不代表互斥好汉竞争。Canary 的非 200 只核 HTTP 状态时不能推断错误码。
+- 服务端 SSE 在浏览器关闭后对已提交响应写 JSON。临时观察器仅对 `/events` 记录分派种类、响应是否已提交、框架断连判断和异常类，返回 null 不接管解析；没有记录身份、参数或正文。作为修复前反例保留，不代表订阅泄露或业务订单失败。
+- 离线盲评表：独立只读 Astra High `01a2bc78-5550-7f40-b0ec-f60941e0987f` 发现主控初版按单人/团队固定次序插入，虽隐藏字段却可由先后次序反推来源。`pilot22red.log` 重现，改为按标签 X/Y 写入，映射仅在主持人表，复核 ACCEPT。`pilot22c.log` 6 个模拟边界测试通过，不计入真实 30 对样本。
