@@ -28,6 +28,14 @@
 
 **隔离复核补充**。已有提供者本人 `GET/PUT /agent/{agentId}/external-service-policy` 与 `GET …/request` 不属于发单人团队接口，无 `Team-Protocol`，沿用 `Idempotency-Key` 与十进制 `expectedRevision`。非零固定分区只有在隔离灰度、给定任务且独立配置 `cyf.team.grey-policy-agent-ids` 精确匹配时才允许现有管理路径。无通配符、无请求参数授权；控制器再核同一目标、JWT 分区、客户端与实际所有者。隔离灰度中，新选入的外部好汉还须在该清单内，保证提供者本人可以关闭接单；未配置时不为非零租户开放管理。清单按 Agent ID 而非用户筛选，不限定组合关系，不要求发单人拥有好汉，不限制自有好汉自用。移出清单或关闭接新单不等于撤回在办授权；解绑则须重新判权。
 
+**本人确认接单条件（仅隔离版）**。团队岗位不是外单开关。平台测试目录 `cyf.team.supply.approvals` 指定当前所有者、绑定、模板、岗位、有效期、价格与费率版本、招募资格和能力期限等；提供者只能同意或撤销，不能指定收款人、改价或自授能力。显示权限与 HTTP 权限分开；只有开发环境显式 `VITE_TEAM_SUPPLY_ENABLED=true` 才显示，服务端要求非生产 grey、双隔离、精确分区、任务和 Agent 名单以及 `cyf.team.supply.enabled=true`。提供者用本人 JWT，不带 `Team-Protocol`、无 query，仍用既有 JSON 信封。
+
+- `GET /agent/{agentId}/team-supply` → `{agentId,items[]}`，`GET …/{approvalId}` 查当前条款。单项含 `agentId,approvalId,approvalDigest,template,slot,feeRevision,grossWen,feeBps,feeWen,netWen,validUntilMs,capabilityUntilMs,canRecruit,qualityScore,queueDepth,revision,accepted,withdrawOnly`，不返回提供者账号或绑定。旧同意与新条款可能同 ID，以摘要区分；已下架的旧同意可仅撤销。金额、时间和版本是十进制字符串，费率为整数基点。
+- `PUT …/{approvalId}` 的 data 严格 `{approvalDigest,expectedRevision,accepted}`，`GET …/{approvalId}/request` 查原；同一 `Idempotency-Key`（16–100 个英数字、下划线或连字符）。回执 `{agentId,approvalId,approvalDigest,revision,accepted}` 只记录当次决定，不能当当前状态。刷新须另读列表。丢响应先查原；404 不等于未提交，条款、绑定与版本一致时才允许用户用原键原载荷续办。
+- 在同一事务锁身份、核绑定、执行声明与资格，登记能力、追加不可变报价及回执。版本按同一分区、Agent、模板、岗位延续，不继承旧所有者的同意。撤销不要求仍能收款，阻断所有旧报价的新签；重开不复活旧预览。撤销不撤已有订单，普通调价不改已冻结报价。替换时按在途分配版本和摘要，只对变化岗重报，未变化岗原报价、金额与收款账户保持一致；变价只能另签，不挪用原预占。
+
+- 灰度关闭 `cyf.team.supply.enabled` 后，供给管理与新单入口均不可用，旧预览不能用来确认；已签订单继续按原授权查询、收尾。单独撤销再开通后，旧预览按键重放与查原均拒绝（409），即使新价格相同。委托招募按锁下当前报价从授权集合内筛选；有人撤销时仍可使用原本允许的同岗人选，不能借此动用未授权替补。
+
 **可执行性**。议事在线不代表可执行。预览与签约均按槽验证当前团队协议、已登记的安装及主机路由、绑定和对应模板执行开关。执行时仍要重验主体、资料、额度、代际及两份租约；候选阶段的就绪判定不是执行许可。隔离适配器只验证已发布的测试能力，不能为没有可信能力发布和计量的真实好汉签发凭证。
 
 **一致性**。方案摘要由服务端对 `{schema,scopeRef,taskVersion,requirementRevision,requirementDigest,plan,bindingSetDigest,policyRevision,mode,authorityDigest}` 规范编码后计算，scopeRef 为受域不透明值，计划不含自身摘要、报价、临时句柄、展示名。报价另绑定该摘要、付款主体、币种、总额、各行分配摘要、有效期和费率版本，避免循环。预览不中止其他端的有效报价；变更需求/目录使旧报价失效；有效期内按所确认的那一份报价成交。集合去重并按稳定键升序（slot、nodeId、生产节点+port、port、字段 ID），时间轴等语义序列不重排；对象键按 UTF-8 字节序，字符串不做 Unicode 归一化，拒绝孤立代理项，除双引号、反斜杠及控制字符不转义，前二者用短转义、控制字符用小写 `\u00xx`，无空白，整数十进制。文件按原始字节。Java、JS 金样逐字节一致才冻结。

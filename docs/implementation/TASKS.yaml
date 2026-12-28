@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T11:04:23+08:00",
+    "updated_at": "2026-12-28T11:31:28+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1148,14 +1148,18 @@ runtime_ledger_json: |
         "next_action": "Isolated contracts and test environment only. g0_joined4 48/48 plus g0_canary 9/9 on API 3e5e9cf13 and Runtime 68e14628. Not production or full acceptance."
       },
       "T22-CORE": {
-        "owner": null,
-        "exact_sha_tree": {
-          "commit_sha": "a577034c0185b1bbe580f3c0b4417d7f08d4f692",
-          "tree_sha": "d928dd4d01e057fefd9ace52104f305f689a35f6"
+        "owner": {
+          "agent": "01a2baad-67f0-7860-96c6-4bb2a5998598",
+          "profile": "developer",
+          "mode": "writer"
         },
-        "current_gate": "awaiting_verification",
+        "exact_sha_tree": {
+          "commit_sha": "1999bf48866cba522821e5fb324bc947118f7343",
+          "tree_sha": "7be8f653dc46b3eb905fc203fec510dd6432d9c9"
+        },
+        "current_gate": "implementing",
         "blocker": null,
-        "next_action": "a577034c0: isolated, pending compilation and JOIN transaction verification."
+        "next_action": "T22-CORE core: implement and verify against team-delivery-v2/implementation.md"
       },
       "T22-BRIDGE": {
         "owner": null,
@@ -1178,48 +1182,48 @@ runtime_ledger_json: |
         "next_action": "Chromium 106 checks + review, evidence/ux/HANDOFF.md"
       },
       "T22-WEB": {
-        "owner": {
-          "agent": "01a2ba98-a862-7013-bd43-0db290208c63",
-          "profile": "developer",
-          "mode": "writer"
-        },
+        "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "0c4184f176096c88907650f5c2b0ac5c692c2307",
-          "tree_sha": "692b65a1007a06bd4981fe270afd9ec69f6230f0"
+          "commit_sha": "bd8c7d41566046fea2bce3e0179d9c2daff95b06",
+          "tree_sha": "93b53618c3a064d7205d88c26ec2df332ee6cc65"
         },
-        "current_gate": "implementing",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "T22-WEB web: implement and verify against team-delivery-v2/implementation.md"
+        "next_action": "7b2965b5 integrated: 266 targeted, npm run build and q-ui8a provider/owner mobile checks passed; no production enablement."
       },
       "T22-MONEY": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "c5bd9af13f5e27620b509eb26861c1bf52652c58",
-          "tree_sha": "c9ee4bdbeb7309709c450703156b130aae542f91"
+          "commit_sha": "47ff328a5bbe7ef55128bcb4229b3d396712945b",
+          "tree_sha": "9661684e4db695f6c1e66e6eb702eb97adb4100c"
         },
         "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "c5bd9af13 offer publication on isolated control records only; queued for JOIN SQL."
+        "next_action": "Current offer selection and frozen preview validation to be probed on private SQL."
       },
       "T22-DISPATCH": {
-        "owner": null,
-        "exact_sha_tree": {
-          "commit_sha": "89e453f0f6d17b878c9ec78a767ff5aa86e10934",
-          "tree_sha": "02581aa81171d05a494d0466f7377aff030f7fd8"
+        "owner": {
+          "agent": "01a2baad-66fd-7410-aa57-b21f14b40341",
+          "profile": "developer",
+          "mode": "writer"
         },
-        "current_gate": "accepted",
+        "exact_sha_tree": {
+          "commit_sha": "1999bf48866cba522821e5fb324bc947118f7343",
+          "tree_sha": "7be8f653dc46b3eb905fc203fec510dd6432d9c9"
+        },
+        "current_gate": "implementing",
         "blocker": null,
-        "next_action": "11/11 targeted javac JUnit dispatch tests passed on cb69c21be; pending integrated scheduling"
+        "next_action": "T22-DISPATCH dispatch: implement and verify against team-delivery-v2/implementation.md"
       },
       "T22-NATIVE": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "69aa7fc979eac7f7e36435cca19726a0b29681ab",
-          "tree_sha": "d176615e8879b61ac2e80fbe2e1dd47b9df02794"
+          "commit_sha": "655d59287cc4f089121897b19a2910a1cda14c63",
+          "tree_sha": "71f3b707e8b011677c8acd31a02116d95a926842"
         },
-        "current_gate": "accepted",
+        "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "69aa7fc97 private SQL + HTTP q-channel2 incl. same proof reconnect, signed template selection and close race; integrated Gradle pending"
+        "next_action": "Confirm no grey discovery under stop-supply while existing tasks continue."
       },
       "T22-CHAT": {
         "owner": null,
@@ -1244,22 +1248,26 @@ runtime_ledger_json: |
       "T22-SWAP": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "cad2c59fcaa869caa12cd922cc08d2c51b0dde4e",
-          "tree_sha": "8ec0656503f1734d74b23a02b1c55981a4f4a87d"
+          "commit_sha": "6a06f22dc301385b0e591b394b1f09e734d238ec",
+          "tree_sha": "79bf0aacf21416bf088459619a0cdcb2d1257015"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "q-swap-sql2 7 tests incl SQL confirmation replay, automatic routing grey pending"
+        "next_action": "86671aa59 integrated: q-frozen02 5/5 includes signed lead withdrawal and replacement while unchanged slots retain frozen quote."
       },
       "T22-JOIN": {
-        "owner": null,
-        "exact_sha_tree": {
-          "commit_sha": "2f8313bcb3c11acfdf6cf232dcbed4659ad817b8",
-          "tree_sha": "02b88d1e4583ad6bc6d89b26e9f9c04e9152e66e"
+        "owner": {
+          "agent": "team22-coordinator",
+          "profile": "main_orchestrator",
+          "mode": "writer"
         },
-        "current_gate": "awaiting_verification",
+        "exact_sha_tree": {
+          "commit_sha": "1999bf48866cba522821e5fb324bc947118f7343",
+          "tree_sha": "7be8f653dc46b3eb905fc203fec510dd6432d9c9"
+        },
+        "current_gate": "implementing",
         "blocker": null,
-        "next_action": "Private browser and race probes passed on 2f8313bcb. Gradle access_routes hit 600 s (no pass); split and rerun on supply integration."
+        "next_action": "T22-JOIN join: implement and verify against team-delivery-v2/implementation.md"
       },
       "T22-GREY": {
         "owner": null,

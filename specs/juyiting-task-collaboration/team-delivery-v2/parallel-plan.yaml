@@ -83,7 +83,7 @@ jobs:
     start: 16
     units: 3
     needs: [WEB, BRIDGE, NATIVE, CHAT, CLOSE, SWAP]
-    owns: ['$tests/integration', '$svc/api/AgentController.java', '$svc/api/AgentExternalServicePolicyController.java', api/agent/jia-agent-service/build.gradle,
+    owns: ['$tests/integration', '$svc/api/TeamSupplyController.java', '$svc/api/AgentController.java', '$svc/api/AgentExternalServicePolicyController.java', api/agent/jia-agent-service/build.gradle,
            api/agent/jia-agent-service/src/test/resources/team-delivery-canary.properties,
            api/common/jia-common-service/src/main/java/cn/jia/core/config/CorsConfig.java,
            api/common/jia-common-service/src/test/java/cn/jia/core/config/CorsConfigTest.java,
