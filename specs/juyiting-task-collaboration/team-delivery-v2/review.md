@@ -88,3 +88,13 @@ V2.1 另行独立只读评审 `01a2b81d-6d36-7e11-b2f2-f735e5602ab2`（已核实
 - 已核 `gpt-6.3-astra` High：`01a2bbcc-6a4c-75a1-b3e7-ed011d96a720`、`01a2bbd9-33c2-7451-baa9-379f8b97ea1a` 分别准备合成供给及 Runtime 夹具；`01a2bbd3-6e34-78e0-aadc-8d7e711dd7d2` 只读分析运行时链路。均不计独立批准。
 - 原包探针 `grey19a–c` 依次暴露注册消息缺显式协议版本、状态通知早于注册回执、回执后仍收到协议错误。补齐临时库三张空的托管定价表后 D/E 才通过，未更改应用。实际收到状态和能力索引；按请求关联、绑定身份、会话代际及原生观察器判断注册，协议错误仍判失败。索引可有广播和直接响应两条，不按恰好一条计数。
 - 独立只读 Astra High `01a2bbea-3764-7740-8a54-fbae87757bb0` 区分了团队模板声明、讨论就绪和任务签约。其输入不含 Node 探针；主控复核 `TeamNativeService.verifiedRoute` 和 `TeamCandidates.pool`，并在 E 中比较声明前后及会话轮换。没有模板声明时不应确认，确认后也不能直接推断可接单。结果见[交付核验](verification.md)。
+
+### 发单侧：预览回执不代表成交
+
+- 已核 Astra High `01a2bbf2-3e7b-7482-95fb-cc1f714a8369` 提供临时目录和任务工装；只含合成元数据，不能据此验证读取原件。主控在原包开启本地调度，核对模板、任务版本、拒绝回执、冲突和跨账号读取。
+- 独立只读 Astra High `01a2bc01-4cb0-7420-90be-807fef76546f` 指出：`COMMITTED` 只表示预览操作有回执；`available=false` 时 Web 未误签，但手选和推荐同时失败仍引导用户手选，且候选控件不标普通不可用。需要给出刷新和返回，保留有效选择，不能按普通候选状态猜团队资格，也不能把无占款提示套用到签后操作。
+- 原包验证 A–E 不计通过：初次就绪 503、隐藏健康分项、后台投影缺列及仅记录异常类名的 SQL 告警分别暴露了观测或临时库缺口。E 将最后的异常定位到 `MpInfoServiceImpl` 预热与 `BoundedAuditDispatcher` 写入。补临时库应复用空的 `wx_mp_info` 和 `core_log`，而非关闭审计、停掉调度或忽略告警。
+- P05 原型写者 Astra High `01a2bc07-c92b-7fb0-b29b-8e22d3920352`，`cd9e62aa` 修改唯一原型 `web/prototypes/juyiting/team-delivery.js` 和 `specs/prototype-spec.md`。先核对回环服务 200 与源字节，再用 Chromium 在 1440×900、390×844、320×560、844×390 各走推荐拒绝、手选拒绝、显式改选后再预览、持续拒绝四条路径。16 条均通过；刷新不代签、原组合重试不改人、可返回，页面与主体无横向溢出。`ux21b.log` SHA-256 `39a8643d92023501af949351b7be8f192a6b2b6e93e6561d365e8676db37fa4a`，`ux21b/320-denied-1.png` 为手选拒绝。首次浏览器配置误拦回环，A 不计入。浏览器自动检查不是用户试验。
+- Web 写者 Astra High `01a2bc0e-820a-7dd1-afbf-a75f59604674`，`f124bd15`；独立只读 Astra High `01a2bc40-dfc5-79a3-a85d-da139d0ebd97` 对五个文件差量给出 ACCEPT。主控在写者提交上实跑 `unit21a.log` 71/71。`HallTeamOrder.vue` 只从本次明确的拒绝回执得出无占款结论；`HallTeamDelivery.vue` 复用原刷新和返回；`useHallTeamDelivery.js` 区分整链重置与翻页，刷新即撤下旧方案。共享错误提示不对签后资金状态作判断。独立评审没有运行测试，也不代表发布审核。
+- 原包 F 加入小写 `core_log` 后预热告警消失，审计仍失败。`base/jia-base-core` 的 `LogEntity` 声明 `CORE_LOG`，与 `base/jia-base-mapper` 和 `starter` 的测试建表脚本大小写不同。G 使用大写空表后未再出现同类审计告警，但跨整点触发 `JdbcMemoryJobRunStore.start`，临时库缺 `chat_memory_job_run`，仍不计通过。单靠健康 200 不能排除后台错表。各批只调整一次性环境，不更改包或共享数据库，正式环境仍须实查表名和审计写入。
+- `grey20h` 补齐消息、会话与调度记录，测试环境每 20 秒触发一次，健康稳定后至少观察 65 秒。第 882 行未发现成功扫描，异常链为 `MemoryJobHandler.execute → LongTermMemoryServiceImpl → memoryRepositoryImpl → NoSuchBeanDefinitionException`。灰度禁用 embedding 时空队列也解析了仓库。不能靠启用模型、关任务或跳过空扫描断言解决。独立设计核查 Astra High `01a2bc47-1aca-7402-aa3b-c6b2a1fed470` 后，选择显式按需解析，避免仅延迟代理导致先摘要、后发现依赖缺失。

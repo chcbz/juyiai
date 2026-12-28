@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T17:36:30+08:00",
+    "updated_at": "2026-12-28T18:55:03+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1170,22 +1170,26 @@ runtime_ledger_json: |
       "T22-UX": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "95ae79767b45a2d43a938aac0394c8b90dcf98da",
-          "tree_sha": "636b5e25f749e7b3a05ac8c24c3b49de1702db20"
+          "commit_sha": "cd9e62aa63247a2543e578b00a30ea6af4a96c02",
+          "tree_sha": "a6b33fd4998d3e0e277c79320d6cc6dc2c6a2a02"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "Chromium 106 checks + review, evidence/ux/HANDOFF.md"
+        "next_action": "P05 rejection, retain after refresh, explicit edits and persistent refusal: 4 Chromium sizes 16 paths; ux21b."
       },
       "T22-WEB": {
-        "owner": null,
-        "exact_sha_tree": {
-          "commit_sha": "ece92b14eb807643fefc71536b295ced30cdfdb7",
-          "tree_sha": "8e89852f677717e41103dd2df076758c6dd437ab"
+        "owner": {
+          "agent": "team22-coordinator",
+          "profile": "main_orchestrator",
+          "mode": "verifier"
         },
-        "current_gate": "accepted",
+        "exact_sha_tree": {
+          "commit_sha": "f124bd15ede78c8a0be980bfa9bef39508650970",
+          "tree_sha": "287e2e534cf6d1669ad952787fbbcebf57945e40"
+        },
+        "current_gate": "verifying",
         "blocker": null,
-        "next_action": "ef89aba8 与 ece92b14 同树；529+76 定向通过、构建及 ui16a 双人组件/三人打包页、五份原文和终态复核通过。仅隔离，非真实登录。"
+        "next_action": "Unit 71 passed on f124bd15; browser/build and independent review pending."
       },
       "T22-MONEY": {
         "owner": null,
@@ -1218,14 +1222,18 @@ runtime_ledger_json: |
         "next_action": "隔离工作包 9008ee9ca：原生租约、挂载、消费和封存、常驻恢复、暂停；无真实模型。"
       },
       "T22-CHAT": {
-        "owner": null,
-        "exact_sha_tree": {
-          "commit_sha": "aa6c206b2a86fbc27a14577dd281a11513933a1a",
-          "tree_sha": "2520ac785bb148f3385921bda63492cc2c83cb30"
+        "owner": {
+          "agent": "01a2bc49-8511-7890-b1e0-0d872fb4101e",
+          "profile": "developer",
+          "mode": "writer"
         },
-        "current_gate": "accepted",
+        "exact_sha_tree": {
+          "commit_sha": "71b67a9d5a8fab0f8573d53303b767cf443558a4",
+          "tree_sha": "2b7a0ea5570f6e79bf2c1cda8453f6928f48b2e0"
+        },
+        "current_gate": "implementing",
         "blocker": null,
-        "next_action": "仅隔离 G1 契约迁移：独立复核后 71b67a9d5 联合回归 83 含 JWT 4、聊天 Wire 和服务、局部返工。"
+        "next_action": "T22-CHAT chat: implement and verify against team-delivery-v2/implementation.md"
       },
       "T22-CLOSE": {
         "owner": null,
@@ -1248,18 +1256,14 @@ runtime_ledger_json: |
         "next_action": "86671aa59 integrated: q-frozen02 5/5 includes signed lead withdrawal and replacement while unchanged slots retain frozen quote."
       },
       "T22-JOIN": {
-        "owner": {
-          "agent": "team22-coordinator",
-          "profile": "main_orchestrator",
-          "mode": "verifier"
-        },
+        "owner": null,
         "exact_sha_tree": {
           "commit_sha": "71b67a9d5a8fab0f8573d53303b767cf443558a4",
           "tree_sha": "2b7a0ea5570f6e79bf2c1cda8453f6928f48b2e0"
         },
-        "current_gate": "verifying",
+        "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "Original jar: dual scoped WS registrations, session change, offer/withdrawal and replay verified in grey19d/e. Isolated preview and scheduler under test; no orders, trusted execution or release."
+        "next_action": "P05 and isolated scheduler checks still required. No release."
       },
       "T22-GREY": {
         "owner": null,
