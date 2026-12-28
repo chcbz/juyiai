@@ -50,6 +50,8 @@
 
 `team-2` 是新提议的外层用户协议，`plan-1` 图及原生 v6 不变。未协商到新协议不能签新团队，原单人及历史已签单沿原版读取。直接预览 `mode=MANUAL|RECOMMENDED`；手选必须在 preferences 指定完整槽位。`replacementPolicy={enabled,lockedSlots[],alternates[],maxChanges,expiresAtMs}`；alternates 为 `{slot,agentId}` 集合，未启用时名单为空、次数为 0；次数与人数用安全小整数。服务端按冻结身份、输出及材料转交关系重建读域，预览回显替补名单、材料与授权上限，禁止浏览器上送身份、费率或付款主体。`authorityDigest` 覆盖此次锁人、替补、候选绑定、读域及招募授权（无委托时取空授权），在确认时由 planDigest 绑定，修改必须重新预览。
 
+**委托与推荐解耦（隔离 Web）**。用户选定主责、各协办可选名单、替补、预算与截止时间后，页面从获准名单中为每个岗位选一个不同且非替补的好汉，以 `MANUAL` 预览核实费率。此调用会保存预览及操作记录，不是纯查询；不调用确认、不绑定实际阵容、不派单、不预占。费率版本须与 `options` 和授权预览相同，缺价、失效或不一致时停止。`mandate-previews` 仍传完整授权名单与替补策略，返回名单与二者合并的集合逐岗比对，不允许缺失、重复、扩员。用户另行确认的仅为该范围的一次授权。`ACTIVE` 回执不证明此刻尚未签约，按最新快照显示预占及撤回操作。
+
 `pricing={feeRevision,feeBps,totalFeeWen,lines[]}`，每行 `{slot,agentId,offerId,grossWen,feeWen,netWen}`，按 slot 排序。feeBps 为整数；金额为文字符串，总价取外层 totalWen。新旧分配版、原预占和实际受益账户映射仅服务端写入。验收上下文团队扩展绑定 `planId,assignmentRevision,allocationRevision,allocationDigest` 至对应 deliveryRef，旧上下文与旧版请求都不能验收新批次。
 
 | 路径（相对事项） | 输入 | 输出及边界 |
