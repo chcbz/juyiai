@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T16:55:07+08:00",
+    "updated_at": "2026-12-28T17:36:30+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1259,7 +1259,7 @@ runtime_ledger_json: |
         },
         "current_gate": "verifying",
         "blocker": null,
-        "next_action": "原包隔离三账号登录、候选增减、条款和拒绝通过；同版浏览器合成双人/三人通过。下一步注册双通道与同意/撤销；不等于建单、真实网关及收付验证。"
+        "next_action": "Original jar: dual scoped WS registrations, session change, offer/withdrawal and replay verified in grey19d/e. Isolated preview and scheduler under test; no orders, trusted execution or release."
       },
       "T22-GREY": {
         "owner": null,
