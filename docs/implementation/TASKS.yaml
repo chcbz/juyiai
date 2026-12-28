@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T13:32:16+08:00",
+    "updated_at": "2026-12-28T15:54:32+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1180,12 +1180,12 @@ runtime_ledger_json: |
       "T22-WEB": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "3b81126ca5607d8a255d30e47fd919bdec57c230",
-          "tree_sha": "6982a93ef1496ca0d4f1cdf5a737439bb749c296"
+          "commit_sha": "ece92b14eb807643fefc71536b295ced30cdfdb7",
+          "tree_sha": "8e89852f677717e41103dd2df076758c6dd437ab"
         },
-        "current_gate": "awaiting_verification",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "3b81126c 避免同一任务版本变更误关分工窗；待完整定向运行、浏览器实测"
+        "next_action": "ef89aba8 与 ece92b14 同树；529+76 定向通过、构建及 ui16a 双人组件/三人打包页、五份原文和终态复核通过。仅隔离，非真实登录。"
       },
       "T22-MONEY": {
         "owner": null,
@@ -1259,7 +1259,7 @@ runtime_ledger_json: |
         },
         "current_gate": "verifying",
         "blocker": null,
-        "next_action": "Verify supply_resultsB on exact integration commit: isolated providers, durable scheduling, no shared endpoints."
+        "next_action": "9008ee9ca：225 项定向及 ui16a 隔离通过；真实供给、模型网关与计量、非测试账务和完整验收矩阵仍缺。不得视为正式灰度。"
       },
       "T22-GREY": {
         "owner": null,
