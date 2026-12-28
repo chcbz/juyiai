@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T00:01:36+08:00",
+    "updated_at": "2026-12-28T10:04:49+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1138,140 +1138,124 @@ runtime_ledger_json: |
         "next_action": "Runtime 1.3.155 development, build and synthetic HTTPS checks complete. NOT installed; release and paid validation separate."
       },
       "T22-G0": {
-        "owner": {
-          "agent": "team22-coordinator",
-          "profile": "main_orchestrator",
-          "mode": "verifier"
-        },
+        "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "8d7e4916f21ed2b756af11258ff60b43d71c6ac4",
-          "tree_sha": "fe5b78ea78a1bb56232f884ce705e3180b0d9b42"
+          "commit_sha": "3e5e9cf13edd3e6b448bc9d9db1aaabc840a90bb",
+          "tree_sha": "136d09b20a2e00d791be18535912177414067c7a"
         },
-        "current_gate": "verifying",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "Verify frozen port compilation and isolated fixture readiness, no product edits"
+        "next_action": "Isolated contracts and test environment only. g0_joined4 48/48 plus g0_canary 9/9 on API 3e5e9cf13 and Runtime 68e14628. Not production or full acceptance."
       },
       "T22-CORE": {
-        "owner": {
-          "agent": "01a2b83b-dee7-79b2-845f-ab45edd032d2",
-          "profile": "developer",
-          "mode": "writer"
-        },
+        "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "8d7e4916f21ed2b756af11258ff60b43d71c6ac4",
-          "tree_sha": "fe5b78ea78a1bb56232f884ce705e3180b0d9b42"
+          "commit_sha": "66031bb48c8e42fe6fe981b6253517143173412c",
+          "tree_sha": "a328b956b7f67e27ab7b164b296690e17901a205"
         },
-        "current_gate": "implementing",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "T22-CORE core: implement and verify against team-delivery-v2/implementation.md"
+        "next_action": "Compiled; G0 29/29 incl. 22 CORE and 7 storage/legacy; ledger probe only. Full integration pending."
       },
       "T22-BRIDGE": {
-        "owner": {
-          "agent": "01a2b83b-df84-74b2-a65c-3d59134e724b",
-          "profile": "developer",
-          "mode": "writer"
-        },
+        "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "a73d047a028c4f8da561d33257d347b3c5a99a47",
-          "tree_sha": "fde8da939d0a138fe6efa90597a73343613eba8b"
+          "commit_sha": "8efb243f8f4e0c499e1228b70ef310e683e7f984",
+          "tree_sha": "7bdf9f56593be09c92959e0a5f8359d3f57fd8db"
         },
-        "current_gate": "implementing",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "T22-BRIDGE bridge: implement and verify against team-delivery-v2/implementation.md"
+        "next_action": "127 checks passed incl. transport + packaging; isolated end to end pending"
       },
       "T22-UX": {
-        "owner": {
-          "agent": "01a2b83b-e044-7033-8dd6-aeed744829f3",
-          "profile": "ux_designer",
-          "mode": "writer"
-        },
+        "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "2a0f571d9e013b53f11a88a798f334689835cfee",
-          "tree_sha": "4f8c5ad2d2de3b96c4a3c347233f094e1b35194d"
+          "commit_sha": "95ae79767b45a2d43a938aac0394c8b90dcf98da",
+          "tree_sha": "636b5e25f749e7b3a05ac8c24c3b49de1702db20"
         },
-        "current_gate": "implementing",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "T22-UX ux: implement and verify against team-delivery-v2/implementation.md"
+        "next_action": "Chromium 106 checks + review, evidence/ux/HANDOFF.md"
       },
       "T22-WEB": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": null,
-          "tree_sha": null
+          "commit_sha": "9ca40fa8e428a1029966278b75cc82322ee57101",
+          "tree_sha": "80f8931f5266be9bdd30345cea27cac9e7b26d01"
         },
-        "current_gate": "blocked_dependency",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "team-delivery-v2/parallel-plan.yaml T22-WEB needs UX; isolated synthetic only"
+        "next_action": "npm run build 100s and 226 checks. JWT+MySQL UI smoke and linked stream pending."
       },
       "T22-MONEY": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": null,
-          "tree_sha": null
+          "commit_sha": "0184d54b8cb2e22b4010e4a7c6b4d9312439a6f3",
+          "tree_sha": "8e09a3297ac477236450bf5f88d2bebe10178415"
         },
-        "current_gate": "ready",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "team-delivery-v2/parallel-plan.yaml T22-MONEY needs ; isolated synthetic only"
+        "next_action": "Quick JUnit 9/9 incl. owned MySQL. Files matched pinned snapshot. Full Gradle and combined close pending."
       },
       "T22-DISPATCH": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": null,
-          "tree_sha": null
+          "commit_sha": "89e453f0f6d17b878c9ec78a767ff5aa86e10934",
+          "tree_sha": "02581aa81171d05a494d0466f7377aff030f7fd8"
         },
-        "current_gate": "blocked_dependency",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "team-delivery-v2/parallel-plan.yaml T22-DISPATCH needs CORE; isolated synthetic only"
+        "next_action": "11/11 targeted javac JUnit dispatch tests passed on cb69c21be; pending integrated scheduling"
       },
       "T22-NATIVE": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": null,
-          "tree_sha": null
+          "commit_sha": "f53ac9e048c69082b1f0d4065157c768cefa335a",
+          "tree_sha": "a76debdb83b2b4a257c0d07dc0797f2bc5a29290"
         },
-        "current_gate": "blocked_dependency",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "team-delivery-v2/parallel-plan.yaml T22-NATIVE needs CORE,MONEY,BRIDGE; isolated synthetic only"
+        "next_action": "4 targeted JUnit tests passed per q-native-final (isolated MySQL attempt); cross-module verification pending"
       },
       "T22-CHAT": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": null,
-          "tree_sha": null
+          "commit_sha": "ad65c779df838a155021c1fe0170a9a5a5de3438",
+          "tree_sha": "d264e5553cb5ffff49160147412f576cbab0ce5c"
         },
-        "current_gate": "blocked_dependency",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "team-delivery-v2/parallel-plan.yaml T22-CHAT needs CORE; isolated synthetic only"
+        "next_action": "q-linked1 includes team chat service, wire and isolated SQL; no full grey claim"
       },
       "T22-CLOSE": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": null,
-          "tree_sha": null
+          "commit_sha": "c7c7ad60c50446c860ba3584c3fabccff061e922",
+          "tree_sha": "57b6decd34dba8b435714fdad31a753af727ee4e"
         },
-        "current_gate": "blocked_dependency",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "team-delivery-v2/parallel-plan.yaml T22-CLOSE needs DISPATCH,MONEY; isolated synthetic only"
+        "next_action": "q-linked1 CloseProofTest; actual acceptance chain pending"
       },
       "T22-SWAP": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": null,
-          "tree_sha": null
+          "commit_sha": "cad2c59fcaa869caa12cd922cc08d2c51b0dde4e",
+          "tree_sha": "8ec0656503f1734d74b23a02b1c55981a4f4a87d"
         },
-        "current_gate": "blocked_dependency",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "team-delivery-v2/parallel-plan.yaml T22-SWAP needs CORE,MONEY; isolated synthetic only"
+        "next_action": "q-swap-sql2 7 tests incl SQL confirmation replay, automatic routing grey pending"
       },
       "T22-JOIN": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": null,
-          "tree_sha": null
+          "commit_sha": "3e5e9cf13edd3e6b448bc9d9db1aaabc840a90bb",
+          "tree_sha": "136d09b20a2e00d791be18535912177414067c7a"
         },
-        "current_gate": "blocked_dependency",
+        "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "team-delivery-v2/parallel-plan.yaml T22-JOIN needs WEB,BRIDGE,NATIVE,CHAT,CLOSE,SWAP; isolated synthetic only"
+        "next_action": "Verified isolated candidate only: API 80 unique tests incl 9 canary, Web 252 + build, Runtime 121, Chromium 390px. Verify real providers, restart/ACL/ledger matrix before closing JOIN. No live rollout."
       },
       "T22-GREY": {
         "owner": null,

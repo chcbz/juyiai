@@ -2,7 +2,7 @@
 
 **日期** 2026-12-27　**状态** 已在隔离分支实现并进行定向验证，未放量。范围、实测与阻断见[交付核验](verification.md)。归属 `juyiting-task-collaboration`。本目录独立可读，取代同一功能 V1 草案的固定双人字段、轮询和串行实施顺序；不改任何已发布单人协议。V1 仅作历史对照。`V2.2` 指设计稿次，不是现有点将 v2，也不是一次生产协议升级。
 
-[组队、替换与分账](team-policy.md) · [核查依据](audit.md) · [工程详设](design.md) · [接口与事件](contract.md) · [并行实施计划](tasks.md) · [验收与放量](acceptance.md) · [评审和证据](review.md)
+[商业化与入口优先级](commercial-readiness.md) · [组队、替换与分账](team-policy.md) · [核查依据](audit.md) · [工程详设](design.md) · [接口与事件](contract.md) · [并行实施计划](tasks.md) · [验收与放量](acceptance.md) · [评审和证据](review.md)
 
 ## 1. 产品决定
 
