@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T15:54:32+08:00",
+    "updated_at": "2026-12-28T16:55:07+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1150,12 +1150,12 @@ runtime_ledger_json: |
       "T22-CORE": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "8c6503a042e0015fe7bbfa53e8990cd636975b1d",
-          "tree_sha": "01555d21582de7cb645ab3cbc31727b01ef0eddf"
+          "commit_sha": "7a77e04f74fffbb88706f25e85652f32ac2c9ce6",
+          "tree_sha": "25a58c8a9626f38c7264c24890671c0cccc21919"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "隔离工作包 9008ee9ca：核心/供给 29、合同和 HTTP、资格与五种归属；正式证据 api-junit-supply.json。不放量。"
+        "next_action": "仅隔离 G1 差量：71b67a9d5 分层、原包、合同解析与 83 项联合回归核实；formal17.json。"
       },
       "T22-BRIDGE": {
         "owner": null,
@@ -1200,12 +1200,12 @@ runtime_ledger_json: |
       "T22-DISPATCH": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "bd9b90fcece38a3d375a006c05db1a7115467d24",
-          "tree_sha": "ca81415309ae54ebe7345c9931ef8be34668cc35"
+          "commit_sha": "74b9afeaea22f0cf008ffee7ca63335b10bf0e1d",
+          "tree_sha": "1bf858e1db683000238bf601992a38b5a998f417"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "隔离工作包 9008ee9ca：scheduler 57、常驻 3、图与队列、同键换租；非机器断电演练。"
+        "next_action": "仅隔离 G1 具名引用：分层通过，联合 83 项含调度 16、短授权和同码普通退避对照。"
       },
       "T22-NATIVE": {
         "owner": null,
@@ -1220,12 +1220,12 @@ runtime_ledger_json: |
       "T22-CHAT": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "ad65c779df838a155021c1fe0170a9a5a5de3438",
-          "tree_sha": "d264e5553cb5ffff49160147412f576cbab0ce5c"
+          "commit_sha": "aa6c206b2a86fbc27a14577dd281a11513933a1a",
+          "tree_sha": "2520ac785bb148f3385921bda63492cc2c83cb30"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "q-linked1 includes team chat service, wire and isolated SQL; no full grey claim"
+        "next_action": "仅隔离 G1 契约迁移：独立复核后 71b67a9d5 联合回归 83 含 JWT 4、聊天 Wire 和服务、局部返工。"
       },
       "T22-CLOSE": {
         "owner": null,
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "verifier"
         },
         "exact_sha_tree": {
-          "commit_sha": "9008ee9ca4196b24456fc0d6ef2be00bdedf74ef",
-          "tree_sha": "813744a5d84452bcc7cefffa06d27227e7242e78"
+          "commit_sha": "71b67a9d5a8fab0f8573d53303b767cf443558a4",
+          "tree_sha": "2b7a0ea5570f6e79bf2c1cda8453f6928f48b2e0"
         },
         "current_gate": "verifying",
         "blocker": null,
-        "next_action": "9008ee9ca：225 项定向及 ui16a 隔离通过；真实供给、模型网关与计量、非测试账务和完整验收矩阵仍缺。不得视为正式灰度。"
+        "next_action": "原包隔离三账号登录、候选增减、条款和拒绝通过；同版浏览器合成双人/三人通过。下一步注册双通道与同意/撤销；不等于建单、真实网关及收付验证。"
       },
       "T22-GREY": {
         "owner": null,
