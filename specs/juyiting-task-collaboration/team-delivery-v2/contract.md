@@ -82,6 +82,12 @@
 
 **证据文件**：`{admissionId,bindingDigest,inputDigest,usedRefs[],decisionDigest,outputs[],fieldMap[]}`；每个输出 `{port,outputId,sha256,byteLength}`，集合与本次 outputPorts 相同；逐版对齐输入清单，最终必须覆盖全部上游。无获准投影取规范空数组摘要。`fieldMap` 每条 `{fieldId,sourceRefIds[],decision:KEEP/REPLACE/OMIT,reason}`；不得缺关键事实的去向。每件及证据各 ≤32768 字节，UTF-8。通知事实卡每份至多 32 条 `{fieldId,value,kind:BASE/CONFIRMED/ADDITION/TENTATIVE,refId,startByte,endByte}`，值至多 256 码点，偏移为可解码的半开字节区间。推广稿正文及分镜按端口验；分镜为 `{startMs,endMs,visual,caption}` 序列，整数毫秒从 0 连续正长至 30000。正文与依据分开存；禁止在事件或日志中转发内容。
 
+### 2.1 隔离执行的恢复与计量边界
+
+- **接新单与处理存量分开**。已注册 Cron 不等于可派单。新签要求当前分区的共享队列处于本进程持有期，同一 client 的 `agent.team-dispatch` 在本持有期内最近 30 秒确实完成并提交过共享工作，并有有效集群游标。备用节点、定向队列、其他客户端和其他处理器不能替代。`cyf.team.recovery-cron` 默认 `0/2 * * * * *`，只支持秒位 `*`、`0/N` 或 `*/N`（N=1–5）且其余五位均为 `*`。可写事务对该游标做共享锁当前读，直到提交才放行取消；只读探测不持此锁。冷启动先处理存量，首个已提交轮次后才可处理招募。临时失联按剩余期限的一半退避，限定 1–30 秒且不晚于过期时间；不换授权、价格、名单或幂等键。
+- **恢复不等于重放**。租约被重新领取后，旧令牌不得续约、确认或重排。封存在两条截止前且证据仍有效的结果，恢复时即使已过期也只能按原执行补采纳，不得据此重新获取执行权限。停新、停派都不能关闭存量恢复所需的 `cyf.team.recovery-enabled`。
+- **封存不是计量回单**。隔离 Spring 默认使用零成本模拟；测试可在服务端选择需要内部回单的模式，预留时同事务在 `economy_team_meter_required` 冻结，重试或重启不切换。重放 `economy-team-v2.sql` 只为匹配完整业务域、已有合法回单并已按同一正数结清的旧记录补标记，不能把旧的未知成本或模拟执行推断为真实计量。未消费且可证实时撤销；已消费未知仍保留原 UTC 日预留。`staged()` 不给需回单的执行结零，先到的回单也不阻塞合法封存。`TeamMeterReconciliation` 仅为内部事务接口，不接受浏览器或 Runtime 报价。按任务和执行归属、唯一调用、凭据摘要及正数实耗核销，完全相同可重查；冲突拒绝，超额熔断。迟到回单不得复活任务或修改用户文与岗位收益。测试摘要不构成可信来源，未接入真实计量方，不允许付费执行。
+
 ## 3. 状态刷新
 
 首取、重入、恢复联网、操作结果不明、断档或结构不识别时查询权威快照；利用现有 `GET /agent/tasks/{taskId}/events` 和 Last-Event-ID 传授权变更提示，不向旧严格 reducer 注入新枚举。若新增协商投影，只发 `{eventId,eventVersion,taskId,planId,generation,kind,occurredAtMs}`，可附 `nodeId,reasonCode`；kind 为 CONFIRMED、READY、STARTED、ADOPTED、QUESTION、ANSWERED、CONTROL、BLOCKED、REBASED、REPLACED、SUBMITTED、CLOSED。订阅游标与投影版本分开；先建流缓存再读快照，丢旧版、越代重取、合并刷新。断流退避重连并标示陈旧，允许手动刷新，不固定间隔扫全量。切身份销毁订阅和缓存。任务恢复独立于客户端。

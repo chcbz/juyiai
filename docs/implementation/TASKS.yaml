@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T11:31:28+08:00",
+    "updated_at": "2026-12-28T12:20:10+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1148,18 +1148,14 @@ runtime_ledger_json: |
         "next_action": "Isolated contracts and test environment only. g0_joined4 48/48 plus g0_canary 9/9 on API 3e5e9cf13 and Runtime 68e14628. Not production or full acceptance."
       },
       "T22-CORE": {
-        "owner": {
-          "agent": "01a2baad-67f0-7860-96c6-4bb2a5998598",
-          "profile": "developer",
-          "mode": "writer"
-        },
+        "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "1999bf48866cba522821e5fb324bc947118f7343",
-          "tree_sha": "7be8f653dc46b3eb905fc203fec510dd6432d9c9"
+          "commit_sha": "8c6503a042e0015fe7bbfa53e8990cd636975b1d",
+          "tree_sha": "01555d21582de7cb645ab3cbc31727b01ef0eddf"
         },
-        "current_gate": "implementing",
+        "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "T22-CORE core: implement and verify against team-delivery-v2/implementation.md"
+        "next_action": "Verify readiness loss mid-scan, bounded recheck and no charge."
       },
       "T22-BRIDGE": {
         "owner": null,
@@ -1184,46 +1180,42 @@ runtime_ledger_json: |
       "T22-WEB": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "bd8c7d41566046fea2bce3e0179d9c2daff95b06",
-          "tree_sha": "93b53618c3a064d7205d88c26ec2df332ee6cc65"
+          "commit_sha": "68b00da34a5ff4c9665273b66dfae9590d0c6ff0",
+          "tree_sha": "f251dce32419cf5361b03961f93f25d8b6362e86"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "7b2965b5 integrated: 266 targeted, npm run build and q-ui8a provider/owner mobile checks passed; no production enablement."
+        "next_action": "68b00da3: isolated Web 481 and intake 76 passed, production build and 390px fixture passed. Whole-site login remains unverified."
       },
       "T22-MONEY": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "47ff328a5bbe7ef55128bcb4229b3d396712945b",
-          "tree_sha": "9661684e4db695f6c1e66e6eb702eb97adb4100c"
+          "commit_sha": "6b1d76610d2cb6ad2d5eceab47f6330477d4196d",
+          "tree_sha": "77fd9ef99694b207732ded1255262ad6e77f5896"
         },
         "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "Current offer selection and frozen preview validation to be probed on private SQL."
+        "next_action": "Reapply pre-marker schema, verify trusted replay and ignore unmatched history."
       },
       "T22-DISPATCH": {
-        "owner": {
-          "agent": "01a2baad-66fd-7410-aa57-b21f14b40341",
-          "profile": "developer",
-          "mode": "writer"
-        },
+        "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "1999bf48866cba522821e5fb324bc947118f7343",
-          "tree_sha": "7be8f653dc46b3eb905fc203fec510dd6432d9c9"
+          "commit_sha": "bd9b90fcece38a3d375a006c05db1a7115467d24",
+          "tree_sha": "ca81415309ae54ebe7345c9931ef8be34668cc35"
         },
-        "current_gate": "implementing",
+        "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "T22-DISPATCH dispatch: implement and verify against team-delivery-v2/implementation.md"
+        "next_action": "Verify cron bounds and database shared lock against concurrent cancellation."
       },
       "T22-NATIVE": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "655d59287cc4f089121897b19a2910a1cda14c63",
-          "tree_sha": "71f3b707e8b011677c8acd31a02116d95a926842"
+          "commit_sha": "06f318f14510dbce601f1c2932cf3de47ac234ff",
+          "tree_sha": "abde73333d1fc5726f904558d7e4b307516a3475"
         },
         "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "Confirm no grey discovery under stop-supply while existing tasks continue."
+        "next_action": "Recheck real inbox fixture default closure, opt-in and sealed usage."
       },
       "T22-CHAT": {
         "owner": null,
@@ -1256,18 +1248,14 @@ runtime_ledger_json: |
         "next_action": "86671aa59 integrated: q-frozen02 5/5 includes signed lead withdrawal and replacement while unchanged slots retain frozen quote."
       },
       "T22-JOIN": {
-        "owner": {
-          "agent": "team22-coordinator",
-          "profile": "main_orchestrator",
-          "mode": "writer"
-        },
+        "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "1999bf48866cba522821e5fb324bc947118f7343",
-          "tree_sha": "7be8f653dc46b3eb905fc203fec510dd6432d9c9"
+          "commit_sha": "8ac9b25e22d3bc6e368c6335fa7d301a3e5df79a",
+          "tree_sha": "9fd062e0082b0bfcd168e4980bd3047188a2ebba"
         },
-        "current_gate": "implementing",
+        "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "T22-JOIN join: implement and verify against team-delivery-v2/implementation.md"
+        "next_action": "Pause new leases and finish already consumed FINAL without a second reservation."
       },
       "T22-GREY": {
         "owner": null,

@@ -30,6 +30,23 @@
 - `q-gates01.log` 9/9：6 项核心风险与 3 项隔离 HTTP 场景。停供给时预览和新签 503、旧预览查回 409；撤销重开不复活旧预览；授权内同岗改选后可取消；已签停接者仍可交付并结算。
 - `q-gates02.log` 40/40：经济与核心私有 MySQL 回归。两组均零跳过，使用显式重编相关类的快速探针，不是全量 Gradle 结果，不能外推到其他版本。
 
+## 常驻调度与账务复测
+
+- API `70c66eee5` 的 `q-exact02.log`：36/36、零跳过。用单独 MySQL 和临时 Redis，加载调度与 Job 配置；验证同键继任租约仍在途时旧令牌三种操作均失败。停止调度、两支都在双租约内封存，等待真实截止后仅开恢复补采纳，再开派发完成合稿、验收和分账。这里重启的是调度上下文，不是整台主机宕机。`q-exact01` 是预集成检查，不能替代此证据。
+- `q-res01` 至 `q-res04` 为前序分步探针，覆盖委托重连、恢复和合成迟到回单的不同实现；先前在队列行消失后验证旧令牌不作为并发证明。`q-meter01` 选择了错误包名，未启动测试，不计通过。
+
+- `q-meter02.log`（`8e45bd8e3`）33/34：原生收件箱夹具启用灰度却没开供给；保留原拦截，不放宽服务端。`q-meter03.log`（`d38c838ae`）3/3：先验默认关闭仍可办已签任务，再显式开启。另验双人 160 文整批结算后三次执行仍保留 3000 微单位，回单核销为 903，重复不再计入；取消退清用户钱包后，一笔迟到 1100 触发熔断，另一笔 1000 保留未知，任务不复活。
+- `q-gates03.log`（`9f2af0ffe`）19/19：调度 16 项、短委托中途失绪与普通故障退避 2 项，另有 25 秒授权的真实常驻冷启重签。20 秒失绪反例在确认下次重试时刻后手动提前 `recruit_at`，不可当作真实换主计时。
+- `q-meter04.log`（`9008ee9ca`）3/3：保留旧库、重复应用脚本、合法回单重放，错误域、金额、状态、标识和摘要不回填。另用 JWT 暂停后两支均不能领取，恢复后正常执行；等 FINAL 已消费、第一份输出尚未上传时再暂停，原执行仍能封存、交付、验收，三次执行无重开。这里没有覆盖暂停与同一个消费请求争锁的全部时序。
+- Web `web-entry02.log` 未启动测试，原因是旧父组件夹具不认识新增子组件。仅补测试夹具后 `2ea9222f` 的 `web-entry03.log` 480 项通过；`web-prod-8.log` 为业务源相同的 `a8a105ef` 构建，不能替代后续快捷提交修复的复验。
+
+### 快捷提交与身份隔离（Web `68b00da3`）
+
+- `web-entry04.log` 481 项通过，`web-intake04.log` 76 项通过。验证旧账号异步详情不能进入新账号，旧组件属性刷新前同步提交表单或直接发事件不为新用户建意图、不发 POST，新用户正常创建不受影响。另验需求及资料接入。仍有 Vue 测试夹具警告，不是整站登录与切号验收。
+- `web-prod-9.log`：`npm run build` 成功，用时 1 分 47 秒，`dist/index.html` SHA-256 `b18eb2a345c69f65f966729af2e979704247b82c25f019359d5895a278918a2a`。分块体积和浏览器数据版本有警告。构建生成声明与前一轮差异逐字节相同，已单独留档，不混入源码。
+
+- `q-ui9a.log` 10/10，零跳过，`ui9-verified.log` 复核。390px 提供者确认丢回包后同键查原、撤销再开；发单侧加载真实详情和候选、手选两名来自不同用户的好汉并确认一次。私有 Redis 常驻调度，合成两支 consume 至 stage 窗口重叠 2034 毫秒；Java 驱动定向退改，浏览器查看两件、下载第一件逐字节核对，整批验收一次，刷新查回同一回执和两件原文。采用注入测试会话，不代表真实登录、模型并发或正式灰度。
+
 ## 使用路径与决定
 
 - 办事 → 普通事项详情 → **比较分工办理**。在可指派、已有合格资料和供给的场景展示分工方案；资料或人选不足时补齐再预览。单人路径保留，不加必选步骤；不把组队做成要求用户先维护队伍的一级入口。资金任务、定时来源不在本入口。签约后看**分工进展**，有待决问题先答，再决定退改、验收或取消。
@@ -83,7 +100,7 @@
 | 顺序 | 编号 | 已有观察 | 下一步必查 |
 |---|---|---|---|
 | P0 身份与权限 | 01–03、17–20 | 五种归属、跨身份结果拒绝、分源材料、旧指派失效 | 用真实接单许可和资料目录串联资格撤回、重绑、并发争抢与所有旧读取入口 |
-| P0 执行 | 04–06、08、11、15–16 | 消费丢回包、旧租约拒绝、只改指定分支、手动调度 | 进程崩溃并跨租期恢复、暂停竞态、长历史上限、受信计量迟到、保留件撤权 |
+| P0 执行 | 04–06、08、11、15–16 | 消费丢回包、旧租约拒绝、只改指定分支、真实队列换租与过期补采纳 | 进程崩溃并跨租期恢复、暂停竞态、长历史上限、受信计量迟到、保留件撤权 |
 | P0 资金与决策 | 07、09–10、26–28 | 问题卡、退款、局部失败换人、同价沿用、账本冲突分项 | 在同一真实服务链验收/取消/退改三竞，第二收款失败全回滚，跨账期核销并对账 |
 | P0 招募与替补 | 21–25 | 双人、三人两槽、主责授权招募、自动替补与人工确认分项 | 用浏览器核签范围、撤回竞速、越价、非授权候选、扩读、迟到和多次换人上限 |
 | P1 入口及兼容 | 12–14 | 移动组件、现行事件流、旧 Web 定向、五人离线图 | 完整站点冷启动和登录、切号断网、旧端及正式单人对照、可读性与成本实测 |
@@ -91,6 +108,6 @@
 ## 重验与放量条件
 
 - `python3 -B specs/juyiting-task-collaboration/team-delivery-v2/verify.py` 核图、策略、依赖、文档、gitlink 与本地 HEAD；`python3 -B ops/orchestration/cyf_orchestrator.py validate` 验台账。均不是运行态验证。
-- API 只经编排器持 `/tmp/cyf-gradle.lock`，串行 `-PteamDeliveryRegression=true :agent:jia-agent-service:taskQuoteRegression`，按类传 `--tests`；集成选 `*.TeamDeliveryCanaryTest`。仅限自有临时盘、私有 mysqld、固定 Runtime 和 Node 路径，不连接共享端口。Web 执行定向 Mocha、`npm run build`，浏览器持单独锁。Runtime 在 `runtime/conf/codex-bridge` 执行 `node --test --test-concurrency=1 test/skill-conversation.test.mjs test/team-node.test.mjs ../cyf-agent-runtime-v1/test/team-transport.test.mjs test/native-conversation-wakeup.test.mjs`。
-- 尚不能放量：真实端到端用户身份与存储、常驻调度恢复、全量反例、真实模型调用重叠及用量核销、完整灰度站部署均未验。没有正式费率与单位经济性结论。未完成 30 组盲评、10 位目标用户无指导操作、7 日复用；不能据自动化测试宣称易用性、行业最优或商业化达标。
+- API 只经编排器持 `/tmp/cyf-gradle.lock`，串行 `-PteamDeliveryRegression=true :agent:jia-agent-service:taskQuoteRegression`，按类传 `--tests`；集成选 `*.TeamDeliveryCanaryTest`。调度模块另用 `:task:jia-task-service:test`，含 `ScheduledWorkStoreMySqlTest`。设置 `CYF_REVIEW_MYSQLD`、`CYF_REVIEW_MYSQL_SOCKET_DIR` 和未创建的独立 `CYF_SCHEDULE_MYSQL_DIR`；常驻用例须提供 `CYF_REVIEW_REDIS_SERVER` 可执行绝对路径（自建随机回环端口，非 Redis URL），必要时设 `CYF_REVIEW_REDIS_LIBRARY_PATH`。`CYF_GSS_RUNTIME_TEST_SOURCE` 指向固定 runtime 检出，`CYF_GSS_NODE_BIN` 传 Node 可执行路径。仅限自有临时盘、私有 mysqld、固定 Runtime 和 Node 路径，不连接共享端口。Web 执行定向 Mocha、`npm run build`，浏览器持单独锁。Runtime 在 `runtime/conf/codex-bridge` 执行 `node --test --test-concurrency=1 test/skill-conversation.test.mjs test/team-node.test.mjs ../cyf-agent-runtime-v1/test/team-transport.test.mjs test/native-conversation-wakeup.test.mjs`。
+- 尚不能放量：真实端到端用户身份与存储、多实例切主与进程级灾恢复验、全量反例、真实模型调用重叠及用量核销、完整灰度站部署均未验。没有正式费率与单位经济性结论。未完成 30 组盲评、10 位目标用户无指导操作、7 日复用；不能据自动化测试宣称易用性、行业最优或商业化达标。
 - 下一道门：先在隔离条件下补齐高风险反例与真实提供者，保留停新、停派、查原、撤销、退款、对账通道。只有具备适当环境及权限才进入真实双人、三人、用户试点；不得用现有测试开关直接上线。
