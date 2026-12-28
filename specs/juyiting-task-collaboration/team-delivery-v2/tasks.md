@@ -1,6 +1,6 @@
 # 实施指令｜三个开发席位，一条受控合并队列
 
-[机器排程](parallel-plan.yaml) · [合同](contract.md) · [验收矩阵](acceptance.md)。这是可派工的方案，不是已认领台账。产品按任务组队，通常推荐 **2–3 位好汉**，开发期间并行 **3 个 Writer**，两者不是同一组人或同一容量限制。
+[机器排程](parallel-plan.yaml) · [合同](contract.md) · [验收矩阵](acceptance.md)。原排程用于对照，实际结果见[交付核验](verification.md)。产品按任务组队，通常推荐 **2–3 位好汉**，开发期间并行 **3 个 Writer**，两者不是同一组人或同一容量限制。
 
 **V2.2 重新排程**：产品方向已确认，跨用户组队、动态人数、分账、授权招募与换人全部纳入工作包。原 13U 排程不再适用。下表按冻结契约后的三席估算，G0 按实测修正。
 
@@ -14,10 +14,10 @@
 
 ## G0｜先消除跨仓等待和环境冲突（主控组织，单一公共契约 Owner）
 
-1. **授权与版本**。当前会话规范仍限单写；本次仅交付文档。获用户确认后在独立干净的目标 `develop` 基线上重新加载该版 AGENTS、路由和 Agent 注册，确认本专题适用三写策略且可委派。若旧单写上限仍生效、模型不匹配或未获 L3 明确授权，则停在 G0；不改本地配置、不以串行替代。重取四仓引用，对比 [观察值](integration.yaml) 与根 gitlink，漂移先复核差异再锁定。主控将本目录挂入目标专题与索引，登记真实任务 ID、依赖与风险。现工作区有无关改动且根盘空间小，工作目录、对象库、缓存和输出均选授权持久盘，独立干净副本；只搬 worktree 不会搬对象库。
+1. **授权与版本**。用户已授权在隔离专题分支并行开发与验证。保留原工作区；专题在独立 checkout 固定根基线与三仓版本，见 [integration.yaml](integration.yaml)。主控登记各包职责及变更，未放开生产、真实资金和计费执行。
 2. **先测最大风险**。由获批 developer 用隔离库/合成资料验证：团队专用三项→精确选择 FINAL→验收读源、单人拒多项的红测；同库同事务签约与预算预占、双租约绑定、受控模型网关一次性消费、发单人无自有好汉、两名外部好汉分别属于不同用户时的隔离执行与授权转交可行性。必做新增红测：三人两槽、招募撤回竞签、换人旧授权迟到、第二收款行注错回滚、受限资金与受益人漂移。明确工作项、原生、资金、聊天各自事务边界；缺能力先补前置任务并重排，不能假定已经有网关。记录旧 Web 四项失败和告警的复现、已有单人成功路径及测试 selector。无真实供给则只做合成验证。
 3. **冻结可编译接口 G0.1**。唯一契约 Owner 先交最薄接口包（包括跨用户目标集合与逐槽执行授权）：共用 DTO、作用域和状态枚举，按现有依赖方向放在各仓既有 API 模块。固定 `Preview/Confirm/Read/Control/Mandate/ProposeTeam/Replace`、`AuthorizeNode/Claim/Seal/Adopt/Rebase/Submit`、`Quote/Hold/Reserve/Consume/Reconcile/CaptureSplit/Release`、`EnsureThread/ReviewSource` 的签名、事务调用者、幂等和错误映射；严禁增加模块循环。锁 DDL/索引/迁移清单及唯一 Owner，覆盖 mapper 接口与 SQL、共享构建文件、执行外壳与证据文件。输出三仓同版的双方可跑金样（成功、越权、旧版、重复、未知、退改、封存、摘要字节向量）及仅测试可用的适配替身，缺提供者时生产路由关闭。此处不是三个 Writer 各自编 DTO。接口包合入干净共同基线后释放写席。合同变更暂停受影响消费方，单 Owner 升版，依赖方重跑。
-4. **并发准入**。目标路由 v12：主控 1，源码 Writer 最多 3（`developer` 或唯一原型 `ux_designer`，均 `gpt-6.1-terra` High），按需 1 个只读支持（`explorer` Luna Medium 或 `test_runner` Terra Medium，后者仅写授权临时证据），总计 ≤5、深度 1。重新派发并核实际模型、努力级别和权限；没有独立 reviewer 角色，按该版执行 Owner 风险自检与组件验证，不能混用当前工作区评审角色。核对所有其他在途任务后预留三个真实空席、三个 session 和三个物理隔离 checkout；每任务单 Owner、单分支、单 worktree，跨仓依赖只读固定快照，不嵌套派工。三个首发 Owner 全部确认就绪才一起放行。
+4. **并发准入**。目标路由 v12：主控 1，源码 Writer 最多 3（`developer` 或唯一原型 `ux_designer`，均 `gpt-6.3-astra` High），按需 1 个只读支持（`gpt-6.3-astra`，本次实际派发 High，后者仅写授权临时证据），总计 ≤5、深度 1。重新派发并核实际模型、努力级别和权限；按新版用户指示另做只读复核，不用缓存模型或旧角色。核对所有其他在途任务后预留三个真实空席、三个 session 和三个物理隔离 checkout；每任务单 Owner、单分支、单 worktree，跨仓依赖只读固定快照，不嵌套派工。三个首发 Owner 全部确认就绪才一起放行。
 5. **控制面**。只用目标 `docs/implementation/TASKS.yaml#runtime_ledger_json` 和 `python3 ops/orchestration/cyf_orchestrator.py`；主控按 `validate/status → preflight → claim → transition/fail` 逐个短锁操作，锁放开后 Owner 并行写。API/Web 分仓传 `preflight TASK_ID --cwd <仓根> --component api|web --baseline <固定引用>`；Runtime 另验根、状态、commit/tree 和工具，不假造参数。`claim` 使用真实 ID、agent、profile、commit/tree、next-action。`next` 不提供并行排程，preflight 的路径 UNKNOWN 不是放行。主控将 YAML 路径上限收窄为具体文件和新增文件清单，展开别名与真实路径，检查祖先目录、共享输出、符号链接和其他在途写者；未分配文件禁写。每次领用、加路径和合并前复查，冲突只告警协调，不清锁、不停他人进程。
 
 ## G1｜按就绪补位，不等整波完成

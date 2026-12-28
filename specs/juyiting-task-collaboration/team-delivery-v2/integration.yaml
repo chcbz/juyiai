@@ -1,17 +1,22 @@
 feature_id: juyiting-task-collaboration
-status: draft
+status: isolated_candidate
 design_revision: "2.2"
 decisions: {modes: [MANUAL, RECOMMENDED, DELEGATED], default_team_mode: RECOMMENDED, preferred_counts: [2, 3], member_cap: policy, replacement: scoped_opt_out, settlement: per_slot_fee_split, production_fee_bps: null}
 composition: task_eligible_agents_regardless_of_provider_owner
-owners: {api: unassigned, web: unassigned, runtime: unassigned}
+owners: {api: T22-JOIN, web: T22-WEB, runtime: T22-BRIDGE}
 contract:
-  api_or_event_changes: proposed-team-2-plan-1
+  api_or_event_changes: team-2-plan-1-isolated
   compatibility: negotiated-only; single unchanged
 source_observations:
   root: {commit: 7dcc9b13722bd5fefb403c89c6c235e554812e87, tree: 1421248929b197fe8fa7ec8f1e63992d456b6399}
   api: {commit: 3757b93b451647ea02f8bcd68f3f96617563be0c, tree: d0ac6d312edd9ef7a242d84fa028cab7173c4336}
   web: {commit: 2a0f571d9e013b53f11a88a798f334689835cfee, tree: 4f8c5ad2d2de3b96c4a3c347233f094e1b35194d}
   runtime: {commit: a73d047a028c4f8da561d33257d347b3c5a99a47, tree: fde8da939d0a138fe6efa90597a73343613eba8b}
-pinned_revisions: {root_base_commit: null, api_commit: null, web_commit: null, runtime_commit: null}
-verification: {api: pending, web: pending, runtime: pending, integration: pending}
-acceptance: {status: pending, evidence: pending}
+pinned_revisions:
+  root_base_commit: b6dd7a2f93ad3c4520c5e5323b2f9dfc5dfa5ad6
+  api_commit: 3e5e9cf13edd3e6b448bc9d9db1aaabc840a90bb
+  web_commit: 0c4184f176096c88907650f5c2b0ac5c692c2307
+  runtime_commit: 68e14628042568214c35428d6762e888bd3beb8c
+verification: {api: targeted, web: targeted_and_built, runtime: targeted, integration: isolated_partial}
+acceptance: {status: not_released, evidence: verification.md, all_scenarios_passed: false}
+release: {production: false, real_billing: false, paid_model: false, live_pilot: false}

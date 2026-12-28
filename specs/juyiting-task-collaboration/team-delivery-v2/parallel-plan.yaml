@@ -13,21 +13,21 @@ jobs:
     start: 0
     units: 6
     needs: []
-    owns: [api/agent/jia-agent-api, '$svc/service/impl/team/core', '$svc/api/TeamTaskController.java', '$svc/config/TeamPlanSchemaInitializer.java', '$svc/service/impl/AgentServiceImpl.java', '$svc/service/impl/AgentLegacyTaskCompatibilityService.java', '$svc/service/impl/AgentTaskExecutionGrantServiceImpl.java', '$svc/service/impl/TaskAssigneeAuthorityServiceImpl.java', '$svc/service/impl/AgentExternalServicePolicyServiceImpl.java', '$svc/service/impl/AgentTaskCollaborationAccessServiceImpl.java', '$svc/service/impl/AgentTaskContextPackServiceImpl.java', '$svc/service/impl/AgentTaskWorkspaceServiceImpl.java', '$svc/service/impl/AgentTaskCollaborationServiceImpl.java', '$mapper/team', '$tests/core']
+    owns: [api/agent/jia-agent-api/src/main/java/cn/jia/agent/team/TeamAccess.java, api/agent/jia-agent-api/src/main/java/cn/jia/agent/team/TeamPlan.java, api/agent/jia-agent-api/src/main/java/cn/jia/agent/team/TeamPortException.java, api/agent/jia-agent-api/src/main/java/cn/jia/agent/team/TeamPorts.java, api/agent/jia-agent-api/src/main/java/cn/jia/agent/team/TeamScope.java, api/agent/jia-agent-api/src/main/java/cn/jia/agent/team/TeamState.java, api/agent/jia-agent-api/src/main/java/cn/jia/agent/team/TeamWakeups.java, '$svc/service/impl/team/core', '$svc/api/TeamTaskController.java', '$svc/api/AgentTaskEventStreamController.java', '$svc/config/TeamPlanSchemaInitializer.java', '$svc/service/impl/AgentServiceImpl.java', '$svc/service/impl/AgentLegacyTaskCompatibilityService.java', '$svc/service/impl/AgentTaskExecutionGrantServiceImpl.java', '$svc/service/impl/TaskAssigneeAuthorityServiceImpl.java', '$svc/service/impl/AgentExternalServicePolicyServiceImpl.java', '$svc/service/impl/AgentTaskCollaborationAccessServiceImpl.java', '$svc/service/impl/AgentTaskContextPackServiceImpl.java', '$svc/service/impl/AgentTaskWorkspaceServiceImpl.java', '$svc/service/impl/AgentTaskCollaborationServiceImpl.java', '$mapper/team', api/agent/jia-agent-mapper/src/main/java/cn/jia/agent/dao/team, api/agent/jia-agent-service/src/main/resources/team, '$tests/core']
   - id: BRIDGE
     role: developer
     lane: 2
     start: 0
     units: 4
     needs: []
-    owns: [runtime/conf/codex-bridge]
+    owns: [runtime/conf/codex-bridge, runtime/conf/cyf-agent-runtime-v1/lib/runtime-client.mjs, runtime/conf/cyf-agent-runtime-v1/lib/execution-adapter.mjs, runtime/conf/cyf-agent-runtime-v1/test/team-transport.test.mjs]
   - id: UX
     role: ux_designer
     lane: 3
     start: 0
     units: 3
     needs: []
-    owns: [web/prototypes/juyiting/index.html, web/prototypes/juyiting/specs/prototype-spec.md]
+    owns: [web/prototypes/juyiting/index.html, web/prototypes/juyiting/team-delivery.css, web/prototypes/juyiting/team-delivery.js, web/prototypes/juyiting/specs/prototype-spec.md]
   - id: WEB
     role: developer
     lane: 3
@@ -55,21 +55,21 @@ jobs:
     start: 9
     units: 5
     needs: [CORE, MONEY, BRIDGE]
-    owns: ['$svc/api/PersonalWorkspaceConversationRuntimeController.java', '$svc/service/impl/PersonalWorkspaceExecutionServiceImpl.java', '$svc/service/impl/team/nativeexec', '$mapper/PersonalWorkspaceExecutionDaoImpl.java', '$tests/nativeexec']
+    owns: ['$svc/api/PersonalWorkspaceConversationRuntimeController.java', '$svc/security/AgentRuntimeAuthenticationFilter.java', '$svc/service/impl/PersonalWorkspaceExecutionServiceImpl.java', '$svc/service/impl/team/nativeexec', '$mapper/PersonalWorkspaceExecutionDaoImpl.java', '$tests/nativeexec']
   - id: CHAT
     role: developer
     lane: 3
     start: 13
     units: 3
     needs: [CORE]
-    owns: [api/chat]
+    owns: [api/chat, api/agent/jia-agent-api/src/main/java/cn/jia/agent/team/TeamReview.java]
   - id: CLOSE
     role: developer
     lane: 1
     start: 11
     units: 5
     needs: [DISPATCH, MONEY]
-    owns: ['$svc/service/impl/team/close', '$svc/service/impl/AgentSelectedOutputFinalizationServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryDecisionServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryReadServiceImpl.java', '$svc/service/impl/AgentTaskCancellationServiceImpl.java', '$mapper/AgentTaskWorkItemDaoImpl.java', api/agent/jia-agent-mapper/src/main/java/cn/jia/agent/dao/AgentTaskWorkItemDao.java, api/agent/jia-agent-mapper/src/main/java/cn/jia/agent/mapper/AgentTaskWorkItemMapper.java, '$tests/close']
+    owns: ['$svc/service/impl/team/close', '$svc/service/impl/AgentSelectedOutputFinalizationServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryDecisionServiceImpl.java', '$svc/service/impl/AgentTaskFormalDeliveryReadServiceImpl.java', '$svc/service/impl/AgentTaskCancellationServiceImpl.java', '$svc/api/AgentTaskCancellationController.java', api/agent/jia-agent-api/src/main/java/cn/jia/agent/service/AgentTaskCancellationService.java, '$mapper/AgentTaskWorkItemDaoImpl.java', api/agent/jia-agent-mapper/src/main/java/cn/jia/agent/dao/AgentTaskWorkItemDao.java, api/agent/jia-agent-mapper/src/main/java/cn/jia/agent/mapper/AgentTaskWorkItemMapper.java, '$tests/close']
   - id: SWAP
     role: developer
     lane: 3
@@ -83,4 +83,10 @@ jobs:
     start: 16
     units: 3
     needs: [WEB, BRIDGE, NATIVE, CHAT, CLOSE, SWAP]
-    owns: ['$tests/integration']
+    owns: ['$tests/integration', '$svc/api/AgentController.java', api/agent/jia-agent-service/build.gradle,
+           api/agent/jia-agent-service/src/test/resources/team-delivery-canary.properties,
+           api/common/jia-common-service/src/main/java/cn/jia/core/config/CorsConfig.java,
+           api/common/jia-common-service/src/test/java/cn/jia/core/config/CorsConfigTest.java,
+           api/oauth/jia-oauth-resource/src/main/java/cn/jia/oauth/config/EsSecurityContextConfig.java,
+           api/oauth/jia-oauth-resource/src/main/java/cn/jia/oauth/filter/MinimalGreyTenantRouteFilter.java,
+           api/oauth/jia-oauth-resource/src/test/java/cn/jia/oauth/filter/MinimalGreyTenantRouteFilterTest.java]

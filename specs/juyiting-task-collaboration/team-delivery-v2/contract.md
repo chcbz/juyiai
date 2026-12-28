@@ -4,7 +4,7 @@
 
 ## 1. 用户端
 
-新接口位于 `/agent/tasks/{taskId}`，沿用项目认证与 JsonResult，仅发单人可调用团队用户接口，提供者账号不继承发单人权限。UTF-8 JSON，字段默认必填，拒绝重复键、额外字段、隐式转换、null；可选用缺省。业务 ID 沿原约束且最长 100 字符、非空无控制符；局部键按 schema。版本、时间戳毫秒、文用规范无符号十进制字符串，最大有符号 long，不得多余前导零；总价与行报价正数，服务费可以为零。摘要为 64 位小写十六进制 SHA-256。新成功响应 data 均含 `schema:"team-2",taskId,serverTimeMs`，新 POST 还含 `operationId,state:"COMMITTED"`（动作入库，非已执行），私有响应 no-store。
+新接口位于 `/agent/tasks/{taskId}`，沿用项目认证与 JsonResult，仅发单人可调用团队用户接口，提供者账号不继承发单人权限。UTF-8 JSON，字段默认必填，拒绝重复键、额外字段、隐式转换、null；可选用缺省。业务 ID 沿原约束且最长 100 字符、非空无控制符；局部键按 schema。版本、时间戳毫秒、文用规范无符号十进制字符串，最大有符号 long，不得多余前导零；总价与行报价正数，服务费可以为零。摘要为 64 位小写十六进制 SHA-256。除下表正式成果读取外，新团队操作成功响应 data 均含 `schema:"team-2",taskId,serverTimeMs`，新 POST 还含 `operationId,state:"COMMITTED"`（动作入库，非已执行），私有响应 no-store。
 
 | 方法与路径 | 请求正文 | 业务返回 |
 |---|---|---|
@@ -12,6 +12,7 @@
 | POST `/team/confirmations` | `taskVersion,requirementRevision,planId,planDigest,quoteId,assignments[]` | `planId,generation,taskVersion,controlVersion,holdState:HELD`。逐项比对原方案全体指派和目标，核价与资格；不允许传入自建图、总价或新文件 |
 | GET `/team/operations/request` | 无正文。头 `Team-Operation: PREVIEW/CONFIRM/CONTROL/ANSWER/MANDATE/REVOKE/MANDATE_PREVIEW/SWAP_PREVIEW/SWAP_CONFIRM` 之一及原 `Idempotency-Key` | 在当前读权限内返回原回执；查不到不是确定未提交。候选/文件已失权则隐藏敏感载荷并返回 `PLAN_STALE`，不可恢复旧权 |
 | GET `/team` | 无正文 | 成交后 `planId,plan,planDigest,generation,taskVersion,controlVersion,eventVersion,status,paused,mode,pricing,allocationRevision,assignmentRevision,replacementPolicy,totalWen,holdState,nodes[],allowedActions[]`；按情况附 `question,deliveryRef,blockedReason`。持有状态为 HELD/CAPTURED/RELEASED |
+| GET `/team/deliveries/{deliveryId}/results` | `Team-Protocol: team-2`，无查询串、无正文 | 只读 `schema:"team-2",taskId,deliveryId,items:[{artifactId,artifactVersion:"1",contentHash,purpose,text}]`。仅当前正式 RESULT，每件 UTF-8 ≤32768 字节；不含清单、过程稿、路径和历史。提交待验或已验收才可读，下载不触发签约、验收或扣款 |
 | POST `/team/controls` | `planId,generation,controlVersion,action`，PAUSE_NEW/RESUME/DISABLE_REPLACEMENT 不收其他字段；RECOVER_FAILED 另收 `targetNodeIds[]` | `generation,controlVersion`。仅所有失败项均已核清、无不明/在途、独立支线已完、预算有余时才允许恢复 |
 | POST `/team/answers` | `planId,generation,controlVersion,questionId,basisDigest,choices[]`，每个待决字段恰一项 `{fieldId,optionId}` | `generation,controlVersion,decisionId`。待定只能用于允许省略的字段；需补新资料超出原许可时人工处理或取消 |
 
@@ -28,6 +29,8 @@
 **一致性**。方案摘要由服务端对 `{schema,scopeRef,taskVersion,requirementRevision,requirementDigest,plan,bindingSetDigest,policyRevision,mode,authorityDigest}` 规范编码后计算，scopeRef 为受域不透明值，计划不含自身摘要、报价、临时句柄、展示名。报价另绑定该摘要、付款主体、币种、总额、各行分配摘要、有效期和费率版本，避免循环。预览不中止其他端的有效报价；变更需求/目录使旧报价失效；有效期内按所确认的那一份报价成交。集合去重并按稳定键升序（slot、nodeId、生产节点+port、port、字段 ID），时间轴等语义序列不重排；对象键按 UTF-8 字节序，字符串不做 Unicode 归一化，拒绝孤立代理项，除双引号、反斜杠及控制字符不转义，前二者用短转义、控制字符用小写 `\u00xx`，无空白，整数十进制。文件按原始字节。Java、JS 金样逐字节一致才冻结。
 
 **并发**。新增 POST 用 `Idempotency-Key`（16–100 可见 ASCII，无空格）；同 S+主体+动作+键同规范负载重放，先核人类读权再查原，异载荷 409 KEY_REUSED。并发首写同根串行，事务内再次查原；未知时保留受域意图，查原或同键同内容，不换键不转单人。`taskVersion` 守签约等根事实；`controlVersion` 在初始化完成、暂停/恢复、问题生成/裁决、切代、提交、终态和可控条件变化时提升；`eventVersion` 在任一可见变化时递增，普通兄弟进度不用作操作前置条件。问题、退改还需校验具体来源。400 TEAM_INVALID；404 TEAM_NOT_FOUND 合并无权限/不存在；409 PLAN_STALE、DECISION_STALE、TEAM_CAPABILITY_REQUIRED、NOT_ELIGIBLE、HOLD_UNAVAILABLE；429 TEAM_LIMIT；503 TEAM_UNAVAILABLE，网络故障和不能证明回滚一律按未知处理。
+
+**成果核对**。锁定原任务，按租户、客户端、发单人和付款主体验权；限定 `reviewing/HELD` 或 `completed/CAPTURED`。重查当代计划与分配、最新提交、工作项、会话来源、清单顺序和逐件字节。验收将审核行从版本 1 推进到 2，不改签提交指针或成品。无权或旧批次不返回内容，证据不一致整批拒绝。验收弹窗另核对冻结批次 RESULT 的一一对应关系及正文 SHA-256，失败禁验；只允许原批整体验收。团队验收查原用原键 GET `/delivery-review-operations/request`，已有 operationId 则 GET `/delivery-review-operations/{operationId}` 且不再附幂等键。两者均须协商头。
 
 **沿用**。取消仍走 `POST /cancel`，原状态幂等。验收沿用 `GET /delivery-review-context`、`POST /delivery-review-operations`、原查原及版本校验。仅新版议事动作 `TEAM_REVISION_V1` 携 `deliveryRef,planId,generation,controlVersion,targetNodeIds[],instruction`，按原消息键查原；非空不重复目标集合限当前图，说明 1–500 码点、不可扩大目标或读域。需把修改指令按授权拆分，不能安全拆分则拒绝。普通聊天不自动执行；旧写入口、无具体动作的选版不能替代上述路径。
 

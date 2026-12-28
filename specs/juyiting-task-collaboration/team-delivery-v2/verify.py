@@ -5,6 +5,7 @@ from itertools import combinations
 import json
 from pathlib import Path, PurePosixPath
 import re
+import subprocess
 import yaml
 from jsonschema import Draft202012Validator, ValidationError
 
@@ -268,14 +269,30 @@ def main():
         index(broken['jobs'], 'id')[job].update(patch)
         negatives += reject(schedule, broken)
     meta = yaml.safe_load((ROOT / 'integration.yaml').read_text())
-    require(meta['status'] == 'draft' and len(meta['pinned_revisions']) == 4 and all(x is None for x in meta['pinned_revisions'].values()), 'draft pins')
+    pins = meta['pinned_revisions']
+    modules = ('api', 'web', 'runtime')
+    require(set(pins) == {'root_base_commit', *(m + '_commit' for m in modules)} and
+            all(isinstance(x, str) and re.fullmatch('[0-9a-f]{40}', x) for x in pins.values()), 'bad pin')
+    require(meta['status'] == 'isolated_candidate' and meta['acceptance']['status'] == 'not_released'
+            and meta['acceptance']['all_scenarios_passed'] is False and meta['decisions']['production_fee_bps'] is None
+            and set(meta['release']) == {'production','real_billing','paid_model','live_pilot'}
+            and all(v is False for v in meta['release'].values()), 'unexpected release claim')
+    require((ROOT / meta['acceptance']['evidence']).is_file(), 'missing verification report')
+    repo = ROOT.parents[2]
+    def git(folder, *args):
+        return subprocess.check_output(['git','-C',str(folder),*args], text=True).strip()
+    git(repo, 'merge-base','--is-ancestor',pins['root_base_commit'],'HEAD')
+    for module in modules:
+        pin = pins[module+'_commit']
+        require(git(repo, 'ls-files','--stage','--',module) == f'160000 {pin} 0\t{module}', 'gitlink: '+module)
+        require(git(repo / module,'rev-parse','HEAD') == pin, 'checkout: '+module)
     for doc in ROOT.glob('*.md'):
         for link in re.findall(r'\]\(([^)]+)\)', doc.read_text()):
             target = (ROOT / link.split('#')[0]).resolve()
             require(ROOT in target.parents and target.is_file(), 'link: '+link)
     print('PASS plans=4 policy=3 offline=1 closures=5 rejected=%d' % negatives)
     print('PASS jobs=11 work=%dU critical=%dU planned=%dU peak_writers=%d' % stats)
-    print('PASS draft pins + local Markdown links; static design only')
+    print('PASS base ancestor, 3 gitlinks/checkouts, no release, local links; not a deployment test')
 
 
 if __name__ == '__main__':
