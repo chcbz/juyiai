@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T10:04:49+08:00",
+    "updated_at": "2026-12-28T11:04:23+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1150,22 +1150,22 @@ runtime_ledger_json: |
       "T22-CORE": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "66031bb48c8e42fe6fe981b6253517143173412c",
-          "tree_sha": "a328b956b7f67e27ab7b164b296690e17901a205"
+          "commit_sha": "a577034c0185b1bbe580f3c0b4417d7f08d4f692",
+          "tree_sha": "d928dd4d01e057fefd9ace52104f305f689a35f6"
         },
-        "current_gate": "accepted",
+        "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "Compiled; G0 29/29 incl. 22 CORE and 7 storage/legacy; ledger probe only. Full integration pending."
+        "next_action": "a577034c0: isolated, pending compilation and JOIN transaction verification."
       },
       "T22-BRIDGE": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "8efb243f8f4e0c499e1228b70ef310e683e7f984",
-          "tree_sha": "7bdf9f56593be09c92959e0a5f8359d3f57fd8db"
+          "commit_sha": "b77c94814b82a1b550f8367b6bfa4243e9c234c6",
+          "tree_sha": "2e8ed83d606acc3205f1d8abdbb655e239d7cd7c"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "127 checks passed incl. transport + packaging; isolated end to end pending"
+        "next_action": "1423a3f35 Node 132/132 isolated; clock, renewals, ordinary idle, slot pressure. No paid adapter."
       },
       "T22-UX": {
         "owner": null,
@@ -1178,24 +1178,28 @@ runtime_ledger_json: |
         "next_action": "Chromium 106 checks + review, evidence/ux/HANDOFF.md"
       },
       "T22-WEB": {
-        "owner": null,
-        "exact_sha_tree": {
-          "commit_sha": "9ca40fa8e428a1029966278b75cc82322ee57101",
-          "tree_sha": "80f8931f5266be9bdd30345cea27cac9e7b26d01"
+        "owner": {
+          "agent": "01a2ba98-a862-7013-bd43-0db290208c63",
+          "profile": "developer",
+          "mode": "writer"
         },
-        "current_gate": "accepted",
+        "exact_sha_tree": {
+          "commit_sha": "0c4184f176096c88907650f5c2b0ac5c692c2307",
+          "tree_sha": "692b65a1007a06bd4981fe270afd9ec69f6230f0"
+        },
+        "current_gate": "implementing",
         "blocker": null,
-        "next_action": "npm run build 100s and 226 checks. JWT+MySQL UI smoke and linked stream pending."
+        "next_action": "T22-WEB web: implement and verify against team-delivery-v2/implementation.md"
       },
       "T22-MONEY": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "0184d54b8cb2e22b4010e4a7c6b4d9312439a6f3",
-          "tree_sha": "8e09a3297ac477236450bf5f88d2bebe10178415"
+          "commit_sha": "c5bd9af13f5e27620b509eb26861c1bf52652c58",
+          "tree_sha": "c9ee4bdbeb7309709c450703156b130aae542f91"
         },
-        "current_gate": "accepted",
+        "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "Quick JUnit 9/9 incl. owned MySQL. Files matched pinned snapshot. Full Gradle and combined close pending."
+        "next_action": "c5bd9af13 offer publication on isolated control records only; queued for JOIN SQL."
       },
       "T22-DISPATCH": {
         "owner": null,
@@ -1210,12 +1214,12 @@ runtime_ledger_json: |
       "T22-NATIVE": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "f53ac9e048c69082b1f0d4065157c768cefa335a",
-          "tree_sha": "a76debdb83b2b4a257c0d07dc0797f2bc5a29290"
+          "commit_sha": "69aa7fc979eac7f7e36435cca19726a0b29681ab",
+          "tree_sha": "d176615e8879b61ac2e80fbe2e1dd47b9df02794"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "4 targeted JUnit tests passed per q-native-final (isolated MySQL attempt); cross-module verification pending"
+        "next_action": "69aa7fc97 private SQL + HTTP q-channel2 incl. same proof reconnect, signed template selection and close race; integrated Gradle pending"
       },
       "T22-CHAT": {
         "owner": null,
@@ -1250,12 +1254,12 @@ runtime_ledger_json: |
       "T22-JOIN": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "3e5e9cf13edd3e6b448bc9d9db1aaabc840a90bb",
-          "tree_sha": "136d09b20a2e00d791be18535912177414067c7a"
+          "commit_sha": "2f8313bcb3c11acfdf6cf232dcbed4659ad817b8",
+          "tree_sha": "02b88d1e4583ad6bc6d89b26e9f9c04e9152e66e"
         },
         "current_gate": "awaiting_verification",
         "blocker": null,
-        "next_action": "Verified isolated candidate only: API 80 unique tests incl 9 canary, Web 252 + build, Runtime 121, Chromium 390px. Verify real providers, restart/ACL/ledger matrix before closing JOIN. No live rollout."
+        "next_action": "Private browser and race probes passed on 2f8313bcb. Gradle access_routes hit 600 s (no pass); split and rerun on supply integration."
       },
       "T22-GREY": {
         "owner": null,

@@ -2,7 +2,20 @@
 
 **结论：隔离候选，未发布。** 未在 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
-**同一组固定版本的实测**：API `3e5e9cf13` 80/80（48 定向 + 9 隔离贯通 + 23 事务和调度），Web `0c4184f1` 252/252 且生产构建成功，Runtime `68e14628` 121/121。另有浏览器组件验证，不叠加到上述数字。`T22-G0` 只验收隔离条件，`T22-JOIN` 仍待真实提供者核验，`T22-GREY` 不放量。
+**上一轮固定版本（历史）**：API `3e5e9cf13` 80/80（48 定向 + 9 隔离贯通 + 23 事务和调度），Web `0c4184f1` 252/252 且生产构建成功，Runtime `68e14628` 121/121。另有浏览器组件验证，不叠加到上述数字。`T22-G0` 只验收隔离条件，`T22-JOIN` 仍待真实提供者核验，`T22-GREY` 不放量。
+
+## 接单与协商补验
+
+- 在测试专用非零分区上，提供者通过 JWT HTTP 自行开启、关闭、重开、查回执；发单人用任务授权的候选列表，不按用户去重。`a34379eba` 起，隔离链路用实际策略、身份与绑定 DAO、安装表、资料快照和链接、私有文件、工作区输入、托管准入及资金来源查询。`q-access2/3/4`、`q-materials1`、`q-greyaccess1` 是分阶段探针，不累计。原预览后关单重开、断开资料链接或撤下外部目标均需拒绝旧签约；已经签订且仍有授权的任务可继续交付结算。
+- 反例先于结论：`q-route-red` 与 `q-route-green` 中开关未覆盖高优先级配置，均不能作证。修正注入并断言实际值后，`q-route-red2` 的旧实现仍接受停用推广的订单，`q-route-green2` 拒绝。`q-boot-red`（`d08889166`）只登记议事和能力表、没有团队发现请求，预览竟可用。`q-boot-green`（`6a7ec966f` + `9cca79914`）通过协商、停接与继续结算、丢消费响应、三人替补共 4 项。快速探针用独立私库生命周期适配器，不代替 Gradle。
+- 供给边界：测试仍注入 `agent_team_capability`、`economy_team_offer/eligibility/control/fee` 以及专用账户。真实供给发布、报价同意、资格背书、受信执行及账单链没有由这些测试证明。仍是测试 JWT、合成账号和本机适配器，议事注册与 job 由用例触发；禁止删除 `synthetic_only` 或生产拒绝条件以换取放量。
+
+## 连接与收尾复测（API `2f8313bcb`、Runtime `1423a3f35`、Web `0c4184f1`）
+
+- 同一凭据重连：`q-channel-red` 旧服务仍可预览；`q-channel-green` 重绑修复但固定临时库重名，改隔离库名后 `q-channel2` 3/3。`bridge-renew.log` Node v22.22.0，132/132，零跳过。测试覆盖续期和普通会话不空扫。
+- `q-race1`：在同一事务第一笔已进入后令第二笔失败，503、查原 404、无部分入账。验收、取消和退改竞争只取消 200、另两项 409，全额释放。`q-orders1` 是人为控制顺序的另外两次探针：验收先成功只扣一次，退改先成功仍预占，不是无序竞争胜率。`q-channel2` 再次覆盖三竞取消获胜。
+- `q-ui7a.log` 9/9（8 路由 + 390px 浏览器组件），`ui7-verified.log` 复核。使用实际详情与候选，手选两名外部成员，退改仅合稿，验收前查看两件、下载第一件、只扣一次、刷新查原及篡改拒绝。两路合成执行从 consume 至 stage 窗口重叠 894 毫秒。Java 用例穿插驱动，不是登录全站或真实推理。
+- `access_routes.log` 进入测试后达到 600 秒上限，退出 124。未取旧 XML，后续两组没有启动。这一版没有完整 Gradle 通过结论。
 
 ## 使用路径与决定
 
@@ -34,11 +47,11 @@
 
 复核发现合成详情返回 `pending`，而 `projectHallTask` 仅对 `open` 允许指派。`q-ui3a.log` 改用 `AgentServiceImpl` 实际 owner 范围查询、任务与成员 SQL，并用页面相同的 `projectHallTask` 决定入口，再次通过上述两段和篡改检查（8/8，含 7 路由）。验收后实际详情为 `completed`。这是 `e367aacab` 加暂存测试的独立探针，详情测试随后提交为 `3e5e9cf13`；输入摘要及响应顺序核对见 `ui3-check-inputs.txt`、`ui3-verified.log`。两条合成 Runtime 的 consume 响应至 stage 响应窗口重叠 1082 毫秒，不是实际模型推理时间。任务来源、用户会话与浏览器挂载仍是隔离夹具，不证明从真实登录首页可达。
 
-**最终 API 定向回归**：`3e5e9cf13`，`g0_joined4.log` 与 `g0-joined4-result/`，12 类 48 项全过，零跳过，225.206 秒。API 与 Web/浏览器重任务错开，`compileTaskQuoteRegressionJava` 完成。
+**上一轮 API 定向回归**：`3e5e9cf13`，`g0_joined4.log` 与 `g0-joined4-result/`，12 类 48 项全过，零跳过，225.206 秒。API 与 Web/浏览器重任务错开，`compileTaskQuoteRegressionJava` 完成。
 
-**最终隔离用例**：同一 API，Runtime `68e14628`，`g0_canary.log` 与 `g0-canary-result/`，`TeamDeliveryCanaryTest` 9/9，零跳过。私有临时 MySQL 自启停，不复用快速探针的服务。耗时 408.579 秒，未达到 300 秒目标，但未超 600 秒硬限。包括默认关闭、通知两种时间/地点裁决、仅改分镜、仅改措辞及成果篡改拒绝、丢消费响应、手选取消、委托取消、三人委托换人。共 19 次成功封存，不代表 19 个用户或 19 次实际模型调用。Tomcat 关闭时有 JVM 模块未开放导致泄漏检测受限的告警，早期探针另有 Reactor 线程清理告警，未做常驻进程长稳验证。
+**上一轮隔离用例**：同一 API，Runtime `68e14628`，`g0_canary.log` 与 `g0-canary-result/`，`TeamDeliveryCanaryTest` 9/9，零跳过。私有临时 MySQL 自启停，不复用快速探针的服务。耗时 408.579 秒，未达到 300 秒目标，但未超 600 秒硬限。包括默认关闭、通知两种时间/地点裁决、仅改分镜、仅改措辞及成果篡改拒绝、丢消费响应、手选取消、委托取消、三人委托换人。共 19 次成功封存，不代表 19 个用户或 19 次实际模型调用。Tomcat 关闭时有 JVM 模块未开放导致泄漏检测受限的告警，早期探针另有 Reactor 线程清理告警，未做常驻进程长稳验证。
 
-**最终事务与调度回归**：`join_sql.log` 和 `join-sql-result/`，6 类 23/23，零跳过，402.184 秒。核心 9、替换 3、原生 1、经济 7、会话 1、调度图 2。覆盖同键并发、委托与直接签约互斥、超额 1 文、第二笔分录键冲突时整单回滚、扣款/释放争抢、跨日未知、受益人冻结与拒绝挪用已采纳贡献。两批长测试均超过目标，非线上时延数据。
+**上一轮事务与调度回归**：`join_sql.log` 和 `join-sql-result/`，6 类 23/23，零跳过，402.184 秒。核心 9、替换 3、原生 1、经济 7、会话 1、调度图 2。覆盖同键并发、委托与直接签约互斥、超额 1 文、第二笔分录键冲突时整单回滚、扣款/释放争抢、跨日未知、受益人冻结与拒绝挪用已采纳贡献。两批长测试均超过目标，非线上时延数据。
 
 三次独立 Gradle 运行保留各自 XML。按类名 + 测试方法去重并核对 API HEAD，19 类共 80 项，零跳过、错误或失败。汇总 `api-junit-final.json` SHA-256 `d3c69df416d98dab6f6460b0875dc7ed364812273916c094d52777b00e5a0c18`。这不是全仓测试或正式发版构建。
 
@@ -65,6 +78,6 @@
 ## 重验与放量条件
 
 - `python3 -B specs/juyiting-task-collaboration/team-delivery-v2/verify.py` 核图、策略、依赖、文档、gitlink 与本地 HEAD；`python3 -B ops/orchestration/cyf_orchestrator.py validate` 验台账。均不是运行态验证。
-- API 只经编排器持 `/tmp/cyf-gradle.lock`，串行 `-PteamDeliveryRegression=true :agent:jia-agent-service:taskQuoteRegression`，按类传 `--tests`；集成选 `*.TeamDeliveryCanaryTest`。仅限自有临时盘、私有 mysqld、固定 Runtime 和 Node 路径，不连接共享端口。Web 执行定向 Mocha、`npm run build`，浏览器持单独锁。Runtime 在 `runtime/conf/codex-bridge` 执行 `node --test --test-concurrency=1 test/skill-conversation.test.mjs test/team-node.test.mjs ../cyf-agent-runtime-v1/test/team-transport.test.mjs`。
+- API 只经编排器持 `/tmp/cyf-gradle.lock`，串行 `-PteamDeliveryRegression=true :agent:jia-agent-service:taskQuoteRegression`，按类传 `--tests`；集成选 `*.TeamDeliveryCanaryTest`。仅限自有临时盘、私有 mysqld、固定 Runtime 和 Node 路径，不连接共享端口。Web 执行定向 Mocha、`npm run build`，浏览器持单独锁。Runtime 在 `runtime/conf/codex-bridge` 执行 `node --test --test-concurrency=1 test/skill-conversation.test.mjs test/team-node.test.mjs ../cyf-agent-runtime-v1/test/team-transport.test.mjs test/native-conversation-wakeup.test.mjs`。
 - 尚不能放量：真实端到端用户身份与存储、常驻调度恢复、全量反例、真实模型调用重叠及用量核销、完整灰度站部署均未验。没有正式费率与单位经济性结论。未完成 30 组盲评、10 位目标用户无指导操作、7 日复用；不能据自动化测试宣称易用性、行业最优或商业化达标。
 - 下一道门：先在隔离条件下补齐高风险反例与真实提供者，保留停新、停派、查原、撤销、退款、对账通道。只有具备适当环境及权限才进入真实双人、三人、用户试点；不得用现有测试开关直接上线。

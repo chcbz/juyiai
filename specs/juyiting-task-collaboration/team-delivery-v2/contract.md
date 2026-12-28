@@ -26,6 +26,10 @@
 
 **接单资格**。`ownedByMe` 为服务端布尔展示值，不能回传作为授权。公开图和确认指派仍只认 slot 与 agentId；`bindingSetDigest` 覆盖按 slot 排序的 E、接单策略版本、角色、材料和输出授权。自有与外部使用同一确认入口，跨用户无需第二次逐单邀请，确认仅消费现有接单许可。预览后任一成员关闭接单、换绑或版本变化返回 409 PLAN_STALE；不泄漏隐藏身份，不产生部分授权和预占。已签后的授权语义见[工程详设 §1.1](design.md)。
 
+**隔离复核补充**。已有提供者本人 `GET/PUT /agent/{agentId}/external-service-policy` 与 `GET …/request` 不属于发单人团队接口，无 `Team-Protocol`，沿用 `Idempotency-Key` 与十进制 `expectedRevision`。非零固定分区只有在隔离灰度、给定任务且独立配置 `cyf.team.grey-policy-agent-ids` 精确匹配时才允许现有管理路径。无通配符、无请求参数授权；控制器再核同一目标、JWT 分区、客户端与实际所有者。隔离灰度中，新选入的外部好汉还须在该清单内，保证提供者本人可以关闭接单；未配置时不为非零租户开放管理。清单按 Agent ID 而非用户筛选，不限定组合关系，不要求发单人拥有好汉，不限制自有好汉自用。移出清单或关闭接新单不等于撤回在办授权；解绑则须重新判权。
+
+**可执行性**。议事在线不代表可执行。预览与签约均按槽验证当前团队协议、已登记的安装及主机路由、绑定和对应模板执行开关。执行时仍要重验主体、资料、额度、代际及两份租约；候选阶段的就绪判定不是执行许可。隔离适配器只验证已发布的测试能力，不能为没有可信能力发布和计量的真实好汉签发凭证。
+
 **一致性**。方案摘要由服务端对 `{schema,scopeRef,taskVersion,requirementRevision,requirementDigest,plan,bindingSetDigest,policyRevision,mode,authorityDigest}` 规范编码后计算，scopeRef 为受域不透明值，计划不含自身摘要、报价、临时句柄、展示名。报价另绑定该摘要、付款主体、币种、总额、各行分配摘要、有效期和费率版本，避免循环。预览不中止其他端的有效报价；变更需求/目录使旧报价失效；有效期内按所确认的那一份报价成交。集合去重并按稳定键升序（slot、nodeId、生产节点+port、port、字段 ID），时间轴等语义序列不重排；对象键按 UTF-8 字节序，字符串不做 Unicode 归一化，拒绝孤立代理项，除双引号、反斜杠及控制字符不转义，前二者用短转义、控制字符用小写 `\u00xx`，无空白，整数十进制。文件按原始字节。Java、JS 金样逐字节一致才冻结。
 
 **并发**。新增 POST 用 `Idempotency-Key`（16–100 可见 ASCII，无空格）；同 S+主体+动作+键同规范负载重放，先核人类读权再查原，异载荷 409 KEY_REUSED。并发首写同根串行，事务内再次查原；未知时保留受域意图，查原或同键同内容，不换键不转单人。`taskVersion` 守签约等根事实；`controlVersion` 在初始化完成、暂停/恢复、问题生成/裁决、切代、提交、终态和可控条件变化时提升；`eventVersion` 在任一可见变化时递增，普通兄弟进度不用作操作前置条件。问题、退改还需校验具体来源。400 TEAM_INVALID；404 TEAM_NOT_FOUND 合并无权限/不存在；409 PLAN_STALE、DECISION_STALE、TEAM_CAPABILITY_REQUIRED、NOT_ELIGIBLE、HOLD_UNAVAILABLE；429 TEAM_LIMIT；503 TEAM_UNAVAILABLE，网络故障和不能证明回滚一律按未知处理。
@@ -52,7 +56,9 @@
 
 ## 2. 原生执行｜按能力启用，不改 v6 闭合对象
 
-已有 `/internal/agent/executions/commands` 的查询主体须已获服务端登记的 `team-node-1` 能力且绑定当前指派。只有协商成功的命令外层携团队目的与上下文引用，**旧消费者在列表阶段即过滤**；不支持扩展外层则阻断上线，不能将团队伪装为普通 v6。以下路径相对 `/internal/agent/executions/{executionId}/runs/{runId}`。沿用既有执行主体认证；租约证明仅随原有受保护的 POST 载荷提交，不进 URL 或事件。禁止浏览器调用。
+已有 `/internal/agent/executions/commands` 的查询主体须已获服务端登记的 `team-node-1` 能力且绑定当前指派。只有协商成功的命令外层携团队目的与上下文引用，**旧消费者在列表阶段即过滤**；不支持扩展外层则阻断上线，不能将团队伪装为普通 v6。隔离版在已认证的 `GET /internal/agent/executions/commands` 上带 `Team-Protocol: team-node-1` 和唯一 `Team-Templates` 头。仅接受 `notice:1` 或 `notice:1 campaign:1 campaign-trio:1` 两种精确值（单空格）。缺失、重复或不识别时清除该会话声明、返回空队列；普通 v6 和其他路径不带模板头。声明是临时发现信息，服务端最多保留 4096 条，有效期 5 分钟。声明绑定本次连接，使用相同凭据重新连接也须重新声明；支持团队的端每 120 秒通过发现请求续期（满槽仍可续），普通事件模式不因此轮询。收件箱按冻结模板过滤后再限量。预览、新签、派发及消费前都要支持目标模板，不能因声明消失而要求重发已消费的调用。声明不能代替授权、能力发布、计量凭证或可信执行证明。
+
+以下路径相对 `/internal/agent/executions/{executionId}/runs/{runId}`。沿用既有执行主体认证；租约证明仅随原有受保护的 POST 载荷提交，不进 URL 或事件。禁止浏览器调用。
 
 | 顺序 | 现有或新增动作 | 行为合同 |
 |---|---|---|
