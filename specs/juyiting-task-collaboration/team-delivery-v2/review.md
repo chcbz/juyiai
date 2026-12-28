@@ -105,3 +105,5 @@ V2.1 另行独立只读评审 `01a2b81d-6d36-7e11-b2f2-f735e5602ab2`（已核实
 - 独立只读 Astra High `01a2bc54-d763-7fc3-9d56-ee2c3dd689eb` 按实际断言复查 P0：旧 `TeamBillingMySqlTest` 先破坏收款账户再改变付款方限制，第二次拒付不足以证明限制独立生效。反序锁测的是共享收款账户、允许两次成功，不代表互斥好汉竞争。Canary 的非 200 只核 HTTP 状态时不能推断错误码。
 - 服务端 SSE 在浏览器关闭后对已提交响应写 JSON。临时观察器仅对 `/events` 记录分派种类、响应是否已提交、框架断连判断和异常类，返回 null 不接管解析；没有记录身份、参数或正文。作为修复前反例保留，不代表订阅泄露或业务订单失败。
 - 离线盲评表：独立只读 Astra High `01a2bc78-5550-7f40-b0ec-f60941e0987f` 发现主控初版按单人/团队固定次序插入，虽隐藏字段却可由先后次序反推来源。`pilot22red.log` 重现，改为按标签 X/Y 写入，映射仅在主持人表，复核 ACCEPT。`pilot22c.log` 6 个模拟边界测试通过，不计入真实 30 对样本。
+- MONEY `35fff03e2`（Astra High `01a2bc5a-5499-7e71-9311-2bca90441c3c`），只读 `01a2bc5d-c02a-7832-be5e-c0221d8470b5` ACCEPT。拆出预占后只改付款资格和收款人换至有效账户两例，分别检查 `CHARGE_CONFLICT`、`QUOTE_BINDING_CHANGED`。未改资金逻辑。原先同时制造两种异常的退款情形不再单独断言。
+- CORE `ba2670dd4`（Astra High `01a2bc73-a79f-7ff3-b250-ee7d8810f7d8`）只在任务事件流识别 `AsyncRequestNotUsableException`，不再向不可写响应发 JSON；普通可写错误保留原路径。UX `a637d93d`（`01a2bc76-d2c7-7aa3-bfc7-f534324d7c32`）只修复原型规格中的花括号伪路径。两者经 Astra High `01a2bc78-5550-7f40-b0ec-f60941e0987f` 独立只读 ACCEPT。原 `docs22a.log` 导航错误在 `docs23a.log` 清零；39 个专题、195 个 Markdown 文件、1392 个本地目标，79 个明确未导出的引用未计验证。

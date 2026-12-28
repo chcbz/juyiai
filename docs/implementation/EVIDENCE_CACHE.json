@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T19:45:30+08:00",
+  "updated_at": "2026-12-28T20:00:40+08:00",
   "records": {
     "519426d13829f166675e282695b319135426fb8e844a7b4d7dddcd475770c140": {
       "task_id": "RUNTIME-LEASE-SEPARATION-20261112",
@@ -2341,6 +2341,90 @@
       "release_cache_policy": null,
       "artifact": null,
       "recorded_at": "2026-12-28T19:45:30+08:00"
+    },
+    "404c10bde4faea8889d560af8cd2f4475a9c3943b0f1d5a5751e78b9098eed19": {
+      "task_id": "T22-JOIN",
+      "tree_sha": "45df80753467aa77b7d29aa04990d096707f215a",
+      "selector": "-I /home/chc/wsps/cyf-team22/checks/boot23.gradle -PteamDeliveryRegression=true :agent:jia-agent-service:taskQuoteRegression --tests *.TeamEventStreamTest --tests *.TeamBillingMySqlTest --rerun",
+      "fixture_digest": "c0a9070a2905b74666e2e41e27ccbac57299153e171b018b007c3b687c442bea",
+      "result": "accepted",
+      "command": "/home/chc/.gradle/wrapper/dists/gradle-9.3.1-bin/e6fpmcitnr2cbhj7h6pdk7btv/gradle-9.3.1/bin/gradle -PrepoUsername= -PrepoPassword= -PsnapshotsRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused -PreleasesRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused --no-daemon --no-parallel --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1300m -Dfile.encoding=UTF-8 --offline -I /home/chc/wsps/cyf-team22/checks/boot23.gradle -PteamDeliveryRegression=true :agent:jia-agent-service:taskQuoteRegression --tests *.TeamEventStreamTest --tests *.TeamBillingMySqlTest --rerun",
+      "effective_argv": [
+        "/home/chc/.gradle/wrapper/dists/gradle-9.3.1-bin/e6fpmcitnr2cbhj7h6pdk7btv/gradle-9.3.1/bin/gradle",
+        "-PrepoUsername=",
+        "-PrepoPassword=",
+        "-PsnapshotsRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused",
+        "-PreleasesRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused",
+        "--no-daemon",
+        "--no-parallel",
+        "--max-workers=2",
+        "-Dorg.gradle.jvmargs=-Xmx1300m -Dfile.encoding=UTF-8",
+        "--offline",
+        "-I",
+        "/home/chc/wsps/cyf-team22/checks/boot23.gradle",
+        "-PteamDeliveryRegression=true",
+        ":agent:jia-agent-service:taskQuoteRegression",
+        "--tests",
+        "*.TeamEventStreamTest",
+        "--tests",
+        "*.TeamBillingMySqlTest",
+        "--rerun"
+      ],
+      "release_cache_policy": null,
+      "artifact": null,
+      "recorded_at": "2026-12-28T19:57:05+08:00"
+    },
+    "d76a3aeb21084a67ee9ba6ef7af713fc9f7727a93adedeb5baf4a9f07953b978": {
+      "task_id": "T22-JOIN",
+      "tree_sha": "45df80753467aa77b7d29aa04990d096707f215a",
+      "selector": "-I /home/chc/wsps/cyf-team22/checks/boot23.gradle validateLayering",
+      "fixture_digest": "c402bc7cf117ff29081be6803de1c9ddc7911a8b0439ef63ff18b577c150b62e",
+      "result": "accepted",
+      "command": "/home/chc/.gradle/wrapper/dists/gradle-9.3.1-bin/e6fpmcitnr2cbhj7h6pdk7btv/gradle-9.3.1/bin/gradle -PrepoUsername= -PrepoPassword= -PsnapshotsRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused -PreleasesRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused --no-daemon --no-parallel --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1300m -Dfile.encoding=UTF-8 --offline -I /home/chc/wsps/cyf-team22/checks/boot23.gradle validateLayering",
+      "effective_argv": [
+        "/home/chc/.gradle/wrapper/dists/gradle-9.3.1-bin/e6fpmcitnr2cbhj7h6pdk7btv/gradle-9.3.1/bin/gradle",
+        "-PrepoUsername=",
+        "-PrepoPassword=",
+        "-PsnapshotsRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused",
+        "-PreleasesRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused",
+        "--no-daemon",
+        "--no-parallel",
+        "--max-workers=2",
+        "-Dorg.gradle.jvmargs=-Xmx1300m -Dfile.encoding=UTF-8",
+        "--offline",
+        "-I",
+        "/home/chc/wsps/cyf-team22/checks/boot23.gradle",
+        "validateLayering"
+      ],
+      "release_cache_policy": null,
+      "artifact": null,
+      "recorded_at": "2026-12-28T19:58:33+08:00"
+    },
+    "5aeb8cc9ac5a678c5acda33fd849e29f378496feafd752277689c83895dd312b": {
+      "task_id": "T22-JOIN",
+      "tree_sha": "45df80753467aa77b7d29aa04990d096707f215a",
+      "selector": "-I /home/chc/wsps/cyf-team22/checks/boot23.gradle :starter:bootJar",
+      "fixture_digest": "d86cea24aaf87bd5ac54130f2d6332da563610299e32f5f4fc41fc50df5cf09a",
+      "result": "accepted",
+      "command": "/home/chc/.gradle/wrapper/dists/gradle-9.3.1-bin/e6fpmcitnr2cbhj7h6pdk7btv/gradle-9.3.1/bin/gradle -PrepoUsername= -PrepoPassword= -PsnapshotsRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused -PreleasesRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused --no-daemon --no-parallel --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1300m -Dfile.encoding=UTF-8 --offline -I /home/chc/wsps/cyf-team22/checks/boot23.gradle :starter:bootJar",
+      "effective_argv": [
+        "/home/chc/.gradle/wrapper/dists/gradle-9.3.1-bin/e6fpmcitnr2cbhj7h6pdk7btv/gradle-9.3.1/bin/gradle",
+        "-PrepoUsername=",
+        "-PrepoPassword=",
+        "-PsnapshotsRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused",
+        "-PreleasesRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused",
+        "--no-daemon",
+        "--no-parallel",
+        "--max-workers=2",
+        "-Dorg.gradle.jvmargs=-Xmx1300m -Dfile.encoding=UTF-8",
+        "--offline",
+        "-I",
+        "/home/chc/wsps/cyf-team22/checks/boot23.gradle",
+        ":starter:bootJar"
+      ],
+      "release_cache_policy": null,
+      "artifact": null,
+      "recorded_at": "2026-12-28T20:00:40+08:00"
     }
   }
 }

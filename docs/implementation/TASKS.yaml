@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T19:46:15+08:00",
+    "updated_at": "2026-12-28T19:57:55+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1153,9 +1153,9 @@ runtime_ledger_json: |
           "commit_sha": "ba2670dd4067bef2ede81e10359532a8d2c15e96",
           "tree_sha": "bf1196166201391bb9305082de811ec0cd76bb94"
         },
-        "current_gate": "awaiting_verification",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "SSE ba2670dd4, verify async disconnect no second write vs ordinary failure."
+        "next_action": "Reviewed ba2670dd4; bound23a: 9/9 including ASYNC committed disconnect + normal JSON 503, packaged and browser checks under JOIN."
       },
       "T22-BRIDGE": {
         "owner": null,
@@ -1173,9 +1173,9 @@ runtime_ledger_json: |
           "commit_sha": "a637d93d53e09a3170b392fd1205c46023cc848d",
           "tree_sha": "e7a1131bdfe21927de22712050db348684cb9b21"
         },
-        "current_gate": "awaiting_verification",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "a637d93d prototype references; await independent review + root all-docs."
+        "next_action": "Prototype spec paths a637d93d, content identical to aea52e5d. Astra ACCEPT. All-docs navigation check clean, no added test claims."
       },
       "T22-WEB": {
         "owner": null,
@@ -1193,9 +1193,9 @@ runtime_ledger_json: |
           "commit_sha": "35fff03e274f9aa0eb319c0d920d7cec6f8bdaa1",
           "tree_sha": "3d4d20ce67a57610c1741830f08e61c2432d4140"
         },
-        "current_gate": "awaiting_verification",
+        "current_gate": "accepted",
         "blocker": null,
-        "next_action": "Post-hold restricted payer and effective payee rebinding tests. Independent read-only verification and isolated real MySQL pending."
+        "next_action": "Reviewed 35fff03e2; bound23a: 34/34 MySQL isolated, two independent payer/payee cases; no change to funding gate."
       },
       "T22-DISPATCH": {
         "owner": null,
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "verifier"
         },
         "exact_sha_tree": {
-          "commit_sha": "d7fc424e99029bbf4019414b9cb93b0edbfa3bb2",
-          "tree_sha": "74812ff73a179f0e7121d13af7237f720748e995"
+          "commit_sha": "16182aa016ca3ce74d91736fad676611922ce1bf",
+          "tree_sha": "45df80753467aa77b7d29aa04990d096707f215a"
         },
         "current_gate": "verifying",
         "blocker": null,
-        "next_action": "Review ACCEPT for cd425a0df; verify empty scheduled work + fail closed, layered build, packaged private probe."
+        "next_action": "Combined checks for restricted payer and changed payee + unusable SSE; owner-independent; synthetic only."
       },
       "T22-GREY": {
         "owner": null,

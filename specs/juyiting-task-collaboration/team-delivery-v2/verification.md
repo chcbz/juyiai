@@ -2,7 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
-## API `d7fc424e9`｜记忆调度回归
+## API `16182aa01` · Web `aea52e5d` · Runtime `1423a3f35`
+
+- 分层 `layer23a`、打包 `boot23a` 和制品验证通过（4 类 **67/67**）。核对包内灰度配置、安全类、Chat 按需仓库与事件流不可写处理，制品 253,996,822 字节，SHA-256 `9d4910aa2e90f29814b5cb8395efced8b34bcc071208f0f578f507d3d373fe64`。`starter23.json` 摘要 `ef3b9344230d937b395f35dc87d203ae28cf12e66be4b6e028cc2c378ade6a37`。
+- `bound23a`：2 类 **43/43**，无失败、错误或跳过（`bound23a.json` 摘要 `42a082bb092712b1ed6e00a88f80bcd613e6b45a8235b30101391a357d89a5be`）。事件流 9 项，含 Spring MVC 异步错误分派、已提交字节不变、取消订阅、写入前一般 I/O 异常仍返回 JSON 503。MySQL 账务 34 项，含预占后只限制付款方、幂等退款且不解除限制，已签收款方改为另一有效账户、拒绝改付、恢复后正常结算。全部使用隔离账户及内部计量数据，并非真实收付。
+- Web 相对 `c869f42b` 仅 `prototypes/juyiting/specs/prototype-spec.md` 一行路径展开，无运行代码变化；沿用该版本产物并核对完整字节清单。`docs23a.log` 仅验证文档入口，不是上线验收。
+- [30 组盲评工作表](acceptance.md)可在仓外生成。`pilot22c.log` 6 个模拟边界用例通过，**没有真实评分、试点用户或 7 日结果**。分支未新增线上数据收集。
+
+## 历史 API `d7fc424e9`｜记忆调度回归
 
 - `chat22a.log`：`runtimeCapabilityRegression` 4 类 **48/48**，零错误、跳过、失败；Spring 线程隔离 17、调度 18、MySQL 调度 4、记忆仓库隔离 9。核对四份 XML，`chat22a.json` SHA-256 `faedcde4eb95d8bc676ed1a9968950d1c39feb56a6db360d80db7457e81d1493`。测试仓库缺失与真实灰度禁用 embedding 是不同条件，须单独验原包。
 
