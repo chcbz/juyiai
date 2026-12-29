@@ -1,0 +1,65 @@
+-- MySQL 8, read only. Select the isolated grey schema first. Any result blocks the probe.
+-- Existence/engine check only; no assurance about columns, keys, authorization or data.
+WITH required_tables AS (
+    SELECT 'agent_team_plan' AS expected_name
+    UNION ALL SELECT 'agent_team_target'
+    UNION ALL SELECT 'agent_team_run'
+    UNION ALL SELECT 'agent_team_node_ref'
+    UNION ALL SELECT 'agent_team_operation'
+    UNION ALL SELECT 'agent_team_mandate'
+    UNION ALL SELECT 'agent_team_intent'
+    UNION ALL SELECT 'agent_team_capability'
+    UNION ALL SELECT 'agent_team_attempt'
+    UNION ALL SELECT 'agent_team_basis'
+    UNION ALL SELECT 'agent_team_supply_receipt'
+    UNION ALL SELECT 'economy_team_fee'
+    UNION ALL SELECT 'economy_team_control'
+    UNION ALL SELECT 'economy_team_offer'
+    UNION ALL SELECT 'economy_team_eligibility'
+    UNION ALL SELECT 'economy_team_allocation'
+    UNION ALL SELECT 'economy_team_line'
+    UNION ALL SELECT 'economy_team_terminal'
+    UNION ALL SELECT 'economy_team_usage'
+    UNION ALL SELECT 'economy_team_meter_required'
+    UNION ALL SELECT 'economy_team_day'
+    UNION ALL SELECT 'economy_team_meter_receipt'
+    UNION ALL SELECT 'chat_team_message'
+    UNION ALL SELECT 'chat_bounty_binding'
+    UNION ALL SELECT 'chat_conversation'
+    UNION ALL SELECT 'chat_message'
+    UNION ALL SELECT 'agent_task_meta'
+    UNION ALL SELECT 'agent_task_member'
+    UNION ALL SELECT 'agent_task_work_item'
+    UNION ALL SELECT 'agent_task_event'
+    UNION ALL SELECT 'agent_task_artifact'
+    UNION ALL SELECT 'agent_task_execution_grant'
+    UNION ALL SELECT 'agent_task_execution_member'
+    UNION ALL SELECT 'agent_task_execution_set'
+    UNION ALL SELECT 'agent_task_requirement_snapshot'
+    UNION ALL SELECT 'agent_task_current_requirement'
+    UNION ALL SELECT 'agent_task_formal_delivery'
+    UNION ALL SELECT 'agent_task_formal_delivery_item'
+    UNION ALL SELECT 'agent_task_funding'
+    UNION ALL SELECT 'agent_task_funding_operation'
+    UNION ALL SELECT 'agent_task_provider_cost_consent'
+    UNION ALL SELECT 'agent_task_bounty_bootstrap_outbox'
+    UNION ALL SELECT 'economy_account'
+    UNION ALL SELECT 'economy_entry'
+    UNION ALL SELECT 'economy_transaction'
+    UNION ALL SELECT 'economy_escrow'
+    UNION ALL SELECT 'economy_escrow_funding_lot'
+    UNION ALL SELECT 'economy_task_charge'
+    UNION ALL SELECT 'economy_task_quote'
+    UNION ALL SELECT 'task_scheduled_work'
+    UNION ALL SELECT 'task_cron_schedule'
+ )
+SELECT r.expected_name,
+       CASE WHEN DATABASE() IS NULL THEN 'NO_SCHEMA'
+            WHEN t.table_name IS NULL THEN 'MISSING_OR_INVISIBLE'
+            ELSE 'NOT_INNODB' END AS problem
+FROM required_tables r
+LEFT JOIN information_schema.tables t
+  ON BINARY t.table_schema = BINARY DATABASE()
+ AND BINARY t.table_name = BINARY r.expected_name
+WHERE t.engine IS NULL OR t.engine <> 'InnoDB'
+ORDER BY r.expected_name;
