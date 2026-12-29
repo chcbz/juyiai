@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-28T19:57:55+08:00",
+    "updated_at": "2026-12-29T11:33:35+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1259,7 +1259,7 @@ runtime_ledger_json: |
         },
         "current_gate": "verifying",
         "blocker": null,
-        "next_action": "Combined checks for restricted payer and changed payee + unusable SSE; owner-independent; synthetic only."
+        "next_action": "161 unique JUnit cases; web24e: isolated PKCE + 2 unavailable previews, no billing entries. Need eligible supply, order intake, trusted meter and acceptance matrix; no release."
       },
       "T22-GREY": {
         "owner": null,

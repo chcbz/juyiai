@@ -31,3 +31,13 @@ API 位置按唯一类名检索：`git -C api ls-tree -r --name-only 3757b93b4 |
 ## V2.2 资金链路补查（API `3757b93b4`）
 
 `economy` 的 `FundedBountyCaptureCommand` 只有一个 agentId。`FundedBountyCaptureServiceImpl:45–117` 有同一物理事务、全局账户锁序、托管版本和逐项核对的可复用模式，但它要求未动用的完整托管，向单一 AGENT/EARNINGS 付款，分录幂等种子按类型而非多人槽位区分。不能循环调用来做多人结算。普通 `TaskBillingServiceImpl` 的 TASK_FEE 路径也不能用于团队分配。V2.2 的团队收款器、限制余额继承、替换后原受益保护属于拟开发能力，非已具备。
+
+## 2026-12-28 补核｜行业做法能支持什么决定
+
+| 一手材料 | 可迁移的经验 | 聚义 AI 的决定与反证条件 |
+|---|---|---|
+| Anthropic，多 Agent 研究系统 <https://www.anthropic.com/research/multi-agent-research-system> | 主责拆分、独立上下文、并行后汇总；高依赖任务未必适合，额外用量需有足够价值 | 保留单人默认路径。两个可独立验收的交付件才值得比较分工；具体试验若未通过质量、时间和成本门槛，不提高入口权重。不套用研究任务的提速或成本倍数 |
+| OpenAI Agents SDK，A2A 执行与审批恢复 <https://openai.github.io/openai-agents-python/a2a/executor/> | 审批与主体、任务及代次绑定，原子领取；结果不明先核对。关闭订阅不是取消工作 | 聊天内容不能代签，预览成功不等于可签约。丢响应查原；单独验撤回和竞签、断线和取消、资金解冻和成本核销 |
+| LangGraph，函数式工作流 <https://docs.langchain.com/oss/python/langgraph/functional-api> | 可恢复流程须区分确定性计算和有外部影响的操作，重放不能重复触发副作用 | 分开验证采纳、模型消费、计量和扣款；在各提交点断开后对照数据库和受信回单，页面恢复不证明没有重调 |
+
+这些资料提供设计对照，不要求引入对应框架。**跨所有者组队、逐岗分账、2–3 人默认规模、入口位置都是本产品的选择，不是外部资料证明的最优解。** 仍以[本地反例与配对试验](acceptance.md)为准。
