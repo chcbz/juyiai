@@ -27,14 +27,14 @@ jobs:
     start: 0
     units: 3
     needs: []
-    owns: [web/prototypes/juyiting/index.html, web/prototypes/juyiting/team-delivery.css, web/prototypes/juyiting/team-delivery.js, web/prototypes/juyiting/specs/prototype-spec.md]
+    owns: [web/prototypes/juyiting/index.html, web/prototypes/juyiting/interaction-completion.js, web/prototypes/juyiting/team-delivery.css, web/prototypes/juyiting/team-delivery.js, web/prototypes/juyiting/specs/prototype-spec.md]
   - id: WEB
     role: developer
     lane: 3
     start: 3
     units: 6
     needs: [UX]
-    owns: [web/src/components/world/JuyiHall.vue, web/src/components/juyiting, web/src/composables/juyiting, web/src/stores/api.js, web/tests]
+    owns: [web/src/components/world/JuyiHall.vue, web/src/components/juyiting, web/src/composables/juyiting, web/src/stores/api.js, web/src/stores/util.js, web/src/composables/useAccountSecuritySession.js, web/src/utils/browserSessionBoundary.js, web/tests]
   - id: MONEY
     role: developer
     lane: 2

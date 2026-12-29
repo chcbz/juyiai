@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-29T11:33:35+08:00",
+    "updated_at": "2026-12-29T13:00:19+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1170,22 +1170,22 @@ runtime_ledger_json: |
       "T22-UX": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "a637d93d53e09a3170b392fd1205c46023cc848d",
-          "tree_sha": "e7a1131bdfe21927de22712050db348684cb9b21"
+          "commit_sha": "d8eacb72a2f691697cff635e6edce2de1c3135f7",
+          "tree_sha": "2ad0274f8db9bcba057ba41b99101a19c3050d99"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "Prototype spec paths a637d93d, content identical to aea52e5d. Astra ACCEPT. All-docs navigation check clean, no added test claims."
+        "next_action": "d8eacb72 P18 only; ux25c 4 sizes and resize login, Astra High 01a2bff1-ac88-7c43-b646-e2828bd342b2 ACCEPT; no real login claim."
       },
       "T22-WEB": {
         "owner": null,
         "exact_sha_tree": {
-          "commit_sha": "f124bd15ede78c8a0be980bfa9bef39508650970",
-          "tree_sha": "287e2e534cf6d1669ad952787fbbcebf57945e40"
+          "commit_sha": "041b54a4b6382a2ec859cfedd205e8c797724c21",
+          "tree_sha": "db7aa3633f3d387e84ab31b8bdc49e5b66236137"
         },
         "current_gate": "accepted",
         "blocker": null,
-        "next_action": "Web c869f42b; Astra independent ACCEPT; targeted 534, 76 + build, injected denials + ui21b 11/11; SSE error tracked separately. Not release."
+        "next_action": "041b54a4 reviewed 01a2c019-808b-7700-96ff-980f83813fd8; identical tree b160d136, 535/127/76/171 passed and build; web25b real PKCE same-browser logout retry/switch, ui25b synthetic only. Not release."
       },
       "T22-MONEY": {
         "owner": null,
@@ -1248,18 +1248,14 @@ runtime_ledger_json: |
         "next_action": "86671aa59 integrated: q-frozen02 5/5 includes signed lead withdrawal and replacement while unchanged slots retain frozen quote."
       },
       "T22-JOIN": {
-        "owner": {
-          "agent": "team22-coordinator",
-          "profile": "main_orchestrator",
-          "mode": "verifier"
-        },
+        "owner": null,
         "exact_sha_tree": {
           "commit_sha": "16182aa016ca3ce74d91736fad676611922ce1bf",
           "tree_sha": "45df80753467aa77b7d29aa04990d096707f215a"
         },
-        "current_gate": "verifying",
+        "current_gate": "blocked_dependency",
         "blocker": null,
-        "next_action": "161 unique JUnit cases; web24e: isolated PKCE + 2 unavailable previews, no billing entries. Need eligible supply, order intake, trusted meter and acceptance matrix; no release."
+        "next_action": "web25b original jar: same-profile logout/switch and unavailable previews; ui25b synthetic 11/11. Need independently eligible providers, trusted executable, isolated gateway and meter, funded non-test policy before real E2E. See release-gaps.md; no deployment."
       },
       "T22-GREY": {
         "owner": null,
