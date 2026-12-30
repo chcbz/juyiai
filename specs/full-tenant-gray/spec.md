@@ -11,7 +11,11 @@ API配置提供业务tenant；公共持久化负责SQL隔离；独立存储和�
 环境配置→入口一致性准入→可信业务上下文→公共隔离查询/领取→业务权限。
 
 ### 明确边界
-不写死tenant0/1，不让请求覆盖配置；全局账号与业务租户分开；用户已冻结未实施范围，本次规格整理不重新授权。
+不写死tenant0/1，不让请求覆盖配置；全局账号与业务租户分开；2026-12-30 [取代：§3 未实施范围一律冻结] 用户确认恢复聚义 AI 全量灰度所需的租户适配。先验普通事项建单、原键查回、草稿、查询和详情，再逐路核对下游；其余历史改造保持冻结。不授权生产变更、真实收费、真实付费模型或放量。全量灰度通过前不合 develop。
+
+隔离 `grey` 的普通事项入口以 `cyf.grey.ordinary-tasks.enabled=true` 单独开启（缺省关闭），不借用团队预置单授权。仅允许登录用户本人、当前进程租户和客户端；V2 建单 `POST /agent/tasks/creation-operations/v2` 和原键 `GET /agent/tasks/creation-operations/v2/request` 不接收查询参数或团队协议。复用原报文与 `Idempotency-Key`，同键同体复用回执、异体 409、其他人查不到。保存不触发委派、授权或扣费。
+
+同一开关开放 `POST /agent/tasks/{search,status-counts}`、仅正十进制 ID 的 `GET /agent/tasks/{id}`，以及 `/agent/hall/drafts` 新建/列表、服务端 `hdr_` ID 的查看、按原版次替换、放弃、提交和 `GET /agent/hall/submissions/request`。仅草稿列表可带单一 `cursor`。只有 `TASK_CREATE` 可提交，沿用版次、授权确认和幂等键；版本过期不覆盖，重放不增单。此开关不授予团队操作、执行和计费权限。
 
 通用开发/验证约束：[统一开发约束](../architecture-convergence/development-principles.md)。业务字段、状态、错误及测试细节仍由本专题下文和详设维护。
 

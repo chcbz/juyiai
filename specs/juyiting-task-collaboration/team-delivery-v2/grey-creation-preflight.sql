@@ -5,6 +5,7 @@ WITH required_tables AS (
     SELECT 'agent_task_creation_operation' AS expected_name
     UNION ALL SELECT 'agent_task_meta'
     UNION ALL SELECT 'task_plan'
+    UNION ALL SELECT 'task_item'
     UNION ALL SELECT 'agent_task_event'
     UNION ALL SELECT 'agent_task_current_requirement'
     UNION ALL SELECT 'agent_task_requirement_snapshot'

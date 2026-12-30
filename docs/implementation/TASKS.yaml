@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-29T13:00:19+08:00",
+    "updated_at": "2026-12-30T19:57:39+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1248,14 +1248,18 @@ runtime_ledger_json: |
         "next_action": "86671aa59 integrated: q-frozen02 5/5 includes signed lead withdrawal and replacement while unchanged slots retain frozen quote."
       },
       "T22-JOIN": {
-        "owner": null,
-        "exact_sha_tree": {
-          "commit_sha": "16182aa016ca3ce74d91736fad676611922ce1bf",
-          "tree_sha": "45df80753467aa77b7d29aa04990d096707f215a"
+        "owner": {
+          "agent": "team22-coordinator",
+          "profile": "developer",
+          "mode": "writer"
         },
-        "current_gate": "blocked_dependency",
+        "exact_sha_tree": {
+          "commit_sha": "5ed84bffbc3402a6afbe842a7a1a1c4deb047d8b",
+          "tree_sha": "0bba37e686e55fa8180123923cd6c94c0147519e"
+        },
+        "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "web25b original jar: same-profile logout/switch and unavailable previews; ui25b synthetic 11/11. Need independently eligible providers, trusted executable, isolated gateway and meter, funded non-test policy before real E2E. See release-gaps.md; no deployment."
+        "next_action": "2026-12-30 tenant adaptation resumed: verify ordinary intake, draft and reads in loopback grey only. Live providers, trusted metering & non-test policy remain unavailable, no release."
       },
       "T22-GREY": {
         "owner": null,
