@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-31T23:42:17+08:00",
+    "updated_at": "2027-01-01T00:27:10+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "5973eb53514cd064ecc828c13d22a2b537556317",
-          "tree_sha": "29892b0387c7b9adebddb92a7f317eff8751e75f"
+          "commit_sha": "0524d1aa4845c995fb87ac90a7f3db7783a952b3",
+          "tree_sha": "3920469f5a6ff6d05cf1f013e31b7d276fe9b3c8"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "同一 API 13/14 批分别 339 项通过：同单推荐、安装授权查询、停用复核、独立组队及测试分账；接续 Web 原型简化和同候选灰度验收，未发布"
+        "next_action": "Web 19 批 669 项及六屏组件通过；已验隔离库预检，接续同候选整站登录、上传、新建及推荐组队，未合 develop、未发布"
       },
       "T22-GREY": {
         "owner": null,
