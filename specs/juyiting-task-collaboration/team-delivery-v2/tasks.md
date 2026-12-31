@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `e9cb5f437`、Web `1df187c7`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `b31acfd2f`、Web `e53dd4e3`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -30,6 +30,7 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 1. 先看 [专项证据和未完成批次](verification.md)。本机 `cyf-team22/checks/`、`evidence/`、临时 MySQL、工具链、JAR、Web dist 和账号均不随 Git 交付。服务器须按仓库规范从固定版本构建，记录实际制品 SHA，准备独立仅回环 MySQL 8、Redis、合成账号、测试钱包、离线执行器和浏览器，禁止复用共享数据。生产、共享站、真实收费及付费模型都不在本轮范围内。
 2. 用 `api/starter/src/main/resources/application-grey.properties` 的 `grey` 配置，明确 `CYF_BUSINESS_TENANT_ID`、`CYF_BUSINESS_CLIENT_ID`、隔离存储根和资料限额。仅隔离实例启用 `cyf.grey.ordinary-tasks.enabled=true`。独立报价另需 `cyf.grey.ordinary-tasks.quotes-enabled=true`、`economy.preview.enabled=true`、精确的测试租户与客户端 `allowed-scopes`，保持 `economy.preview.test-issuance-enabled=false`。对临时库分别执行[建单预检](grey-creation-preflight.sql)、[候选、独立报价与团队预检](grey-preflight.sql)和[原包运行依赖预检](grey-runtime-preflight.sql)。用应用身份查可见性，任一有行先核对。第三份补查登录、审计、概览、后台调度、本领和报价注册列；不是迁移，也不代表整库就绪。旧 `pricing_profiles_json TEXT` 无法覆盖 1 MiB 成本报告，报告与摘要还须可置 NULL 以便撤回。隔离空库在 `agent-runtime-pricing-profiles-v1.sql` 之后核对同目录 `agent-runtime-cost-profiles-v1.sql`；仅按授权维护，不在启动时改库。先验证普通用户能经 PKCE 登录、上传两份不同的文本资料，再从办事页填写“读书会通知核对”，选初版、变更单各 v1，提交一次。记录 201/E0、服务端 taskId、版本 0、需求版 1、两条 INPUT、唯一回执，确认无执行授权和预占。不要写库补状态。
+   **单人预占依赖**：独立空库在经济域基础表之后按顺序使用 `api/economy/jia-economy-mapper/src/main/resources/db/` 中的 `economy-task-quote-preparation-v1.sql`、`economy-task-quote-features-v2.sql`；按原方案核对 `economy-usage-capture.sql`。应用身份运行 `grey-preflight.sql`，准备表或解析视图不可见即停止；预检不证明视图定义正确，还须核实 `SQL SECURITY INVOKER`、版本及实际读取。不要对已有库盲目重放脚本、改用基础表替代解析视图或给应用加 DDL 权限。
 3. 保留同一单和存储，只对已核实的测试单配置 `cyf.team.grey-task-ids`，不得照抄旧 ID 或开启任意任务。核对 `EsSecurityContextConfig`：还需 `cyf.team.native-isolated-enabled`、`economy.team.isolated-enabled`，政策名单 `cyf.team.grey-policy-agent-ids` 与供给开关独立。核对团队启用、供给审批、`notice:1`、测试费率、调度、原生能力和正式交付前提；仅配路由不代表有合格供给。固定租户的 `grey` 调度还须在这个私网实例内显式设置 `CYF_LOCAL_QUEUE_ENABLED=true`；仅设置 `cyf.task.scheduling.enabled=true` 会注册任务但不启动队列消费者。确认健康 `UP`，观察本分区 `agent.team-dispatch` 的 `next_fire_at` 持续推进；核后台失败和审计写入，不手动推进游标。再检查 `GET /agent/tasks/{id}/team/options`（`Team-Protocol: team-2`），发单人应能核对两份资料版本与摘要，提供者不可代读。另一个未列入名单的任务仍应被拒。
 4. 发单人无自有 Agent，两个外部账号各有一名可接单 Agent。两位分别走本人安装、enroll、session、WS 注册，核对注册回执之后的能力索引与会话仍有效。`durable_session_ready` 的技能恢复还要查 `agent_command_delivery` 和 `agent_outbox_event`；缺表可能先发 ACK 再断开，不可仅以 ACK 或候选条数判在线。各自开启外部接单，离线执行器公布支持模板，再分别确认供给条款。普通 v6 与团队收件箱会同轮查询，须同时核 HTTP 状态和结果，不能只看团队命令发现。签约前在实际执行身份下验证`runtime/conf/codex-bridge/README.md` 的离线沙箱条件，`bwrap` 不可用时必须撤回模板，验证拒绝供给、无可签计划和零预占；取消退款另用具备履约条件的独立测试单。核验候选与手选、推荐预览，不限归属，未确认零授权零预占。以浏览器确认一次，两个独立执行各读其资料，有冲突回原议事裁决，合稿只读两卡与裁决，验收核对两件下载和一次测试结算。另单核取消、局部返工和[其余 28 项复验要求](release-gaps.md)。合成执行不能证明真实供给、真实并行收益或商业效果。
 
@@ -41,9 +42,11 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 **原包浏览器接续（135、137、139、143、146 批）**：按 [核验记录](verification.md) 采用测试专用回环配置；不能把已编入生产 OAuth 地址的包直接用于私网。沙箱 Chromium 走登录页及 PKCE，不填充会话。办事 → 提出需求 → 只填描述 → 开始办事，核对 `POST /agent/hall/drafts` 201 和同草稿 `submit` 202（非直接 POST 建单接口），再用回执中的任务号比对详情、候选、推荐和报价。单文本实测能手选两个外部人选、改选不重取价，仍无技能依据、仅 1 文兜底。139 批在两人在线时另用两份新上传的文本资料提交，核验固定 v1 和摘要；提交 202 后在工装丢弃回执，页面只查原、不重发，320/390 的资料和取消操作不再被密议入口遮挡。该新单不在团队名单内。143 批另起空库，已用同一浏览器新单走完两份上传、提交、原键查原、精确准入、原库重开、两名外部上线、重登后从最近事项进入并推荐分工预览；无沙箱时供给 409、预览不合格，零预占。146 批同一新单复验推荐（无偏好）和手选（两名不同外部人选）均无合格组合。144 批已复核构建机执行身份创建 namespace 被拒；先在获准且支持非特权隔离的执行环境完成就绪握手，不更改宿主安全策略。接续须用具备履约条件的提供者走同样路径，不能把名单准入、准备单或隔离 HTTP 集成结果当成浏览器签约。
 
-**155 批浏览器复测**：API 33 批原 JAR 配 Web 31 批，发单人直接查看范围时服务端返回空选项而非读取失败，关闭不改版、不重取价。先核对有效的已发布规格，不能靠改写需求或补库模拟。
+**155 批浏览器复测**：API 33 批原 JAR 配 Web 31 批，发单人直接查看范围时服务端返回空选项而非读取失败，关闭不改版、不重取价。先核对有效的已发布规格，不能靠改写需求或补库模拟。163 批起，Web `ab6c56c6` 在原入口就地反馈空范围或读取失败，不弹空表单。
 
-**同单实算和团队切换（33 批）**：隔离 HTTP `indexedOrdinaryPricedTeam` 已覆盖普通新单初版预览、范围确认后重报、旧版拒绝、双外部推荐签约与验收分账。在浏览器正例复跑时，先核对可选范围和有效报价规格，再检查同一事项号、当前任务版/需求版及两份原件；重放签约和验收后都只能有一笔对应团队报价的扣款。不得复用测试安装、离线向量或以测试报价作为产品默认值。
+**35、162 批接续**：已核实单人兜底报价和双外部团队在服务层两种竞签顺序及回滚。原包预检在缺准备表和视图时分别阻断，结构完整后应用可读两条报价；仍无有效规格和合格团队，不将竞签套件当浏览器正例。37、38 批补齐分组实算后单人及团队的两种竞签顺序和回滚；复验需求改版、报价过期和已签查原。原包仍须用真实可用供给重走。168、169 批两位外部提供者均不能读取发单人的预览回执；169 批浏览器丢响应后查原一次恢复，未重复预览。下一步核对有合格供给时的新报价与旧回执，不能把无报价的 200 当作失效的 409。
+
+**同单实算和团队切换（33、35 批）**：隔离 HTTP `indexedOrdinaryPricedTeam` 已覆盖普通新单初版预览、范围确认后重报、旧版拒绝、双外部推荐签约与验收分账。在浏览器正例复跑时，先核对可选范围和有效报价规格，再检查同一事项号、当前任务版/需求版及两份原件；重放签约和验收后都只能有一笔对应团队报价的扣款。不得复用测试安装、离线向量或以测试报价作为产品默认值。
 
 ### 3. 实现缺口与合并条件
 

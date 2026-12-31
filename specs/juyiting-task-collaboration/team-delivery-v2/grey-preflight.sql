@@ -1,5 +1,5 @@
 -- MySQL 8, read only. Select the isolated grey schema first. Any result blocks the probe.
--- Existence/engine check only; no assurance about columns, keys, authorization or data.
+-- Object kind and base table engine only; no assurance about columns, keys, authorization or data.
 WITH required_tables AS (
     SELECT 'agent_team_plan' AS expected_name
     UNION ALL SELECT 'agent_team_target'
@@ -53,6 +53,7 @@ WITH required_tables AS (
     UNION ALL SELECT 'economy_budget_group_head'
     UNION ALL SELECT 'economy_budget_group_revision'
     UNION ALL SELECT 'economy_task_quote_batch'
+    UNION ALL SELECT 'economy_task_quote_preparation'
     UNION ALL SELECT 'agent_task_meta'
     UNION ALL SELECT 'agent_task_member'
     UNION ALL SELECT 'agent_task_work_item'
@@ -88,4 +89,13 @@ LEFT JOIN information_schema.tables t
   ON BINARY t.table_schema = BINARY DATABASE()
  AND BINARY t.table_name = BINARY r.expected_name
 WHERE t.engine IS NULL OR t.engine <> 'InnoDB'
-ORDER BY r.expected_name;
+-- Issuing an offer can succeed without the view used by reservation and replay.
+UNION ALL
+SELECT 'economy_task_quote_resolved', 'MISSING_OR_INVISIBLE_VIEW'
+WHERE NOT EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE BINARY table_schema = BINARY DATABASE()
+      AND BINARY table_name = BINARY 'economy_task_quote_resolved'
+      AND table_type = 'VIEW'
+)
+ORDER BY expected_name;

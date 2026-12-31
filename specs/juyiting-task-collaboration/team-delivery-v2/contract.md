@@ -40,6 +40,8 @@
 
 **一致性**。方案摘要由服务端对 `{schema,scopeRef,taskVersion,requirementRevision,requirementDigest,plan,bindingSetDigest,policyRevision,mode,authorityDigest}` 规范编码后计算，scopeRef 为受域不透明值，计划不含自身摘要、报价、临时句柄、展示名。报价另绑定该摘要、付款主体、币种、总额、各行分配摘要、有效期和费率版本，避免循环。预览不中止其他端的有效报价；变更需求/目录使旧报价失效；有效期内按所确认的那一份报价成交。集合去重并按稳定键升序（slot、nodeId、生产节点+port、port、字段 ID），时间轴等语义序列不重排；对象键按 UTF-8 字节序，字符串不做 Unicode 归一化，拒绝孤立代理项，除双引号、反斜杠及控制字符不转义，前二者用短转义、控制字符用小写 `\u00xx`，无空白，整数十进制。文件按原始字节。Java、JS 金样逐字节一致才冻结。
 
+**预览有效性**。可用的 `PREVIEW` 回执仅限当前任务版、需求版和有效期。查原和同键同内容重放都须复核；版本不符或报价过期返回 409 `PLAN_STALE`，不能确认旧价。已签约的 `CONFIRM` 回执不因报价过期消失。查不到、连接失败均不等于签约失败，不得重发或另行扣款。
+
 **并发**。新增 POST 用 `Idempotency-Key`（16–100 可见 ASCII，无空格）；同 S+主体+动作+键同规范负载重放，先核人类读权再查原，异载荷 409 KEY_REUSED。并发首写同根串行，事务内再次查原；未知时保留受域意图，查原或同键同内容，不换键不转单人。`taskVersion` 守签约等根事实；`controlVersion` 在初始化完成、暂停/恢复、问题生成/裁决、切代、提交、终态和可控条件变化时提升；`eventVersion` 在任一可见变化时递增，普通兄弟进度不用作操作前置条件。问题、退改还需校验具体来源。400 TEAM_INVALID；404 TEAM_NOT_FOUND 合并无权限/不存在；409 PLAN_STALE、DECISION_STALE、TEAM_CAPABILITY_REQUIRED、NOT_ELIGIBLE、HOLD_UNAVAILABLE；429 TEAM_LIMIT；503 TEAM_UNAVAILABLE，网络故障和不能证明回滚一律按未知处理。
 
 **成果核对**。锁定原任务，按租户、客户端、发单人和付款主体验权；限定 `reviewing/HELD` 或 `completed/CAPTURED`。重查当代计划与分配、最新提交、工作项、会话来源、清单顺序和逐件字节。验收将审核行从版本 1 推进到 2，不改签提交指针或成品。无权或旧批次不返回内容，证据不一致整批拒绝。验收弹窗另核对冻结批次 RESULT 的一一对应关系及正文 SHA-256，失败禁验；只允许原批整体验收。团队验收查原用原键 GET `/delivery-review-operations/request`，已有 operationId 则 GET `/delivery-review-operations/{operationId}` 且不再附幂等键。两者均须协商头。
