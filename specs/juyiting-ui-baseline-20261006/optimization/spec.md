@@ -24,6 +24,10 @@
 
 普通建单和修改正文不增加必填项。复用现有需求编辑器，费用旁的快捷入口直接聚焦交付内容，选定后才展开相应数量、可用资料和验收要求；没有已发布规格或读取失败时不展示空表单。缺项在对应输入处提示并聚焦，保存结果未定时滚动至核对提示。保留显式核对、修改撤销勾选、版本与身份隔离和原请求恢复。见[原型规格](../../../web/prototypes/juyiting/specs/prototype-spec.md)和[集成验收记录](../../juyiting-task-collaboration/team-delivery-v2/verification.md)。
 
+### P05 分工预览（隔离候选）
+
+「比较分工办理」不改变单人选择。默认推荐只需确认交付范围和必要的资料对应；人选与替补可选，默认收起，展开不发请求，未选择时明确「请系统推荐」。已有自选、锁定或开启替补时直接显示，名单刷新不能藏起失效选择。手选和授权模式不折叠必选操作，授权须明确主责、名单、预算和截止时间。只在用户发起预览时提交，切换模式不代签、不代授权。交互边界见[分工方案](../../juyiting-task-collaboration/team-delivery-v2/spec.md)及[原型](../../../web/prototypes/juyiting/specs/prototype-spec.md)。
+
 ## 待承办详情：首次交付选择
 
 事项详情的当前候选可按需查看并明确固定首次交付；查看不发起交付请求，固定后不自动点将、预占或扣费。交互状态与移动端共用[现行原型](../../../web/prototypes/juyiting/specs/prototype-spec.md)，后端选择绑定、报价与验收范围沿[推荐与费用预算详设](../../juyiting-assignee-recommendation/recommendation-budget-redesign-20261123.md)。离线演示不代表生产已开放该能力。

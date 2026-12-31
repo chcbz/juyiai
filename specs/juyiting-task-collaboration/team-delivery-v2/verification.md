@@ -2,6 +2,15 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 普通新单同单推荐和手选预览、移动端精简
+
+- 144 批按 143 批隔离身份只读核对：`bwrap` 创建 namespace 返回 `Permission denied`；系统启用 AppArmor，非特权 userns 限制为 1、clone 开关为 1、最大数量 23821。证实执行前提不满足，不能单凭这些值归因于唯一策略。未调整安全策略。`cyf-team22-1231/status144.log` SHA-256 `a350cf56295cfe0aa52065b3a911a51dd422ce4c17d0bb38fd787692dcbf025b`。
+- P05 原型 `web/prototypes/juyiting/index.html?scenario=ready&reset=1#home` → 分工办理示例 → 读书会 → 开始办事 → 分工办理 → 调整方案。`proto31c` 在 320、390、1440 核对收起、空格展开、手选、回推荐、授权和退出。原型入口、脚本、样式及规格摘要相符；完整旧清单另有六项既存差异（armory-draft.js、armory.js、made-tool-preview.js、pages.html、tool-sheet.css、workbench.js），未改写这些文件或为其背书。
+- 固定控制器 `7a62fb4b`，API 27 批、Runtime `67c8fae4` 不变。Web `1df187c76c402173970dda63cd0739d9db43469d` / tree `a161343af640ee6b1a4195f7fd8e0eaa9a31575e`，指定 worker `cyf-team22-1231-31-web`，约 59 秒，774 通过、失败和待执行均 0，仍有 4 条 TMX 预取警告；回环配置验真，636 文件逐一核对。包 `ec0ff3911e7cf6eefff42063e48f9d1f5ced3ded3a60e9afa6791c13c480514b`、清单 `76d4b275b09078cdcebbb308c609af8cc9815ddba2cfe9b5eab73103a53534d9`、报告 `10d93b10340add598e1bf57fd2d3593ee2a35c7c99acf4d8e437659c3491aa41`。仅测试，不安装。
+- 145 批手选断言用外层 fieldset 误计自动替补，未发第二次预览，保留失败；146 批只改工装，分别限定两个岗位锁和替补复选框。独立空库按 143 批双浏览器流程上传两份 v1、丢弃提交 202 后按原键查原一次、同单重启精确准入，另一单与两提供者仍拒绝。三宽度默认预览可点击、无横溢，键盘展开均为「请系统推荐」，授权预算和期限可见。两人在线但供给确认 409，推荐 `NO_MATCH`，单人仅一次批价、各 1 文兜底。团队推荐无指定、无锁，手选两位不同外部人选、各岗锁定；两次资料一致且未开自动替补。切回推荐保留并显示两人，无第三次预览。两次 HTTP 200 均为 `NOT_ELIGIBLE`，无方案与总价。钱包 2000，执行授权、运行、托管、交易、分配和要约均 0。浏览器与 worker 退出 0，审计失败 0。事件流仍由工装拦截，经济能力及日程 403，验收上下文 403/404，未验实景、合规供给、实际计量、履约正例及 FULL。
+
+`site146.log` SHA-256 `ace6d8216eaa5dad44f81a072aa629fd33032be2f20a9e17c5600f6adf2b7d52`，`events.json` `7aa5a16919db6490a6863277014faf17ea2d4a3276bbbaf924042cf2a7618c70`，`second/default320.png` `3d19c37288804a67437cf847ca815e3ae3e343b22d9069ac62e994838a6a567b`，`second/manual-refused.png` `17fdfa7e4b1c8ff176749c3d5473000f77f8da7adbbf7c224440bfcdf15f85e2`。
+
 ## T22-JOIN · 2027-01-01 · 同一浏览器新单：未准入到精确准入、双外部与推荐分工负例
 
 与下节 139 批相同构建输入，另起专属空库。140 批控制端中断（退出 143，worker 写管道失败），确认对应单元已退出；不计通过。143 批改为原句柄长等完整退出，两次全新 Chromium 上下文各走登录与 PKCE，未填充登录态。证据在 `cyf-team22-1231/site143`，测试代理只转发本批操作，不接外网。
