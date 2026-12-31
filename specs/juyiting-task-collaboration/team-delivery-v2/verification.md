@@ -2,6 +2,13 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 团队候选分页与每岗推荐上限
+
+- 之前推荐只读第一页，即使预算超过 50 也遗漏后页，合格名单未按职责限量，可能在组合搜索时耗尽预算。仅推荐发现按游标继续、批量观察会话，再按资格和价格筛选，每个未指定职责最多八名。手选、委托招募、锁定签约与替补范围不变。没有新增身份或按角色定价分支。
+- `TeamCoreMySqlTest`（独立 MySQL、候选策略与计价为测试替身）：前 50 人均无能力，预算 50 只取一页并提示 `TEAM_LIMIT`；预算 52 仅再取两人，预览 160 文，手选不调分页，无预占或工作项。另一例先排除最高分离线和次高分无价者，剩余九名只取八名，低分榜外点名仍保留。`TeamContractsTest` 双岗各 12 人，每岗筛至 8 人，排同一执行绑定后 56 组，点名及替补均受保护。复跑 `indexedOrdinaryPricedTeam` 等受控案例不等于原包履约。
+- 控制器 `aaa4caaf`，Runtime `67c8fae4`，API `46628cac335d5dbbce31ce4755ad40a3119abc5d` / tree `27c423ed95d9b72d9ce7db0ee79c6521b219f45a`，指定 worker `cyf-team22-1231-41-api` 计划、预检、串行 Gradle、依赖、分层、fresh JAR、制包及证据回传通过，约 483 秒，超 300 秒热目标，未超 600 秒。35 类 387 通过，失败、错误、跳过均 0；Contracts 8、CoreMySql 26、DeliveryCanary 28。独立 ES 核停。SHA-256：JAR `18be595cf9787a793112519dd6731ea7fae689338b8ee18864661829e6dc997a`，包 `3287e3819ec255f0c45fe2c0b4218525bea4aa304c00a65f04a2407b2be8eb06`，构建证据 `4ac06d6c2e839e8f862febf2581134ea2f5c0250dc404b193d440c88ed8b46ad`，CoreMySql XML `e83ef87fd3d647715bdb851cd9e5ab61e65682c442508fb0414d28f6d6ce9413`，DeliveryCanary XML `d0513cd38bf3299c313837a8a88cf5c4d6f54d4e79ccb79e89f8b06a136b65e3`。
+- 174 批用 API 41 原 JAR、Web 40、同 Runtime 复测 169 批。独立空库，普通登录、两份资料、同单准入；两人在线但供给 409，交付范围为空，单人 `NO_MATCH`、两条 1 文固定兜底。推荐与手选预览均不合格，丢响应后同键查原一致；两个外部账号各查两键均 404，补充重放后仍只有两条预览回执。无执行授权、团队运行、扣款、托管、分配或交易。审计失败 0，浏览器与 worker 均退出 0。未验真实后页供给、可签团队、事件流或地图。`site174.log` SHA-256 `30d30d03e90a06f53e6b017c9c709333d6c3afe8829a140431d8e2900be01905`，`events.json` `987d850c7ac8c6a756d278faa6afb08dc5e7514e91c8c38f9b07995f3312f047`，`second/recover.png` `e3c8a5c52d18326d02e29dcf1c6b6b73a0e7c44d599c39197c8727ef8a101dea`。
+
 ## T22-JOIN · 2027-01-01 · 预览失效后恢复与原包回执隔离
 
 - 168 批：API 38 批原 JAR、Web 36 批、Runtime `67c8fae4`，复跑 163 批。浏览器在同一普通新单先推荐后手选，各得一次 `NOT_ELIGIBLE`。另用同一发单人的独立登录，分别 GET 查原、POST 同键同内容重放，回执全等；两位外部提供者各查两把键均 404，无业务数据，发单人再查仍一致。按租户、客户端、事项核对仅两个不同 PREVIEW 回执。供给仍 409，`NO_MATCH`、两条 1 文固定兜底，零授权、运行、扣款、托管和交易。浏览器、worker 均退出 0，审计失败 0，未验事件流和地图。`site168.log` SHA-256 `cc1110587eccd8d80cbc61092b03f423090b4e51bdfe4c649e903a4fa253d587`，`events.json` `b7baca6b45c192c1dae36b4fca33fb9ad9f0ccf5c1b5f0ae2bf32d96d9ba4e23`。
