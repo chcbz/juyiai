@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T20:51:24+08:00",
+  "updated_at": "2026-12-31T20:51:17+08:00",
   "records": {
     "519426d13829f166675e282695b319135426fb8e844a7b4d7dddcd475770c140": {
       "task_id": "RUNTIME-LEASE-SEPARATION-20261112",
@@ -2601,6 +2601,33 @@
       "release_cache_policy": null,
       "artifact": null,
       "recorded_at": "2026-12-28T20:51:24+08:00"
+    },
+    "2030cef17261b75fdf81318e9a2453036de1819d26f31a7c4b9cb9d86f3a04c5": {
+      "task_id": "T22-JOIN",
+      "tree_sha": "daa951ed2a273a535502ac814cfdf015f4345689",
+      "selector": "-I /home/chc/wsps/cyf-team22/checks/boot46.gradle :validateLayering :starter:bootJar",
+      "fixture_digest": "b4c6ae7b8b518603e726962e1e85a119f0cc2d0832c4485d1c126c4e35764549",
+      "result": "accepted",
+      "command": "/home/chc/.gradle/wrapper/dists/gradle-9.3.1-bin/e6fpmcitnr2cbhj7h6pdk7btv/gradle-9.3.1/bin/gradle -PrepoUsername= -PrepoPassword= -PsnapshotsRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused -PreleasesRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused --no-daemon --no-parallel --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1300m -Dfile.encoding=UTF-8 --offline -I /home/chc/wsps/cyf-team22/checks/boot46.gradle :validateLayering :starter:bootJar",
+      "effective_argv": [
+        "/home/chc/.gradle/wrapper/dists/gradle-9.3.1-bin/e6fpmcitnr2cbhj7h6pdk7btv/gradle-9.3.1/bin/gradle",
+        "-PrepoUsername=",
+        "-PrepoPassword=",
+        "-PsnapshotsRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused",
+        "-PreleasesRepoUrl=file:///mnt/Workspace/cyf-team22-1227/unused",
+        "--no-daemon",
+        "--no-parallel",
+        "--max-workers=2",
+        "-Dorg.gradle.jvmargs=-Xmx1300m -Dfile.encoding=UTF-8",
+        "--offline",
+        "-I",
+        "/home/chc/wsps/cyf-team22/checks/boot46.gradle",
+        ":validateLayering",
+        ":starter:bootJar"
+      ],
+      "release_cache_policy": null,
+      "artifact": null,
+      "recorded_at": "2026-12-31T20:51:17+08:00"
     }
   }
 }
