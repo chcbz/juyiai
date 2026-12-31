@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `7bf2764c7`、Web `f1954453`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `7bf2764c7`、Web `abee7fd6`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -33,10 +33,12 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 3. 保留同一单和存储，只对已核实的测试单配置 `cyf.team.grey-task-ids`，不得照抄旧 ID 或开启任意任务。核对 `EsSecurityContextConfig`：还需 `cyf.team.native-isolated-enabled`、`economy.team.isolated-enabled`，政策名单 `cyf.team.grey-policy-agent-ids` 与供给开关独立。核对团队启用、供给审批、`notice:1`、测试费率、调度、原生能力和正式交付前提；仅配路由不代表有合格供给。固定租户的 `grey` 调度还须在这个私网实例内显式设置 `CYF_LOCAL_QUEUE_ENABLED=true`；仅设置 `cyf.task.scheduling.enabled=true` 会注册任务但不启动队列消费者。确认健康 `UP`，观察本分区 `agent.team-dispatch` 的 `next_fire_at` 持续推进；核后台失败和审计写入，不手动推进游标。再检查 `GET /agent/tasks/{id}/team/options`（`Team-Protocol: team-2`），发单人应能核对两份资料版本与摘要，提供者不可代读。另一个未列入名单的任务仍应被拒。
 4. 发单人无自有 Agent，两个外部账号各有一名可接单 Agent。两位分别走本人安装、enroll、session、WS 注册，核对注册回执之后的能力索引与会话仍有效。`durable_session_ready` 的技能恢复还要查 `agent_command_delivery` 和 `agent_outbox_event`；缺表可能先发 ACK 再断开，不可仅以 ACK 或候选条数判在线。各自开启外部接单，离线执行器公布支持模板，再分别确认供给条款。普通 v6 与团队收件箱会同轮查询，须同时核 HTTP 状态和结果，不能只看团队命令发现。签约前在实际执行身份下验证`runtime/conf/codex-bridge/README.md` 的离线沙箱条件，`bwrap` 不可用时必须撤回模板，验证拒绝供给、无可签计划和零预占；取消退款另用具备履约条件的独立测试单。核验候选与手选、推荐预览，不限归属，未确认零授权零预占。以浏览器确认一次，两个独立执行各读其资料，有冲突回原议事裁决，合稿只读两卡与裁决，验收核对两件下载和一次测试结算。另单核取消、局部返工和[其余 28 项复验要求](release-gaps.md)。合成执行不能证明真实供给、真实并行收益或商业效果。
 
+**普通推荐正例的供给预检（119 批后）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。非零分区的技能安装命令、包下载和结果提交还有各自限制，仅开目录读取、种子或索引不能解决供给。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
+
 ### 3. 实现缺口与合并条件
 
 - **同一需求完成推荐、报价和团队协作。** 普通新单候选、按版次推荐和单人报价已接通，报价另行开启；团队预览、确认与验收仍按精确名单、协议和主体隔离，不自动放行。新单的隔离 HTTP 验证见 [核验记录](verification.md)，不是 FULL 浏览器验收。双外部普通新单已用独立 ES 验证公开技能的词法命中、离线混合命中及下架后即时撤回，另有 1/108 人并发实测。API 原包已用 PKCE 验证同一普通新单从空供给到两名外部候选和单人兜底价（未安装公开技能，单人 `NO_MATCH`）。旧版在沙箱不可用时仍能签约、派发再退款；110 批新版已在提供者确认供给时拒绝，未占款。另在可运行离线执行器的 20 批 HTTP 集成环境复验推荐签约至验收、测试分账；接续要用同候选在浏览器重走登录、上传到验收，核验原包的供给和索引装配（21 批已用独立 Redis、MySQL 和 ES 验证常驻队列自动维护公开技能索引，原包仍须核对发布、安装、实际会话目录、索引开关与就绪情况），在实际供给与经批准的计量环境验证估价偏差（13 批已在同一新单联验安装授权 SQL、确认、推荐、组均价与停用；14 批复验下架后独立组队，均为隔离合成数据），缺依据、无价、不可用和空候选分别处理。继续沿用已有简短输入、按需补充与显式确认方案，不增加必填项或按样例硬配好汉、价格。日程、经济能力和事件的 403 分别核对，不批量放开。
-- 按 `specs/juyiting-unified-experience/global-regression.md` 和同目录 `global-regression-cases.json` 对同一候选重新跑灰度，FULL 52 含 CORE 14；不得跨批累加或用 API 代替 UI。Web 22 批 670 项通过、六屏复验未选人报价恢复与手选保持（19 批曾验交付范围纠错）；历史六项相关套件已覆盖，仍须核对原选择集、Vue 警告、交付规格名称及整站登录和普通新单。商业化入口、账务、受信计量、政策与用户试点见 [商业化清单](commercial-readiness.md) 和 [验收](acceptance.md)。**未通过全量灰度前不合 develop，不发布。**
+- 按 `specs/juyiting-unified-experience/global-regression.md` 和同目录 `global-regression-cases.json` 对同一候选重新跑灰度，FULL 52 含 CORE 14；不得跨批累加或用 API 代替 UI。Web 23 批 671 项通过、六屏复验未选人报价恢复，另验证手选退出不换人（19 批曾验交付范围纠错）；历史六项相关套件已覆盖，仍须核对原选择集、Vue 警告、交付规格名称及整站登录和普通新单。商业化入口、账务、受信计量、政策与用户试点见 [商业化清单](commercial-readiness.md) 和 [验收](acceptance.md)。**未通过全量灰度前不合 develop，不发布。**
 
 ## 原三席排程（历史设计）
 

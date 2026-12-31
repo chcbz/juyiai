@@ -616,4 +616,4 @@ Web基线e2b68b95中，web-view重载的首帧已渲染默认首页，随后才�
 
 ### V2.2 · 普通事项候选与报价恢复（隔离候选）
 
-沿用事项详情，不加表单。无匹配但有候选显示“暂无推荐，可手选”；确认无人可选时收起空列表和无效确认，保留招募。候选上方统一显示批量报价进度或恢复操作，未选人仍可重试；已选人时固定价与预占说明分行，窄屏按钮换行。原型 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&recommendationState=NO_MATCH&budgetState=ERROR#detail`。报价和重试约束见[固定价展示](../../juyiting-assignee-recommendation/shared-budget-detailed-design.md)，原型、组件与整站证据分别见[协同核验](../../juyiting-task-collaboration/team-delivery-v2/verification.md)。
+沿用事项详情，不加表单。无匹配但有候选显示“暂无推荐，可手选”；确认无人可选时收起空列表和无效确认，保留招募。候选上方统一显示批量报价进度或恢复操作，未选人仍可重试；已选人时固定价与预占说明分行，窄屏按钮换行。手选或名册指定的人选离开当前名单时，不把其他推荐人或其价格填入确认区；展开现有人选供重新选择。原型 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&recommendationState=NO_MATCH&budgetState=ERROR#detail`。报价和重试约束见[固定价展示](../../juyiting-assignee-recommendation/shared-budget-detailed-design.md)，原型、组件与整站证据分别见[协同核验](../../juyiting-task-collaboration/team-delivery-v2/verification.md)。

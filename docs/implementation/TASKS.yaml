@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T02:21:12+08:00",
+    "updated_at": "2027-01-01T02:32:50+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "f1954453a82447ca9607365b1e8c21bf71c190ed",
-          "tree_sha": "974c4dce355d8b2885bd00b9527ab0621c35f2f9"
+          "commit_sha": "abee7fd639f1dc2f240227eddc6639e2d507e085",
+          "tree_sha": "66eb474347aad08001daab1a370dea5387aef293"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "22 批 Web 670 通过，六屏实组件报价恢复通过（HTTP 替身）；续查实际技能发布安装、可读名称、整站 FULL 与原包可履约环境。"
+        "next_action": "23 批 671 通过；手选退出不换人、同版六屏恢复通过。119 批固定原包查明技能路由、安装事实、索引及执行环境缺口；下一步按原授权核供给与合规履约，不放宽分区。"
       },
       "T22-GREY": {
         "owner": null,

@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 手选人退出不自动代换，原包核查公开技能供给
+
+Web `abee7fd639f1dc2f240227eddc6639e2d507e085` / tree `66eb474347aad08001daab1a370dea5387aef293`，控制器 `1a15a2b0468562c29140cac52b54e646a1cf0865`。22 批实组件 `roster23a.log`（SHA-256 `5156dc848d4054b2d7d8730ddb39c8d4d8bda8c0edf826ae9b19ad613b0a13e4`）复现手选 1 文的人退出后，新批次仅余另一位有依据的 13 文候选，自动切换姓名、金额并可确认，未派单。原因是有手选但未找到时继续走默认推荐。原型 `3d557d8f`（`web/prototypes/juyiting/index.html?scenario=assignee-recommendation&selectionLost=1#detail`，320、390、1440 宽）先验证，再改正式组件：同版手选或名册指定优先，失效时没有替代默认项，只保留当前人选供重选；当前名单恢复仍需新批次有效报价。沿原身份、权限代次和任务版次清理选择。
+
+- `cyf-team22-1231-23-web` 指定 worker 构建、打包和回传核验约 54 秒，70 套 671 项、失败/待执行/跳过 0，含手选与名册指定退出及批价恢复。包 SHA-256 `fcb6600a4d1169be07fe5f43336b6c8eeefa1645713644d6e856c993724cd564`，清单 `86aad691fdfbd59969cf8c4ab568ea12f03949575b1fc4f41a226b0479f9ca0e`，报告 `c9fa3836142204754b01b606133df250b7784ff2e4b8b8c9debe4a8623cdfb9f`。`ui23b.log` SHA-256 `97dc3763582cefaab740f3e86fcd4610213fe7fcc44138f07f0bec9a4865140f`，同版 Chromium 复核：手选退出、原人恢复、再退出、用户重新选择，全程未派单；另重跑 22 批六屏报价恢复。外部子组件、候选和 HTTP 仍为替身，未验整站。
+- `team119.log` SHA-256 `b4cf46c275593dbe1e0c59e58c8ac376bdfbe2cbb866a31569f1a14ca9db0cfa`：改用 21 批 API 原 JAR（`6f8ae23c44d07e5ef47c09ab8d42f9df8b4b7ac7527b19ea1ab77be1bbb80508`）及 109 批干净 Runtime，三合成用户、61 份结构输入、独立回环数据库，重跑 110 批负例。两位提供者分别用本人身份读取经济能力、技能目录及本人技能，6 次均 403 `FIXED_TENANT_ROUTE_UNSUPPORTED`。应用身份只读核对商品、版本、管理状态、安装授权、安装、权益、变更、报价规格绑定、技能订单九表均空，`agent.capability-skills` 启用巡检 0。两人接单后在线，推荐 `NO_MATCH / NOT_NEEDED`，各 1 文 `FIXED_FALLBACK`，非智能实算。团队隔离不可用，分别拒绝供给，手选和推荐均不可签，零预占、零执行授权、测试钱包保持 2000 文。118 条审计，两个阶段审计/调度失败数均 0，实例已退出。
+- 只读归因：`MinimalGreyTenantRouteFilter` 未接入上述查询；`SkillMarketplaceService.available` 依赖 `SkillInstallCommandWriter.allows`，后者仅允许租户 0；`SkillInstallResultService` 还会复核包下载与结果的分区。`SkillCapabilityRepair` 需启用索引并从本节点目录取线索。当前没有公开安装事实，故推荐直接免检索；不能反推仅打开 ES 或更改需求描述即可命中。本批未放开技能市场、安装、真实计量或付费，不能代表线上供给、报价精度或原包履约正例。
+
 ## T22-JOIN · 2027-01-01 · 无匹配可手选，未选承办人也能恢复报价
 
 Web `f1954453a82447ca9607365b1e8c21bf71c190ed` / tree `974c4dce355d8b2885bd00b9527ab0621c35f2f9`，控制器 `42a3d5af2b6645fbac614a4f6e46b1e61d6a02ef`。旧版批量取价失败时，所有卡重复报错，恢复按钮却依赖已经选人；默认推荐又要求已有有效报价。现在按原批次展示单个状态与操作，候选未选也可重试；已选仍核对该人固定价、预占与扣除时点。无依据不冒充推荐，权威空名单不展示空选择和确认。无新必填、无浏览器补价，不按金额猜测估算方式；未改接口、准入或授权。
