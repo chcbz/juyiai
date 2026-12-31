@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T02:32:50+08:00",
+    "updated_at": "2027-01-01T02:50:27+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "abee7fd639f1dc2f240227eddc6639e2d507e085",
-          "tree_sha": "66eb474347aad08001daab1a370dea5387aef293"
+          "commit_sha": "868cdb7db8411ea1786e1f24ae44d155bf4ea080",
+          "tree_sha": "ffba0aabc8fa3b4372b62fa00fe030f2e725c892"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "23 批 671 通过；手选退出不换人、同版六屏恢复通过。119 批固定原包查明技能路由、安装事实、索引及执行环境缺口；下一步按原授权核供给与合规履约，不放宽分区。"
+        "next_action": "126 批原包验索引巡检和三账号空证据，旧成本报告列误通过已补预检。继续 Web 告警、获准供给与可履约沙箱、同版整站回归。"
       },
       "T22-GREY": {
         "owner": null,

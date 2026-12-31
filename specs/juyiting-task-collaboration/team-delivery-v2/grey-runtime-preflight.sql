@@ -9,6 +9,15 @@ WITH dependencies AS (
     UNION ALL SELECT 'agent_persona', 'catalog_client_key'
     UNION ALL SELECT 'agent_persona_model', 'model_revision'
     UNION ALL SELECT 'economy_hosting_model_plan', 'plan_version'
+    UNION ALL SELECT 'agent_runtime', 'persona_code'
+    UNION ALL SELECT 'agent_runtime', 'abilities'
+    UNION ALL SELECT 'agent_runtime', 'pricing_installation_id'
+    UNION ALL SELECT 'agent_runtime', 'pricing_binding_id'
+    UNION ALL SELECT 'agent_runtime', 'pricing_generation'
+    UNION ALL SELECT 'agent_runtime', 'pricing_sequence'
+    UNION ALL SELECT 'agent_runtime', 'pricing_config_sha'
+    UNION ALL SELECT 'agent_runtime', 'pricing_profiles_json'
+    UNION ALL SELECT 'agent_runtime', 'pricing_observed_at'
     UNION ALL SELECT 'agent_runtime', 'model_sync_installation'
     UNION ALL SELECT 'agent_runtime', 'model_sync_generation'
     UNION ALL SELECT 'agent_runtime', 'model_sync_revision'
@@ -38,7 +47,13 @@ WITH dependencies AS (
                 WHEN t.table_name IS NULL THEN 'MISSING_OR_INVISIBLE'
                 WHEN t.table_type <> 'BASE TABLE' THEN 'NOT_BASE_TABLE'
                 WHEN t.engine IS NULL OR t.engine <> 'InnoDB' THEN 'NOT_INNODB'
-                WHEN c.column_name IS NULL THEN 'MISSING_COLUMN' END AS problem
+                WHEN c.column_name IS NULL THEN 'MISSING_COLUMN'
+                -- RegisteredPricingProfiles withdraws reports with NULL. CostProfileReportJson accepts 1 MiB.
+                WHEN d.relation_name = 'agent_runtime' AND d.field_name IN ('pricing_profiles_json', 'pricing_config_sha')
+                     AND c.is_nullable = 'NO' THEN 'WITHDRAWAL_NOT_NULLABLE'
+                WHEN d.relation_name = 'agent_runtime' AND d.field_name = 'pricing_profiles_json'
+                     AND c.data_type NOT IN ('mediumtext', 'longtext') THEN 'COST_REPORT_STORAGE_INCOMPATIBLE'
+           END AS problem
     FROM dependencies d
     LEFT JOIN information_schema.tables t
       ON BINARY t.table_schema = BINARY DATABASE()
