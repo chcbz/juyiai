@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-30T20:10:10+08:00",
+    "updated_at": "2026-12-31T20:33:19+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "5ed84bffbc3402a6afbe842a7a1a1c4deb047d8b",
-          "tree_sha": "0bba37e686e55fa8180123923cd6c94c0147519e"
+          "commit_sha": "1b5cb6de36250113a4da173cf375189ce36bbd96",
+          "tree_sha": "61b0916b7705cc6a861a73478abcf22523184bb0"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "2026-12-30 tenant adaptation resumed: verify ordinary intake, draft and reads in loopback grey only. Live providers, trusted metering & non-test policy remain unavailable, no release."
+        "next_action": "2026-12-31: check read-only receipts, scoped file lists and drafts in isolated grey. Live providers, trusted metering & non-test policy remain unavailable, no release."
       },
       "T22-GREY": {
         "owner": null,
