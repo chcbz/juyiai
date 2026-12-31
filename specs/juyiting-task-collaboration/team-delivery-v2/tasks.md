@@ -1,4 +1,44 @@
-# 实施指令｜三个开发席位，一条受控合并队列
+# 实施指令｜V2.2 服务器接续与原排程
+
+<a id="server-handoff"></a>
+## 服务器接续 · 2026-12-31（北京时间）
+
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，代码截止主仓 `e51771c3`，后续主仓提交补充交接。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `fca1b3b8e`、Web `047797f7`、Runtime `1423a3f`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+
+### 1. 在新目录取得候选并核对
+
+使用有四仓读取权限的账号；以下按 `.gitmodules` 使用 HTTPS。保留完整历史，不使用 `submodule update --remote`（配置指向 develop）。
+
+```bash
+set -eu
+b=feature/team22-int
+git clone --branch "$b" --recurse-submodules https://github.com/chcbz/juyiai.git juyiai-team22
+cd juyiai-team22
+git submodule status
+for m in api web runtime; do
+  test "$(git rev-parse "HEAD:$m")" = "$(git -C "$m" rev-parse HEAD)"
+done
+s=specs/juyiting-task-collaboration/team-delivery-v2
+python3 -B "$s/verify.py"
+./sddw check-docs --all-docs
+python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
+```
+
+`verify.py` 需要 PyYAML、jsonschema，只检查方案、任务图、链接和版本；最后一条只输出回归计划。子模块默认 detached HEAD。要改哪个组件，先在该组件用 `git fetch origin feature/team22-int`，确认 `FETCH_HEAD` 仍等于主仓固定的提交，再 `git switch -c feature/team22-int --track origin/feature/team22-int`（新克隆）。若已有分支或版本前移，先核差异，不强制重置。组件先提交推送，主仓再更新 gitlink、集成固定版本与验证记录。台账用既有编排器，不手改。原三席是设计估算；接续按当前根及组件 AGENTS 执行，串行写入、独立只读评审；本专题子 Agent 按 `docs/implementation/MODEL_ROUTING.yaml` 使用 `gpt-6.3-astra`，核实实际模型，不静默降级。Gradle 必须通过编排器持 `/tmp/cyf-gradle.lock`。
+
+### 2. 第一轮先复现新单，不替换成预置单
+
+1. 先看 [专项证据和未完成批次](verification.md)。本机 `cyf-team22/checks/`、`evidence/`、临时 MySQL、工具链、JAR、Web dist 和账号均不随 Git 交付。服务器须按仓库规范从固定版本构建，记录实际制品 SHA，准备独立仅回环 MySQL 8、Redis、合成账号、测试钱包、离线执行器和浏览器，禁止复用共享数据。生产、共享站、真实收费及付费模型都不在本轮范围内。
+2. 用 `api/starter/src/main/resources/application-grey.properties` 的 `grey` 配置，明确 `CYF_BUSINESS_TENANT_ID`、`CYF_BUSINESS_CLIENT_ID`、隔离存储根和资料限额。仅隔离实例启用 `cyf.grey.ordinary-tasks.enabled=true`。对临时库分别执行 [建单预检](grey-creation-preflight.sql) 与 [团队预检](grey-preflight.sql)，任一有行就先核结构。前次缺 `task_item`；SQL 仅检查表与引擎，不是迁移。先验证普通用户能经 PKCE 登录、上传两份不同的文本资料，再从办事页填写“读书会通知核对”，选初版、变更单各 v1，提交一次。记录 201/E0、服务端 taskId、版本 0、需求版 1、两条 INPUT、唯一回执，确认无执行授权和预占。不要写库补状态。
+3. 保留同一单和存储，只对已核实的测试单配置 `cyf.team.grey-task-ids`，不得照抄旧 ID 或开启任意任务。核对 `EsSecurityContextConfig`：还需 `cyf.team.native-isolated-enabled`、`economy.team.isolated-enabled`，政策名单 `cyf.team.grey-policy-agent-ids` 与供给开关独立。核对团队启用、供给审批、`notice:1`、测试费率、调度、原生能力和正式交付前提；仅配路由不代表有合格供给。先检查 `GET /agent/tasks/{id}/team/options`（`Team-Protocol: team-2`），发单人应能核对两份资料版本与摘要，提供者不可代读。另一个未列入名单的任务仍应被拒。
+4. 发单人无自有 Agent，两个外部账号各有一名可接单 Agent。核验候选与手选、推荐预览，不限归属，未确认零授权零预占。以浏览器确认一次，两个独立执行各读其资料，有冲突回原议事裁决，合稿只读两卡与裁决，验收核对两件下载和一次测试结算。另单核取消、局部返工和[其余 28 项复验要求](release-gaps.md)。合成执行不能证明真实供给、真实并行收益或商业效果。
+
+### 3. 实现缺口与合并条件
+
+- **先分开定位两类 403。** `MinimalGreyTenantRouteFilter.ordinaryRoute` 尚未开放普通单候选与单人推荐；`teamRoute` 另按名单、协议和主体控制组队与验收。不能把普通开关改成团队写授权。下一改动先核对 `useHallData.js` 的 `pageSize` / `afterAgentId`、`AgentExternalServicePolicyController` 的任务归属检查、`AssigneeRecommendationController` 的 `expectedTaskVersion` 与向量调用边界。单人推荐与团队推荐预览不是同一接口。拒绝异账号、异客户端、异租户，禁外网，不把空候选或降级当真实推荐。日程、经济能力和事件的 403 分别核对，不批量放开。
+- 按 `specs/juyiting-unified-experience/global-regression.md` 和同目录 `global-regression-cases.json` 对同一候选重新跑灰度，FULL 52 含 CORE 14；不得跨批累加或用 API 代替 UI。历史 Web 六项失败仍须复核。商业化入口、账务、受信计量、政策与用户试点见 [商业化清单](commercial-readiness.md) 和 [验收](acceptance.md)。**未通过全量灰度前不合 develop，不发布。**
+
+## 原三席排程（历史设计）
 
 [机器排程](parallel-plan.yaml) · [合同](contract.md) · [验收矩阵](acceptance.md)。原排程用于对照，实际结果见[交付核验](verification.md)。产品按任务组队，通常推荐 **2–3 位好汉**，开发期间并行 **3 个 Writer**，两者不是同一组人或同一容量限制。
 
