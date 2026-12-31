@@ -265,6 +265,7 @@ def public_fixture_property(name, value, source):
         return re.fullmatch('[1-9][0-9]{0,4}', value) and int(value) <= 65535
     patterns = {
         'measuredBatchQuoteLoad': 'true', 'ownedCapabilityEsLoad': 'true',
+        'teamDeliveryRegression': 'true',
         'ownedCapabilityEsCluster': 'cyf-rb-fixture-[a-f0-9]{32}',
         'ownedPickupCodex': r'/home/isp/apps/cyf-runtime-build-codex-[0-9]+\.[0-9]+\.[0-9]+/bin/codex',
         'ownedRuntimeRepairFixture': '/home/isp/state/cyf-local-build/rb-joint-[a-z0-9-]+',

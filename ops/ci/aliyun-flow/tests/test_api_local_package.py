@@ -524,6 +524,16 @@ class LocalPackageTest(unittest.TestCase):
         argv[-1]='-PownedCapabilityEsPort=1235'; self.rejected(self.run_fixture,'EVIDENCE_INVALID')
         argv[-1]='-PownedCapabilityEsPort=1234'; self.run_fixture()
 
+    def test_team_fixture_only_accepts_explicit_opt_in(self):
+        args = self.f.ev['invocation']['argv']
+        tasks = set(self.f.tasks) | {':validateLayering', ':starter:bootJar'}
+        flag = '-PteamDeliveryRegression=true'
+        inputs = self.f.ev['invocation']['inputs']
+        m.validate_argv(args + [flag], tasks, inputs, self.f.source)
+        for extra in ([flag, flag], ['-PteamDeliveryRegression=false'], [flag + 'x']):
+            with self.subTest(extra=extra), self.assertRaises(m.Rejected):
+                m.validate_argv(args + extra, tasks, inputs, self.f.source)
+
     def test_public_fixture_grammar_rejects_secrets_duplicates_and_escaped_paths(self):
         args=self.f.ev['invocation']['argv']; tasks=set(self.f.tasks)|{':validateLayering',':starter:bootJar'}
         for extra in (['-Ppassword=x'],['-PownedCapabilityEsPort=65536'],['-PownedCapabilityEsPort=0'],
