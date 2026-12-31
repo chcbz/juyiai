@@ -1,0 +1,46 @@
+-- MySQL 8, read only. Run as the grey application user, in addition to the two
+-- business preflights. The isolated Starter also consumes these tables/columns.
+-- Empty output does not establish privileges, queue ownership or job readiness.
+WITH dependencies AS (
+    SELECT 'oauth_client' AS relation_name, 'client_settings' AS field_name
+    UNION ALL SELECT 'user_info', 'auth_epoch'
+    UNION ALL SELECT 'user_business_membership', 'client_id'
+    UNION ALL SELECT 'CORE_LOG', 'uri'
+    UNION ALL SELECT 'agent_persona', 'catalog_client_key'
+    UNION ALL SELECT 'agent_persona_model', 'model_revision'
+    UNION ALL SELECT 'economy_hosting_model_plan', 'plan_version'
+    UNION ALL SELECT 'agent_runtime', 'model_sync_installation'
+    UNION ALL SELECT 'agent_runtime', 'model_sync_generation'
+    UNION ALL SELECT 'agent_runtime', 'model_sync_revision'
+    UNION ALL SELECT 'agent_runtime', 'model_sync_status'
+    UNION ALL SELECT 'chat_request', 'request_id'
+    UNION ALL SELECT 'chat_turn', 'turn_id'
+    UNION ALL SELECT 'chat_dispatch_outbox', 'dispatch_id'
+    UNION ALL SELECT 'chat_interaction_step', 'step_id'
+    UNION ALL SELECT 'chat_step_execution_link', 'execution_id'
+    UNION ALL SELECT 'economy_task_cost_sample', 'projection_pending'
+    UNION ALL SELECT 'hall_request_draft', 'state'
+    UNION ALL SELECT 'hall_private_case', 'revision'
+    UNION ALL SELECT 'hall_case_execution', 'revision_no'
+    UNION ALL SELECT 'hall_private_mark', 'snapshot_state'
+    UNION ALL SELECT 'agent_personal_workspace_execution', 'execution_mode'
+    UNION ALL SELECT 'agent_personal_workspace_execution', 'execution_protocol_version'
+), checks AS (
+    SELECT d.relation_name, d.field_name,
+           CASE WHEN DATABASE() IS NULL THEN 'NO_SCHEMA'
+                WHEN t.table_name IS NULL THEN 'MISSING_OR_INVISIBLE'
+                WHEN t.table_type <> 'BASE TABLE' THEN 'NOT_BASE_TABLE'
+                WHEN t.engine IS NULL OR t.engine <> 'InnoDB' THEN 'NOT_INNODB'
+                WHEN c.column_name IS NULL THEN 'MISSING_COLUMN' END AS problem
+    FROM dependencies d
+    LEFT JOIN information_schema.tables t
+      ON BINARY t.table_schema = BINARY DATABASE()
+     AND IF(@@lower_case_table_names = 0, BINARY t.table_name = BINARY d.relation_name,
+            BINARY LOWER(t.table_name) = BINARY LOWER(d.relation_name))
+    LEFT JOIN information_schema.columns c
+      ON BINARY c.table_schema = BINARY t.table_schema
+     AND BINARY c.table_name = BINARY t.table_name
+     AND BINARY LOWER(c.column_name) = BINARY d.field_name
+)
+SELECT relation_name, field_name, problem FROM checks
+WHERE problem IS NOT NULL ORDER BY relation_name, field_name;
