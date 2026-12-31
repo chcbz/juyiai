@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-31T23:16:29+08:00",
+    "updated_at": "2026-12-31T23:42:17+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "8424b381700fbeafa6514d72b75bd324a469c4ae",
-          "tree_sha": "2c5a45fbc83cf3866681b8a19c49aac8de4e03bf"
+          "commit_sha": "5973eb53514cd064ecc828c13d22a2b537556317",
+          "tree_sha": "29892b0387c7b9adebddb92a7f317eff8751e75f"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "普通新单确认范围和分区校验、SQL 组均价及撤回后重新取价专项通过。待实装供给同单、界面精简、PKCE、常驻调度和 FULL。"
+        "next_action": "同一 API 13/14 批分别 339 项通过：同单推荐、安装授权查询、停用复核、独立组队及测试分账；接续 Web 原型简化和同候选灰度验收，未发布"
       },
       "T22-GREY": {
         "owner": null,

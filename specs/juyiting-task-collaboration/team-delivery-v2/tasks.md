@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2026-12-31（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `8424b3817`、Web `047797f7`、Runtime `1423a3f`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `5973eb535`、Web `047797f7`、Runtime `1423a3f`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -35,7 +35,7 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 ### 3. 实现缺口与合并条件
 
-- **同一需求完成推荐、报价和团队协作。** 普通新单候选、按版次推荐和单人报价已接通，报价另行开启；团队预览、确认与验收仍按精确名单、协议和主体隔离，不自动放行。新单的隔离 HTTP 验证见 [核验记录](verification.md)，不是 FULL 浏览器验收。双外部普通新单已用独立 ES 验证公开技能的词法命中、离线混合命中及下架后即时撤回，另有 1/108 人并发实测。接续要用同候选走 PKCE、页面上传到验收，核验常驻调度对索引的维护，在相同普通单复验实际安装授权、计价档案与获准基准（双开关已接通 `/requirements/edit`；11 批验证显式确认、修改、回放及合成基准的 SQL 取价，不证明真实价格精度），缺依据、无价、不可用和空候选分别处理。继续沿用已有简短输入、按需补充与显式确认方案，不增加必填项或按样例硬配好汉、价格。日程、经济能力和事件的 403 分别核对，不批量放开。
+- **同一需求完成推荐、报价和团队协作。** 普通新单候选、按版次推荐和单人报价已接通，报价另行开启；团队预览、确认与验收仍按精确名单、协议和主体隔离，不自动放行。新单的隔离 HTTP 验证见 [核验记录](verification.md)，不是 FULL 浏览器验收。双外部普通新单已用独立 ES 验证公开技能的词法命中、离线混合命中及下架后即时撤回，另有 1/108 人并发实测。接续要用同候选走 PKCE、页面上传到验收，核验常驻调度对索引的维护，在实际供给与经批准的计量环境验证估价偏差（13 批已在同一新单联验安装授权 SQL、确认、推荐、组均价与停用；14 批复验下架后独立组队，均为隔离合成数据），缺依据、无价、不可用和空候选分别处理。继续沿用已有简短输入、按需补充与显式确认方案，不增加必填项或按样例硬配好汉、价格。日程、经济能力和事件的 403 分别核对，不批量放开。
 - 按 `specs/juyiting-unified-experience/global-regression.md` 和同目录 `global-regression-cases.json` 对同一候选重新跑灰度，FULL 52 含 CORE 14；不得跨批累加或用 API 代替 UI。历史 Web 六项失败仍须复核。商业化入口、账务、受信计量、政策与用户试点见 [商业化清单](commercial-readiness.md) 和 [验收](acceptance.md)。**未通过全量灰度前不合 develop，不发布。**
 
 ## 原三席排程（历史设计）
