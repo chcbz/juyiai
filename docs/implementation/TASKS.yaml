@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-31T20:43:25+08:00",
+    "updated_at": "2026-12-31T21:55:46+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "fca1b3b8e85509a4d0fd6de69c2eaab0d9eaf80f",
-          "tree_sha": "daa951ed2a273a535502ac814cfdf015f4345689"
+          "commit_sha": "85ef2911499e5d0c05908b94a5e0f33621b347c6",
+          "tree_sha": "150b6d68d47720ad8c35c8043ec063feecb7a89e"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "2026-12-31: check read-only receipts, scoped file lists and drafts in isolated grey. Live providers, trusted metering & non-test policy remain unavailable, no release."
+        "next_action": "HTTP 新单五种归属与推荐确认、交付、退改、测试分账、取消通过；续验 PKCE 页面、单人有据推荐及独立报价与 FULL；不放量。"
       },
       "T22-GREY": {
         "owner": null,

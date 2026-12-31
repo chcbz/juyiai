@@ -2,6 +2,17 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## 服务器接续 · 2026-12-31 · T22-JOIN 普通新单与推荐报价
+
+**同一候选的 HTTP 专项通过，不是 FULL。** `cyf-team22-1231-04-api` 使用 API `85ef2911499e5d0c05908b94a5e0f33621b347c6` / tree `150b6d68d47720ad8c35c8043ec063feecb7a89e`，控制器 `14d8db25563871d59fa290a6d89041dd4f0a7fb0`，Runtime `1423a3f35c9aa7999561ae1d04591047317c860f`。指定 SSH 构建机离线执行计划、预检、串行锁、Gradle 基线与定向回归、分层检查、新 JAR、打包，回传核验 23 类 **226 项，失败、错误、跳过均 0**，含取证约 210 秒。打包证据解析器另测 49 项，公开参数仅增 `-PteamDeliveryRegression=true`，不授权其它值或重复参数。
+
+- 旧 403 原因分开处理：普通候选和单人推荐缺少独立入口；团队未列入名单的拒绝是预期行为。入口、归属、版次与隔离回归见 `MinimalGreyTenantRouteFilterTest`、`GreyStartupSafetyConfigurationTest`、`AssigneeRecommendationControllerTest`、`TeamDeliveryCanaryTest`。另合入推荐与报价共用的有界排队；`TaskQueryVectorsTest` 覆盖合并、取消、过载、失败唤醒和模型代次变化。没有线上性能结论。
+- `ordinaryOrder*` 七例：各自私有库（MySQL 8.0.21），两份只读预检均零行；回环 Tomcat、合成 JWT、真实 multipart 上传两件不同文本，核 SHA-256、版本 1。V2 建单 201/E0，取服务器 ID，版次 0、需求版 1、两条 INPUT、一条回执，验证原键查询和重放。未放行时可读本人候选，无自有或外部供给时单人返回 `NO_CANDIDATES`，非本人 404、过期版 409，团队选项和预览 403。仅将本次 ID 加入名单并重建 HTTP 过滤器，不换库、不换文件；另建普通单的团队选项仍 403。
+- 接单、离线 Runtime 能力上报和供给确认后，核对文件版本及摘要、候选归属和在线状态。手选与推荐（无指定人选）均有报价，确认前无授权和预占，使用推荐结果确认。双自有、自有主责、自有协办、同一外部提供者、两个不同外部提供者五种归属均交付和验收。双外部通知单按资料分别执行，地点冲突回议事裁决，核通知与依据及结果哈希。测试账 2000 → 1840，160 = 主责 96 + 协办 57 + 平台 7；重复确认和验收不重复入账。另两张双外部单分别核局部返工再验收、取消重复提交仍全退且无分账。并发终态用例另测第二笔入账故障回滚，本次最终释放。
+- 复跑：沿用 `local_build.py` 的 `:agent:jia-agent-service:taskQuoteRegression`、上述精确属性和 `--tests cn.jia.agent.team.integration.TeamDeliveryCanaryTest.ordinaryOrder*`。`CYF_TEAM_SPEC_DIR` 指向固定控制器的本目录，`CYF_REVIEW_MYSQLD` 与短磁盘 socket 根供独占夹具，`CYF_GSS_NODE_BIN` 与 `CYF_GSS_RUNTIME_TEST_SOURCE` 指已核验的 Node 与固定 Runtime。02 批缺 `ajv`，6 例在 Runtime 能力上报前失败；按 `codex-bridge` 锁文件 SHA `7de5aea0fa09c9694af0bdd6140a9c33ec52d847b5e3689760a9e0dcc9a59b25` 在构建机离线 `npm ci`，与清单逐项核对后使用。03 批通过 216 项，04 批替换为 HTTP 上传并扩展归属与退改，不累计。
+- 本次证据在任务区 `cyf-team22-1231/cyf-team22-1231-04-api`，制品在 worker 同批次；按任务留存规则退役。SHA-256：JAR `7ff587c8a06a9034f951908ca1ae338f4d249388d7bee918892aba0e4494fbf2`，包 `62dc677fd0ec950652734e40d9278450b8df78751799cf822e0dc40d22bd1b67`，`build/build-evidence.json` `4e746aad313903d450672e206cfa55821c7edd3a5e53a75377dcfb4c49b04573`，Canary XML `295f1eeb636ff0af8b05155d80f8803c43f1cb5338f49ecb0214fd2f17339471`。
+- **不覆盖**：PKCE、浏览器、常驻 Redis 调度、单人有证据的 `READY` 与独立报价、真实供给/计量、生产政策和 FULL 52（含 CORE 14）。执行器为隔离合成执行，测试费率不是生产费率。仍不上线、不合 develop。
+
 ## 隔离灰度租户适配 · 2026-12-30–31
 
 按`specs/full-tenant-gray/spec.md` 现行范围恢复普通事项。独立开关 `cyf.grey.ordinary-tasks.enabled` 默认关闭，不修改团队预置单名单。[建单只读预检](grey-creation-preflight.sql)从历史十表增加 `task_item`：长期计划也会写明细。旧 176 表零缺项仅对应当时十表，不代表事务可用。本批仅验证普通建单专项，不计为 FULL 全量复验。

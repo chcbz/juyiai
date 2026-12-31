@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2026-12-31（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，代码截止主仓 `e51771c3`，后续主仓提交补充交接。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `fca1b3b8e`、Web `047797f7`、Runtime `1423a3f`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `85ef29114`、Web `047797f7`、Runtime `1423a3f`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -35,7 +35,7 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 ### 3. 实现缺口与合并条件
 
-- **先分开定位两类 403。** `MinimalGreyTenantRouteFilter.ordinaryRoute` 尚未开放普通单候选与单人推荐；`teamRoute` 另按名单、协议和主体控制组队与验收。不能把普通开关改成团队写授权。下一改动先核对 `useHallData.js` 的 `pageSize` / `afterAgentId`、`AgentExternalServicePolicyController` 的任务归属检查、`AssigneeRecommendationController` 的 `expectedTaskVersion` 与向量调用边界。单人推荐与团队推荐预览不是同一接口。拒绝异账号、异客户端、异租户，禁外网，不把空候选或降级当真实推荐。日程、经济能力和事件的 403 分别核对，不批量放开。
+- **同一需求完成推荐、报价和团队协作。** 普通新单候选和按版次推荐已按独立开关接通；团队预览、确认与验收仍按精确名单、协议和主体隔离，不自动放行。新单的隔离 HTTP 验证见 [核验记录](verification.md)，不是 FULL 浏览器验收。接续要用同候选走 PKCE、页面上传到验收，核实有公开技能和完整隔离索引时的单人推荐、独立估价与报价，缺依据、无价、不可用和空候选分别处理。继续沿用已有简短输入、按需补充与显式确认方案，不增加必填项或按样例硬配好汉、价格。日程、经济能力和事件的 403 分别核对，不批量放开。
 - 按 `specs/juyiting-unified-experience/global-regression.md` 和同目录 `global-regression-cases.json` 对同一候选重新跑灰度，FULL 52 含 CORE 14；不得跨批累加或用 API 代替 UI。历史 Web 六项失败仍须复核。商业化入口、账务、受信计量、政策与用户试点见 [商业化清单](commercial-readiness.md) 和 [验收](acceptance.md)。**未通过全量灰度前不合 develop，不发布。**
 
 ## 原三席排程（历史设计）

@@ -17,6 +17,10 @@ API配置提供业务tenant；公共持久化负责SQL隔离；独立存储和�
 
 同一开关开放 `POST /agent/tasks/{search,status-counts}`、仅正十进制 ID 的 `GET /agent/tasks/{id}`，以及 `/agent/hall/drafts` 新建/列表、服务端 `hdr_` ID 的查看、按原版次替换、放弃、提交和 `GET /agent/hall/submissions/request`。同范围只读 `GET /agent/tasks/{id}/file-links`；仅资料关联列表和草稿列表可带单一 `cursor`。不开放关联写入或解除。回执查原使用只读事务及同一所属范围的任务根、当前需求共享锁，版本不一致时不返回混合状态，沿原键核对，不另建单。只有 `TASK_CREATE` 可提交，沿用版次、授权确认和幂等键；版本过期不覆盖，重放不增单。此开关不授予团队操作、执行和计费权限。
 
+普通单开关还允许本人读 `GET /agent/tasks/{id}/assignee-candidates` 和 `POST /agent/tasks/{id}/recommend`（正十进制 ID）。候选可带 `pageSize`、`afterAgentId` 各一次，服务核验范围与游标；推荐不带查询串，报文传 `expectedTaskVersion`（含字符串 `0`）。均不带团队协议，不用请求补租户或主体。两种入口复用同一候选读取；已列入团队名单的单保留候选读取。灰度禁用外部向量请求，能力索引限本机专用回环地址。没有候选、没有依据和检索降级分开返回，不冒充可执行推荐。
+
+上述读取不开放普通报价、签约、支付、事件或其他写入。团队选项、推荐预览与签约仍须独立开关、精确任务名单、`Team-Protocol: team-2` 及本人权限，另核能力、接单、费率与报价；不得把创建成功当作团队准入。普通单未获准时仍可查候选，团队请求拒绝不应导致用户重新建单。
+
 通用开发/验证约束：[统一开发约束](../architecture-convergence/development-principles.md)。业务字段、状态、错误及测试细节仍由本专题下文和详设维护。
 
 ### 验收落点
