@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `7bf2764c7`、Web `0384ab6e`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `db503e058`、Web `0384ab6e`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -34,6 +34,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 4. 发单人无自有 Agent，两个外部账号各有一名可接单 Agent。两位分别走本人安装、enroll、session、WS 注册，核对注册回执之后的能力索引与会话仍有效。`durable_session_ready` 的技能恢复还要查 `agent_command_delivery` 和 `agent_outbox_event`；缺表可能先发 ACK 再断开，不可仅以 ACK 或候选条数判在线。各自开启外部接单，离线执行器公布支持模板，再分别确认供给条款。普通 v6 与团队收件箱会同轮查询，须同时核 HTTP 状态和结果，不能只看团队命令发现。签约前在实际执行身份下验证`runtime/conf/codex-bridge/README.md` 的离线沙箱条件，`bwrap` 不可用时必须撤回模板，验证拒绝供给、无可签计划和零预占；取消退款另用具备履约条件的独立测试单。核验候选与手选、推荐预览，不限归属，未确认零授权零预占。以浏览器确认一次，两个独立执行各读其资料，有冲突回原议事裁决，合稿只读两卡与裁决，验收核对两件下载和一次测试结算。另单核取消、局部返工和[其余 28 项复验要求](release-gaps.md)。合成执行不能证明真实供给、真实并行收益或商业效果。
 
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。非零分区的技能安装命令、包下载和结果提交还有各自限制，仅开目录读取、种子或索引不能解决供给。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
+
+27 批另用技能管理专属 MySQL 套件验证安装升级、外部候选及索引读取一致；不得将该套件的目录替身或测试分区用作原包供给。只有在当前注册通道及目录核实后才计入可用用途；停用时即使目录尚未更新也要撤下，单独撤回报价规格不应删除用途。
 
 **原包索引对照**：在上述私网单元内，按固定 API 的 `agent/jia-agent-service/src/main/resources/elasticsearch/agent-capability-evidence-v1.json` 准备独立空 `agent_capability_evidence_v1` 及读写别名，灰度只连 `http://127.0.0.1:19200`，保持 `spring.ai.model.embedding=none`。队列阶段显式启用 `jia.agent.capability-index.enabled=true`，仅在隔离复测时缩短 `jia.agent.capability-index.repair-cron`。核对本分区 `agent.capability-sweep`（无指定节点）、`agent.capability-skills`（本节点）各自推进，观察声明、技能修复任务和自然可见文档，不强刷、不写假文档。用不同账号分别发相同短标题，核对本人和外部候选；空本领、没有公开技能时巡检正常也应为 `NO_MATCH / NOT_NEEDED`。不能据此断言有供给时检索成功。
 

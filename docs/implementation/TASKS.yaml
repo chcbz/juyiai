@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T03:07:19+08:00",
+    "updated_at": "2027-01-01T03:16:05+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "0384ab6e30e0a50bb705c8a82d59f44ad65ddb72",
-          "tree_sha": "4081f208455b8da2365b8f7ef82ea7109b15f103"
+          "commit_sha": "db503e05805ac8343038503276046305f756d01f",
+          "tree_sha": "00dababa3458a505ff11d2f6a8b5d1fb514e9177"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web 26 批 671 项通过，草稿返回及取消交互复验，Vue 告警 0；继续联验公开技能安装、跨用户推荐证据和报价撤回，原包及整站 FULL 待验，不部署"
+        "next_action": "公开技能安装升级至跨用户推荐、报价撤回及停用；27 批 API 343 项通过。继续独立回环浏览器登录建单，未部署"
       },
       "T22-GREY": {
         "owner": null,
