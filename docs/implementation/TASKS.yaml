@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-31T21:55:46+08:00",
+    "updated_at": "2026-12-31T22:06:49+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "85ef2911499e5d0c05908b94a5e0f33621b347c6",
-          "tree_sha": "150b6d68d47720ad8c35c8043ec063feecb7a89e"
+          "commit_sha": "d1560cafe53390ff8b0fc4d9ac2d3e9f42acfbb9",
+          "tree_sha": "a9a1462fbda9487ad63ae8bac14ab12094563e50"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "HTTP 新单五种归属与推荐确认、交付、退改、测试分账、取消通过；续验 PKCE 页面、单人有据推荐及独立报价与 FULL；不放量。"
+        "next_action": "有候选普通新单通过，修复灰度只读技能 503；下一步核隔离单人独立报价、同单团队验收与分账。"
       },
       "T22-GREY": {
         "owner": null,
