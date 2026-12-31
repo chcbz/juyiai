@@ -628,4 +628,4 @@ Web基线e2b68b95中，web-view重载的首帧已渲染默认首页，随后才�
 
 从办事列表起草普通需求，返回原列表保留搜索条件，不派单；正式与私人草稿各自按代次更新，不与同层标题复用节点。取消事项时退出确认不提交，重新打开并明确确认才发起一次取消。
 
-沿用事项详情，不加表单。无匹配但有候选显示“暂无推荐，可手选”；确认无人可选时收起空列表和无效确认，保留招募。候选上方统一显示批量报价进度或恢复操作，未选人仍可重试；已选人时固定价与预占说明分行，窄屏按钮换行。手选或名册指定的人选离开当前名单时，不把其他推荐人或其价格填入确认区；展开现有人选供重新选择。原型 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&recommendationState=NO_MATCH&budgetState=ERROR#detail`。报价和重试约束见[固定价展示](../../juyiting-assignee-recommendation/shared-budget-detailed-design.md)，原型、组件与整站证据分别见[协同核验](../../juyiting-task-collaboration/team-delivery-v2/verification.md)。
+沿用事项详情，不加表单。无匹配但有候选显示“暂无推荐，可手选”；确认无人可选时收起空列表和无效确认，保留招募。未选人时，两种空结果均可在原行「重新推荐」，先重读当前事项再按当前供给查询，不让用户为刷新而编辑需求。关闭再打开同版事项不沿用上次推荐；完整结果不混入旧分页已退出的人选，同一候选集合不因刷新推荐而重复取价。候选上方统一显示批量报价进度或恢复操作，未选人仍可重试；已选人时固定价与预占说明分行，窄屏按钮换行。手选或名册指定的人选离开当前名单时，不把其他推荐人或其价格填入确认区；展开现有人选供重新选择。原型 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&recommendationState=NO_MATCH&budgetState=ERROR#detail`。报价和重试约束见[固定价展示](../../juyiting-assignee-recommendation/shared-budget-detailed-design.md)，原型、组件与整站证据分别见[协同核验](../../juyiting-task-collaboration/team-delivery-v2/verification.md)。
