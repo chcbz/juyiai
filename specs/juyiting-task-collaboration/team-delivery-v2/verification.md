@@ -2,6 +2,16 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2026-12-31 · 普通新单确认范围与独立组均价
+
+`cyf-team22-1231-11-api`：API `8424b381700fbeafa6514d72b75bd324a469c4ae` / tree `2c5a45fbc83cf3866681b8a19c49aac8de4e03bf`，控制器 `6d9a774e3ad77581cd1cacb11a8aeb71bcf974ca`（含扩展预检），Runtime `1423a3f35c9aa7999561ae1d04591047317c860f`。指定 SSH worker 离线流程、分层、必要测试、fresh JAR、打包和证据回传约 297 秒，**33 类 338 项，失败、错误、跳过均 0**。包留构建机，未安装。包含 06 批七种普通新单流程，不与 08/09 的独占 ES 用例累加。
+
+- 页面原有读写被普通灰度拒绝。10 批 `3bcfd5f72` 准入后，新单读选项可用、合法确认仍 400：确认服务写死租户 `0`，旧夹具未覆盖其他业务分区。现在用进程固定分区核对 JWT、请求上下文和事项所属三元组，普通和报价开关均开启才放行指定 GET、PUT。`MinimalGreyTenantRouteFilterTest`、`ConfirmedScopeTransactionTest` 等覆盖开关组合、参数、错误身份与跨租户，未开放单人签约、支付或资料写路由。
+- `TeamDeliveryCanaryTest.ordinaryOrderConfirmedScopeRepricesWithoutAssignment`：独立 MySQL 8.0.21、真实回环 HTTP、非零租户，先过两份预检。上传两份 v1 建单，读已发布选项，按 Web 空描述提交。非本人 404、缺键 400；同次移除又引用该资料 400，关联回滚且无回执。有效确认从任务/需求版 0/1 到 1/2，原键查回、重放一致，异体或旧版 409。旧版重新推荐、取价均拒绝。
+- 使用合成的已安装能力事实、成本报告、路由、审批原文及三笔合计 0.21 元的聚合夹具，实际读取注册投影、成本路由、批准策略与组均价并在签发前复核。缺基准返回固定兜底，加入基准后新键为 `GROUP_MEAN`、7 文且落到本人，另一位 `CAPABILITY_MISMATCH` 无价。再改标题清除原范围，旧编辑回执冲突；旧价原键可查、新键不能按旧版取价，新版回到固定兜底，零授权、预占和扣费。
+- `SkillManagementTransactionTest.managedPublicationCoversExistingEntitlementAndRollsBackInvalidSource` 另测发布、升级安装、报告读取和撤回；不是上述双外部单的实际安装。同单真实供给与计量、估价误差、浏览器及常驻调度尚未验证。未增加必填项，未替用户确认范围。
+- SHA-256：JAR `af8cb8b121cf980cfb4c91ba4df33e39e2685aa4e206747ce17e7d2a3668640c`，包 `c32213f09eb6f23e17c1270517b85935071db294a54a90b415a3f08f0ae0b132`，构建证据 `9cf9f0a09925fe2d1e8601b3152ae38e5187ca217b03037588f3277b0730cb97`，Canary XML `85bd14e3cfe3a276f98dbb94c486d0af6aae787522de705bd1c27609a41c6b57`。
+
 ## T22-JOIN · 2026-12-31 · 推荐 HTTP 性能复测
 
 `cyf-team22-1231-09-api` 与 08 批同 API `b21d5f8db5da3728cb38219091079d12bcffa9b6`、tree、控制器与 Runtime，另启空 ES 9.3.0 实例，约 247 秒。27 类 **263 项，失败、错误、跳过均 0**。本批用 `AgentTaskBillingMySqlTransactionTest.signedRecommendationWithRealCandidateAuthorityAndIsolatedEs` 加 `-PownedCapabilityEsLoad=true` 替换 08 批的独占索引新单例，不合算两批条数。两实例均已核停。
