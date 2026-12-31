@@ -15,7 +15,7 @@ source_observations:
 pinned_revisions:
   root_base_commit: b6dd7a2f93ad3c4520c5e5323b2f9dfc5dfa5ad6
   api_commit: 7bf2764c7d27357ab513a8f0c1bfe117c4b31f71
-  web_commit: 0524d1aa4845c995fb87ac90a7f3db7783a952b3
+  web_commit: f1954453a82447ca9607365b1e8c21bf71c190ed
   runtime_commit: 67c8fae4e53ae222d3931385d2e0206c68d96931
 verification: {api: targeted, web: targeted, runtime: targeted, integration: isolated_partial}
 acceptance: {status: not_released, evidence: verification.md, all_scenarios_passed: false}

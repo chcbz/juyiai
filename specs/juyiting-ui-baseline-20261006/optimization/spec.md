@@ -613,3 +613,7 @@ Web基线e2b68b95中，web-view重载的首帧已渲染默认首页，随后才�
 
 ### 2026-12-20 工具收尾方案
 公开目录使用 (changed_at DESC, code ASC) 游标，仅列已公开且上架的标题和编码；旧客户端无参仍取旧数组。首批后按滚动加载；筛选跨页、按编码去重、失败保留已读页并可续读。新建定时表单仅在首次选择单次且未手填时间时提供所选时区未来十分钟默认值，不修改已有任务或覆盖用户输入。无效时间继续阻止提交。
+
+### V2.2 · 普通事项候选与报价恢复（隔离候选）
+
+沿用事项详情，不加表单。无匹配但有候选显示“暂无推荐，可手选”；确认无人可选时收起空列表和无效确认，保留招募。候选上方统一显示批量报价进度或恢复操作，未选人仍可重试；已选人时固定价与预占说明分行，窄屏按钮换行。原型 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&recommendationState=NO_MATCH&budgetState=ERROR#detail`。报价和重试约束见[固定价展示](../../juyiting-assignee-recommendation/shared-budget-detailed-design.md)，原型、组件与整站证据分别见[协同核验](../../juyiting-task-collaboration/team-delivery-v2/verification.md)。

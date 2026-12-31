@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `7bf2764c7`、Web `0524d1aa`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `7bf2764c7`、Web `f1954453`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -36,7 +36,7 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 ### 3. 实现缺口与合并条件
 
 - **同一需求完成推荐、报价和团队协作。** 普通新单候选、按版次推荐和单人报价已接通，报价另行开启；团队预览、确认与验收仍按精确名单、协议和主体隔离，不自动放行。新单的隔离 HTTP 验证见 [核验记录](verification.md)，不是 FULL 浏览器验收。双外部普通新单已用独立 ES 验证公开技能的词法命中、离线混合命中及下架后即时撤回，另有 1/108 人并发实测。API 原包已用 PKCE 验证同一普通新单从空供给到两名外部候选和单人兜底价（未安装公开技能，单人 `NO_MATCH`）。旧版在沙箱不可用时仍能签约、派发再退款；110 批新版已在提供者确认供给时拒绝，未占款。另在可运行离线执行器的 20 批 HTTP 集成环境复验推荐签约至验收、测试分账；接续要用同候选在浏览器重走登录、上传到验收，核验原包的供给和索引装配（21 批已用独立 Redis、MySQL 和 ES 验证常驻队列自动维护公开技能索引，原包仍须核对发布、安装、实际会话目录、索引开关与就绪情况），在实际供给与经批准的计量环境验证估价偏差（13 批已在同一新单联验安装授权 SQL、确认、推荐、组均价与停用；14 批复验下架后独立组队，均为隔离合成数据），缺依据、无价、不可用和空候选分别处理。继续沿用已有简短输入、按需补充与显式确认方案，不增加必填项或按样例硬配好汉、价格。日程、经济能力和事件的 403 分别核对，不批量放开。
-- 按 `specs/juyiting-unified-experience/global-regression.md` 和同目录 `global-regression-cases.json` 对同一候选重新跑灰度，FULL 52 含 CORE 14；不得跨批累加或用 API 代替 UI。Web 19 批 669 项通过、六屏组件纠错复验通过；历史六项相关套件已覆盖，仍须核对原选择集、Vue 警告、交付规格名称及整站登录和普通新单。商业化入口、账务、受信计量、政策与用户试点见 [商业化清单](commercial-readiness.md) 和 [验收](acceptance.md)。**未通过全量灰度前不合 develop，不发布。**
+- 按 `specs/juyiting-unified-experience/global-regression.md` 和同目录 `global-regression-cases.json` 对同一候选重新跑灰度，FULL 52 含 CORE 14；不得跨批累加或用 API 代替 UI。Web 22 批 670 项通过、六屏复验未选人报价恢复与手选保持（19 批曾验交付范围纠错）；历史六项相关套件已覆盖，仍须核对原选择集、Vue 警告、交付规格名称及整站登录和普通新单。商业化入口、账务、受信计量、政策与用户试点见 [商业化清单](commercial-readiness.md) 和 [验收](acceptance.md)。**未通过全量灰度前不合 develop，不发布。**
 
 ## 原三席排程（历史设计）
 

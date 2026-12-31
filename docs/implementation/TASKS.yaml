@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T02:00:52+08:00",
+    "updated_at": "2027-01-01T02:21:12+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "7bf2764c7d27357ab513a8f0c1bfe117c4b31f71",
-          "tree_sha": "f86ed337fd88578361f927629eeee3414ff3616d"
+          "commit_sha": "f1954453a82447ca9607365b1e8c21bf71c190ed",
+          "tree_sha": "974c4dce355d8b2885bd00b9527ab0621c35f2f9"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "21 批常驻队列索引、推荐、确认报价与撤回通过；接续原包合规执行环境、公开供给、真实计量及同版本 FULL；未发布。"
+        "next_action": "22 批 Web 670 通过，六屏实组件报价恢复通过（HTTP 替身）；续查实际技能发布安装、可读名称、整站 FULL 与原包可履约环境。"
       },
       "T22-GREY": {
         "owner": null,

@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 无匹配可手选，未选承办人也能恢复报价
+
+Web `f1954453a82447ca9607365b1e8c21bf71c190ed` / tree `974c4dce355d8b2885bd00b9527ab0621c35f2f9`，控制器 `42a3d5af2b6645fbac614a4f6e46b1e61d6a02ef`。旧版批量取价失败时，所有卡重复报错，恢复按钮却依赖已经选人；默认推荐又要求已有有效报价。现在按原批次展示单个状态与操作，候选未选也可重试；已选仍核对该人固定价、预占与扣除时点。无依据不冒充推荐，权威空名单不展示空选择和确认。无新必填、无浏览器补价，不按金额猜测估算方式；未改接口、准入或授权。
+
+- 先改 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&recommendationState=NO_MATCH&budgetState=ERROR#detail`（原型 `12915d72`），浏览器复验 320、390、1440 宽的重试，另验手选、空候选、无价、不可承办及默认推荐，原型变更的四份清单摘要已核对。`cyf-team22-1231/preview22b.log` SHA-256 `63345cedaa1de19d9487c531ff7c6740911b74423b79e16dfa87fc50047144cf`。
+- `cyf-team22-1231-22-web`，指定 worker 34 文件、70 套 670 通过，失败、待执行、跳过 0，含未选人恢复批价组件断言。生产模式构建、打包、完整性及证据回传约 52 秒，制品留 worker。包 SHA-256 `986894534735f0b0e5f7f8f479e370a6190411b3521a067949ca77f484c6debd`，清单 `6054df70caec43eafee22a9962146c99ea0d1b6a0c7ba556a359b00102a60e91`，报告 `0b18f7cb80fc49d67db1be97e13fda41cfe80318ff5146582f9634d48f1fdd0e`。测试挂载未注册 var-dialog（正式 main.js 安装 Varlet），无效节点与重复键警告仍待整站复核。
+- `ui22a` 末步误期望同版名单恢复后自动换成推荐人，实测手选保留。`ui22b.log` SHA-256 `62bcb67de0d06d29b5532e983f986f00d4d6063eb6dc0a8e6ca1ffa4a377c971`，同一版本区分原手选恢复与全新进入。Chromium 加载实际 BountyPanel、样式与 useHallTaskBudget，320、390、599、601、844 横屏、1440 像素分别检查未选失败和手选有价，按钮高 44 像素、中心可点击、卡片无横溢。验证失败原键重试、换人不重取、409 核对失败再核对和新意图、无价、能力不匹配、403、无人可选、手选恢复及新进入默认推荐，未触发指派。HTTP、候选数据、外部子组件和对话框是替身，不是原包、资金或整站验证。未合 develop、未发布。
+
 ## T22-JOIN · 2027-01-01 · 普通新单通过常驻队列自动建索引、报价与停用
 
 API `7bf2764c7d27357ab513a8f0c1bfe117c4b31f71` / tree `f86ed337fd88578361f927629eeee3414ff3616d`（仅测试），控制器 `42019d04c922ae2e9a0fccc291a912d60239aee6`，Runtime `67c8fae4`。以往 ES 专项直接调 writer 并刷新，不能证明节点本地队列会自动发现公开技能。新增 `residentIndexedOrdinaryConfirmedScope` 复用双外部普通新单、合成公开安装及离线向量，用测试专有 MySQL、密码保护的回环 Redis、空 ES 9.3 及原映射。只在独立测试上下文启用 `jia.agent.capability-index.enabled=true` 并加快巡检；不改部署默认值。`SkillCapabilityRepair` 注册到现有调度，由节点本地技能目录给出线索，再查当前身份与安装权限。用例不直接调用处理器执行工作、不写搜索文档、不强刷、不改游标。
