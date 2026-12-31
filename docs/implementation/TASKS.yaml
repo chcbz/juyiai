@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T06:56:24+08:00",
+    "updated_at": "2027-01-01T07:04:27+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "eb2fe47e39ce33707589317211bddb8679d6ff00",
-          "tree_sha": "3b404ee440ffe99645b6683e60097f85db92d027"
+          "commit_sha": "bf1eae53600615a739e5fda906364b3a47204b1f",
+          "tree_sha": "9d41faae30a663834219cda7bd13a018c33ec8af"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web 44 批 815 过，178/179 跨用户恢复候选且不重复取价；待修同版资料摘要，继续核对技能、计量与原包隔离履约"
+        "next_action": "45 批 816 过；180 批同版跨用户 0→2→2→1→2 三批五价，资料摘要保留；仍缺可用技能、可信计量、隔离履约和 FULL"
       },
       "T22-GREY": {
         "owner": null,
