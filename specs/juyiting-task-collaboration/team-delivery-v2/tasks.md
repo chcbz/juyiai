@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `db503e058`、Web `1df187c7`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `e9cb5f437`、Web `1df187c7`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2026-12-31 交接时查询的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -40,6 +40,10 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **原包索引对照**：在上述私网单元内，按固定 API 的 `agent/jia-agent-service/src/main/resources/elasticsearch/agent-capability-evidence-v1.json` 准备独立空 `agent_capability_evidence_v1` 及读写别名，灰度只连 `http://127.0.0.1:19200`，保持 `spring.ai.model.embedding=none`。队列阶段显式启用 `jia.agent.capability-index.enabled=true`，仅在隔离复测时缩短 `jia.agent.capability-index.repair-cron`。核对本分区 `agent.capability-sweep`（无指定节点）、`agent.capability-skills`（本节点）各自推进，观察声明、技能修复任务和自然可见文档，不强刷、不写假文档。用不同账号分别发相同短标题，核对本人和外部候选；空本领、没有公开技能时巡检正常也应为 `NO_MATCH / NOT_NEEDED`。不能据此断言有供给时检索成功。
 
 **原包浏览器接续（135、137、139、143、146 批）**：按 [核验记录](verification.md) 采用测试专用回环配置；不能把已编入生产 OAuth 地址的包直接用于私网。沙箱 Chromium 走登录页及 PKCE，不填充会话。办事 → 提出需求 → 只填描述 → 开始办事，核对 `POST /agent/hall/drafts` 201 和同草稿 `submit` 202（非直接 POST 建单接口），再用回执中的任务号比对详情、候选、推荐和报价。单文本实测能手选两个外部人选、改选不重取价，仍无技能依据、仅 1 文兜底。139 批在两人在线时另用两份新上传的文本资料提交，核验固定 v1 和摘要；提交 202 后在工装丢弃回执，页面只查原、不重发，320/390 的资料和取消操作不再被密议入口遮挡。该新单不在团队名单内。143 批另起空库，已用同一浏览器新单走完两份上传、提交、原键查原、精确准入、原库重开、两名外部上线、重登后从最近事项进入并推荐分工预览；无沙箱时供给 409、预览不合格，零预占。146 批同一新单复验推荐（无偏好）和手选（两名不同外部人选）均无合格组合。144 批已复核构建机执行身份创建 namespace 被拒；先在获准且支持非特权隔离的执行环境完成就绪握手，不更改宿主安全策略。接续须用具备履约条件的提供者走同样路径，不能把名单准入、准备单或隔离 HTTP 集成结果当成浏览器签约。
+
+**155 批浏览器复测**：API 33 批原 JAR 配 Web 31 批，发单人直接查看范围时服务端返回空选项而非读取失败，关闭不改版、不重取价。先核对有效的已发布规格，不能靠改写需求或补库模拟。
+
+**同单实算和团队切换（33 批）**：隔离 HTTP `indexedOrdinaryPricedTeam` 已覆盖普通新单初版预览、范围确认后重报、旧版拒绝、双外部推荐签约与验收分账。在浏览器正例复跑时，先核对可选范围和有效报价规格，再检查同一事项号、当前任务版/需求版及两份原件；重放签约和验收后都只能有一笔对应团队报价的扣款。不得复用测试安装、离线向量或以测试报价作为产品默认值。
 
 ### 3. 实现缺口与合并条件
 

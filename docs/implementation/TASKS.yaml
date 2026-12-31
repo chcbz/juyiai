@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T04:20:17+08:00",
+    "updated_at": "2027-01-01T04:52:44+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "1df187c76c402173970dda63cd0739d9db43469d",
-          "tree_sha": "a161343af640ee6b1a4195f7fd8e0eaa9a31575e"
+          "commit_sha": "035b150240b8373e413d00ff43a18a10e31bf417",
+          "tree_sha": "980eb099e2496e4bc52ca4f3456488239b7412c7"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web 774 通过；146 批同一浏览器新单推荐与双外部手选拒绝、未签约未预占。待合规技能供给、批准计量、可用沙箱和履约正例及 FULL，未发布"
+        "next_action": "33 批同单实算转组队验收分账通过，155 批原包确认空范围；继续竞签与授权核验，实际技能供给、执行隔离及 FULL 未通过"
       },
       "T22-GREY": {
         "owner": null,
