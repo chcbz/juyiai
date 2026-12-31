@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T00:55:38+08:00",
+    "updated_at": "2027-01-01T01:25:05+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1259,7 +1259,7 @@ runtime_ledger_json: |
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "原包隔离批次 grey-88：三账号 PKCE、新建、队列及精确名单通过；接续两名外部提供者注册、接单、非空推荐报价及整站验证。未发布"
+        "next_action": "grey-105 双外部注册、报价、签约、停接与取消退款负例通过；验证离线执行器准入、正向交付和分账，补单人能力命中及 FULL。未发布。"
       },
       "T22-GREY": {
         "owner": null,

@@ -13,6 +13,8 @@ WITH dependencies AS (
     UNION ALL SELECT 'agent_runtime', 'model_sync_generation'
     UNION ALL SELECT 'agent_runtime', 'model_sync_revision'
     UNION ALL SELECT 'agent_runtime', 'model_sync_status'
+    UNION ALL SELECT 'agent_command_delivery', 'target_agent_id'
+    UNION ALL SELECT 'agent_outbox_event', 'destination'
     UNION ALL SELECT 'chat_request', 'request_id'
     UNION ALL SELECT 'chat_turn', 'turn_id'
     UNION ALL SELECT 'chat_dispatch_outbox', 'dispatch_id'
@@ -25,6 +27,11 @@ WITH dependencies AS (
     UNION ALL SELECT 'hall_private_mark', 'snapshot_state'
     UNION ALL SELECT 'agent_personal_workspace_execution', 'execution_mode'
     UNION ALL SELECT 'agent_personal_workspace_execution', 'execution_protocol_version'
+    UNION ALL SELECT 'agent_personal_workspace_execution', 'conversation_provider_started_at'
+    UNION ALL SELECT 'agent_personal_workspace_execution', 'task_grant_id'
+    UNION ALL SELECT 'agent_personal_workspace_execution', 'task_grant_version'
+    UNION ALL SELECT 'agent_personal_workspace_execution', 'assignment_revision'
+    UNION ALL SELECT 'agent_personal_workspace_execution', 'business_scope'
 ), checks AS (
     SELECT d.relation_name, d.field_name,
            CASE WHEN DATABASE() IS NULL THEN 'NO_SCHEMA'

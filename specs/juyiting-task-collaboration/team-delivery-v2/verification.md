@@ -2,6 +2,25 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 原包推荐签约、混合收件箱与取消
+
+沿用下节双外部供给与 14 批原 JAR，固定 Runtime `1423a3f` 的 `team-node-1` 隔离测试器。各批空库、PKCE、两份 v1 资料、普通新单，仅放行该单与两名测试提供者。通过业务接口操作；不扩大灰度名单、不调整宿主权限、不移除执行标记。
+
+- `team96.log`：按推荐方案确认，原键重取相同回执，测试余额 2000 → 1840，1 份有效授权、2 名已接受成员、1 份分配，常驻调度使两路 `CLAIMED`。混合发现四个 GET 中两个 503。`PersonalWorkspaceExecutionMapper.listQueuedConversationsByTarget` 的普通收件箱使用的 `conversation_provider_started_at`、`task_grant_id`、`task_grant_version`、`assignment_revision`、`business_scope` 均不在当时隔离库内；普通入口未预置待办也会执行查询。将这五列纳入运行预检，在新空库按固定 API 的 `v1_14-conversation-execution`、`v1_15-conversation-lease`、`v1_16-conversation-provider-start`、`native-v6` 补齐结构，不启用启动迁移。
+- `team98.log`：四次发现均 200，但无 lease、两路仍为 `CLAIMED`。传输夹具退出 0 不等于执行成功。`TeamNode.attempt` 先等待离线子进程就绪，再申请租约。`team101.log`（SHA-256 `a9e953ae36c6168c0f2f730b6bb48c478951c9ed69dc4fd13e1c68522dbd80a5`）在相同私网动态账号用相同只读挂载与空输入启动沙箱，`bwrap: Creating new namespace failed: Permission denied`。该批仅复验签约、独立取消和重复取消，退款后余额 2000、两人收益 0、一个终态。不能把此环境当成可履约供给。
+- `team103.log`：错误地断言取消后 `economy_task_charge` 应为空，末项失败。`TeamBillingService.hold/close` 共用这张表保存团队预占与终态，正确判据是只留一行对应推荐报价且状态 `RELEASED`，不额外收取单人费用。不得删除账务记录。
+- **`team105.log` 负例及取消通过**，SHA-256 `2a25e4331cdd9818453b100d08f11f8164b278cd6072fd739a0a04f158feb0e3`。预检 `c98e996229ca6a56aff7ea2a3b0c7bb81ffe001beaae64457b80c06cf74ae8e3`，61 份结构 `2b9555b6f1fd801536a4a39115100f0488c4d7208df9654f39b9cce019a0d48a`，应用账号各阶段检出 30、27、12、11、8、7、5、0 个缺项。重走下节两人注册、接单和报价。66 秒 8 个游标推进，两名候选保持在线。发单人读他人接单策略 404；协办本人关闭接单，候选及推荐列表均从 2 变为 1，重开恢复 2。关闭及重开后尝试确认原团队预览均为 409 `PLAN_STALE`，余额未变、零执行授权和分配。重新预览后推荐签约，重发仍是一份授权与分配。
+- 同批分别调用 `teamCanary.poll()`，逐人断言普通队列空、团队队列 1 条、都返回 200，结果均为 `PARTIAL`、处理数 0、`SKILL_TEAM_ISOLATION_UNAVAILABLE`，没有发起租约请求、没有用量，两路保持 `CLAIMED`。两位提供者代取消各 404。发单人取消两次同结果，两路均 `CANCELLED`，一条团队收费记录对应新推荐报价、160 文、`RELEASED`，两笔借贷平衡交易，一个释放终态，无 `TASK_FEE`，测试钱包恢复 2000、两人收益 0。132 条审计，服务及隔离单元已退出。
+- **仍未通过正例**：模板声明和在线不能证明沙箱可用。需要在允许非特权用户命名空间的受控隔离环境验证 `bwrap`、执行、裁决、交付、验收与分账。不得关闭宿主保护或重放旧执行；浏览器 FULL 及真实供给、计量仍未验证。
+
+## T22-JOIN · 2027-01-01 · 原包双外部提供者、新单候选与两种报价
+
+沿用下节 14 批原 JAR 与隔离条件，Runtime `1423a3f`，不改注册、权限、计费或推荐逻辑。使用两个绑定到不同合成用户的离线测试身份（角色取本次目录）和测试钱包、测试费率、两岗审批；不代表购买、绑定或真实模型可用。没有直接写库设置在线状态、安装、接单、供给、任务或授权回执。每轮新空库，先走下节 PKCE 建单与非本人拒绝测试，第二阶段保留同一单、库和资料；只允许本单和这两位提供者。
+
+- `team90.log` 缺 Runtime 的 WebAssembly 图像依赖，补齐原依赖并将导入预检前置；`team92.log` 两次安装、enroll、session 和注册回执成功，开启接单后虽有两名候选，却未通过在线断言。两次 `Agent registration unavailable at stage=durable_session_ready, failure=BadSqlGrammarException`。`AgentWebSocketHandler` 在回执之后才通知 `SkillInstallRecoveryService.sessionReady`；`AgentSkillInstallRecoveryMapper.pendingForAgent` 还依赖原隔离库没有的命令投递及发件箱。失败会撤销就绪并断开。按源码补两表并扩展[运行预检](grey-runtime-preflight.sql)，不跳过恢复回调。`team94.log` 测试器误将先于注册 ACK 的广播当注册后索引，改为核验关联 ACK 后再等索引和实际在线状态。
+- `team95.log` SHA-256 `a4861aa54b9acd04364d2067278d37e86470524b4c345ebfc9c50b146d4b467e`。预检 `07e439b9d59ad61ea13d602e1a0cbefe94b08ab60dee4eb055ad847017147a55`，57 份结构输入 `8078e73f2d524683cd1f0da344650a6d9e753fb493cb27414155befdfd96e05e`。应用身份依次检出 25、22、7、6、3、2、0 项，原 146 表准确检出上述两项，148 表清零。两个提供者各自 PKCE 登录、创建安装并查原，Runtime v1 客户端独立 enroll、session，真实 WS 注册，核对接收方、会话及测试议事声明。注册后未开接单仍为空；分别开启、查原后恰有两名非本人在线候选。
+- 同单普通推荐 `NO_MATCH / NOT_NEEDED`，列出两人但无公开技能匹配；两份独立报价 `AVAILABLE / FIXED_FALLBACK` 各 1 文，原键复查相等。两路 `team-node-1` 公布 `notice:1`、各自核对净额并确认后，手选和推荐预览均可签，分工相同、总价 160 文。此批不签约，测试钱包仍 2000 文，无授权、团队运行、分配、预占或交易。107 条审计，隔离单元退出。这里的 1 文不是成本估算，160 文来自两份测试审批，不是单人报价相加；不证明商业价格或单人技能推荐命中。
+
 ## T22-JOIN · 2027-01-01 · 14 批原包 PKCE、新单和精确名单组队入口
 
 主仓 `cacf1890` 固定的 API `5973eb535`，使用 14 批原 JAR（SHA-256 `0e711f9e5d595e82d4e741fb3b1dda98737e7b0635902849e18f1b8bc2d3066b`），两份业务预检与控制器 `c9f70071` 逐字节相同。指定 worker，私网仅回环，独立 MySQL 8.0.21、Redis、私有存储，单个非零测试租户与客户端，应用仅 DML，测试发行关闭。每次从空业务库和三个合成账号开始。不插入事项、授权或回执。HTTP 表单和 PKCE，不是浏览器。
