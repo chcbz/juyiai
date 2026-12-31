@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T07:04:27+08:00",
+    "updated_at": "2027-01-01T07:23:36+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "bf1eae53600615a739e5fda906364b3a47204b1f",
-          "tree_sha": "9d41faae30a663834219cda7bd13a018c33ec8af"
+          "commit_sha": "c7f7310a1363eaffe8b914996810210cb71a490e",
+          "tree_sha": "bae0ee0618d7830e11363ba4f2ad7e157a58e8cf"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "45 批 816 过；180 批同版跨用户 0→2→2→1→2 三批五价，资料摘要保留；仍缺可用技能、可信计量、隔离履约和 FULL"
+        "next_action": "46 批 391 过，最高质量同档取低价；183 原包双外部重查通过，技能空、供给 409；继续优化资格初筛，原包实算、受信计量、履约及 FULL 未过"
       },
       "T22-GREY": {
         "owner": null,
