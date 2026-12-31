@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-31T20:33:19+08:00",
+    "updated_at": "2026-12-31T20:43:25+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,8 +1254,8 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "1b5cb6de36250113a4da173cf375189ce36bbd96",
-          "tree_sha": "61b0916b7705cc6a861a73478abcf22523184bb0"
+          "commit_sha": "fca1b3b8e85509a4d0fd6de69c2eaab0d9eaf80f",
+          "tree_sha": "daa951ed2a273a535502ac814cfdf015f4345689"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
