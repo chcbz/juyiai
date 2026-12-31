@@ -2,6 +2,15 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2026-12-31 · 同单单人报价、推荐组队与测试分账
+
+`cyf-team22-1231-06-api`：API `2901a8334d7c9da1f0eb96488f866ad5caab1e9e` / tree `83767264bb04c6be924c22a06b9cf400ef92b442`，控制器 `b620b79cd919b898e7f544a3199a5b6ef5f04109`，Runtime 与 04 批相同。指定 SSH worker 离线计划、预检、串行基线、分层、专项、fresh JAR、打包和回传核验约 230 秒。**27 类 262 项，失败、错误、跳过均 0**。不与旧批相加。
+
+- 页面会独立请求报价，旧灰度过滤器拒绝该路径，推荐成功也无法取价。仅在普通开关和专用报价开关同时开启时准入，隔离启动校验精确经济预览范围，禁发币；`MinimalGreyTenantRouteFilterTest` 和 `GreyStartupSafetyConfigurationTest` 覆盖负例。未改报价策略，未开放单人执行或支付。
+- `TeamDeliveryCanaryTest.ordinaryOrder*` 七例使用扩展后两份预检，均零行。新单从上传开始，未同意接单的外部好汉 404。供给后在同一任务版本 0 先取单人推荐再按完整候选集独立报价。无合格计价基准的旧文本单返回每位 1 文 `FIXED_FALLBACK`，核每份报价真实落库且对应发单主体，原键重放不增单，异体/旧版 409，无键 400，跨主体和夹带不可见候选 404。确认团队前无授权、单人扣费、团队预占或钱包变动。
+- 五种归属均继续手选/推荐预览、推荐签约、分工、交付和验收，双外部另单退改和取消。测试账仍为 160 = 96 + 57 + 7，未叠加单人收费。并发终态第二笔分账故障回滚后最终扣款一次。另测 `ScopedGroupQuoteInputsTest` 和 `AgentTaskBillingMySqlTransactionTest` 的带资料报价、并发、范围基准及确认回放；合成上游不证明实际估价精度。未验 PKCE、浏览器 FULL、真实供给或收费，不合 develop、不发布。
+- SHA-256：JAR `46fbf2a1dc76ef572eea4df51485c3c6ceb838df2f87b39678e6b9e2d689b586`，包 `f80917b54535abb6fbcb6593bdb3f2560e65b405f8ea1c3229e2370f9005cd9f`，构建证据 `b23c5802449e8ec9d5a72d3e75cf5c701fd4b7635de46542f9f897cbd3753c86`，Canary XML `5d53a4a3e1294935ddbad2304188a5513e07ea98902a8b0c861d59e052affde5`。
+
 ## T22-JOIN · 2026-12-31 · 有候选时的单人推荐
 
 `cyf-team22-1231-05-api`：API `d1560cafe53390ff8b0fc4d9ac2d3e9f42acfbb9` / tree `a9a1462fbda9487ad63ae8bac14ab12094563e50`，控制器 `3912d3444107178ed53769cf87887028c9fe1c5f`。同 04 批 SSH、离线、锁、打包及 Runtime 条件，25 类 **244 项，失败、错误、跳过均 0**，约 221 秒。JAR `352a5768f5ff2d62bc1fb351bc3b2b0b062dda7e2e25ec4a6149f054b962390c`，包 `703418c689d31204654681b84f15fff777b8cb46c09f85e4b817c40142568e1a`，构建证据 `0b1d26b4b5a969426444c3f525daa886c91ba559ca362db9e848c732d571b8e0`。
