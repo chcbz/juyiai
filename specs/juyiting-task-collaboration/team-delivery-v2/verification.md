@@ -2,6 +2,33 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2026-12-31 · 推荐 HTTP 性能复测
+
+`cyf-team22-1231-09-api` 与 08 批同 API `b21d5f8db5da3728cb38219091079d12bcffa9b6`、tree、控制器与 Runtime，另启空 ES 9.3.0 实例，约 247 秒。27 类 **263 项，失败、错误、跳过均 0**。本批用 `AgentTaskBillingMySqlTransactionTest.signedRecommendationWithRealCandidateAuthorityAndIsolatedEs` 加 `-PownedCapabilityEsLoad=true` 替换 08 批的独占索引新单例，不合算两批条数。两实例均已核停。
+
+每格 30 次，合计 360 次计时请求，异常结果和降级均 0。真实回环 HTTP、MySQL 与 ES；候选为合成自有身份，108 人含 14 份技能安装，使用离线固定向量。热请求复用查询向量，冷请求每次换单和文本。首个夹具请求另计，不含在这 360 次内。
+
+| 候选 | 并发 | 重复需求热 P95（ms） | 不同需求冷 P95（ms） |
+|---:|---:|---:|---:|
+| 1 | 1 | 69.230 | 78.564 |
+| 1 | 5 | 94.174 | 86.564 |
+| 1 | 10 | 172.769 | 133.919 |
+| 108 | 1 | 135.155 | 108.389 |
+| 108 | 5 | 208.489 | 193.988 |
+| 108 | 10 | 354.550 | 362.397 |
+
+在上述边界内达到热 500 ms、冷 3 s 的优化目标；不含真实网关延迟、真实候选分布、用户端网络和页面时间。108 人并发 10 的冷请求中，候选初读、复核和排序各自 P95 分别为 240.475、119.551、0.302 ms，不能相加为端到端 P95。热窗口每 30 请求两次独立观察共 60 次安装批读，安装点查、独占事项根锁及行等待均 0。后续优先查候选读取成本，不省略授权复核。
+
+JAR `8347ff0dd53baee2518c19933f71af521f31a46039f41792cc3ed9d2895d885e`，包 `5ed983dc76e1538137d54790bc0f2b51356e1744c443f8f804f87b032799a02e`，构建证据 `55d847fa4dd0c9cbaa54cb59c34f02e31a102bad18c64c4bdab0d52b5bae3f9f`，HTTP XML `446b38f0e7f39b64579b1600516473159730820197cb477f54afc85c54077ce2`。
+
+## T22-JOIN · 2026-12-31 · 跨用户新单的公开技能命中与撤回
+
+`cyf-team22-1231-08-api`：API `b21d5f8db5da3728cb38219091079d12bcffa9b6` / tree `26e93e37795054016e2136d9104bc1ef9c851f42`，控制器 `207ef736b7ee4793187eeec83b64fb272beac9df`，Runtime `1423a3f35c9aa7999561ae1d04591047317c860f`。指定 SSH worker 同 06 批离线流程，约 257 秒，27 类 **263 项，失败、错误、跳过均 0**。07 批 `7bef6b48a` 先证实混合命中；08 批加测文本索引修复后重跑，不累计。
+
+- `TeamDeliveryCanaryTest.indexedOrdinaryExternalTeam` 使用独立回环 ES 9.3.0、临时 MySQL、真实 HTTP、合成身份和安装事实。上传两份不同 v1，建单只填“读书会通知核对”。两位外部提供者尚未同意时，已有索引也不泄露候选、不编码。接单后，仅字典序靠后的候选有可披露的“通知核对”技能；两次修复只发布文本，`DEGRADED/LEXICAL_ONLY` 的首位命中该技能，第二位保留且无依据。补齐离线固定向量后 `READY/HYBRID` 顺序相同；只编码一次，核对标题及原文件名，拒绝私有正文标记，非本人 404。
+- 同单先取两份 1 文固定兜底报价，确认前无授权或预占。技能下架后保留旧索引，推荐即时回到 `NO_MATCH/NOT_NEEDED`，两个候选仍可手选。团队按独立资格推荐、签约、裁决、交付、验收，沿用 06 批分账断言。`CapabilitySearchTest` 另核批量读失败、暂时编码失败仍上抛；`SpringTaskFeatureEncoderTest` 核禁用时不访问模型。测试调用真实索引写入器，不证明常驻调度、浏览器或语义准确率。
+- 复测在 `-PteamDeliveryRegression=true` 下另传 `-PownedCapabilityEsPort` 和 `-PownedCapabilityEsCluster`，只用新建的独占回环实例。不得与要求空索引的其他测试共用。JAR `63a9ef450fb548cb518d5b8c49e9b81fc3aff7d48cf911a7068cb0adbfa37d51`，包 `de9e540e12a31ab05bb1a35c9ebedff668a6d88be34e55f69dd778a642427b86`，构建证据 `d47d28982252e4d37bff7b2dfaaeaa4815fbb31227748d30724dedef2317ea49`，Canary XML `8e47264d2dd156af68ddaa0421f0732357b4b35b067b4bb07c69b822000049f2`。
+
 ## T22-JOIN · 2026-12-31 · 同单单人报价、推荐组队与测试分账
 
 `cyf-team22-1231-06-api`：API `2901a8334d7c9da1f0eb96488f866ad5caab1e9e` / tree `83767264bb04c6be924c22a06b9cf400ef92b442`，控制器 `b620b79cd919b898e7f544a3199a5b6ef5f04109`，Runtime 与 04 批相同。指定 SSH worker 离线计划、预检、串行基线、分层、专项、fresh JAR、打包和回传核验约 230 秒。**27 类 262 项，失败、错误、跳过均 0**。不与旧批相加。

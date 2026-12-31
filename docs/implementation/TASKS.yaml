@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2026-12-31T22:13:51+08:00",
+    "updated_at": "2026-12-31T22:55:10+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "2901a8334d7c9da1f0eb96488f866ad5caab1e9e",
-          "tree_sha": "83767264bb04c6be924c22a06b9cf400ef92b442"
+          "commit_sha": "b21d5f8db5da3728cb38219091079d12bcffa9b6",
+          "tree_sha": "26e93e37795054016e2136d9104bc1ef9c851f42"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "隔离新单候选、单人固定报价、团队推荐及五种归属验收、退改与分账通过。待正面检索、真实成本估价、PKCE 和浏览器 FULL。"
+        "next_action": "新单双外部公开技能词法和混合命中、撤回及 360 次离线并发通过。待接通灰度确认范围与估价、PKCE、常驻调度及浏览器 FULL。"
       },
       "T22-GREY": {
         "owner": null,
