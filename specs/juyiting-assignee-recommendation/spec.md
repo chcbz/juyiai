@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[2027-01-01 · 重荐中保存换版](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web106)：同身份、同事项的新版需求保存不得并入旧版重荐。按详情实际采用的版本合并重复读取；旧推荐或报价迟到不覆盖新版，不代替用户确认。
+
 [2027-01-01 · 手选后恢复重荐](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web104)：普通新单无匹配时，手选后仍可重新推荐。主动重荐展开比较，不代换手选；读取期间可选人，不可确认。同版同名单不自动重新取价，实际资格仍由签约端复核。
 
 [2027-01-01 · 同一普通新单供给与报价对照](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api150)：外部接单、公开依据、确认范围与计价基准是不同条件。无依据不默认选人；同版同名单主动重荐不替换报价，重新取价使用新键。确认范围换版后撤下旧价，按新版重读，不自动签约。受控测试基准非商业价格，组件回归不代表原包联验通过。
