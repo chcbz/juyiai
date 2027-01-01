@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `766c22f08`、Web `6bad5a1e`、Runtime `ed68708`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `53d2f6a51`、Web `75e0d83a`、Runtime `ed68708`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -37,6 +37,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
 **101–104 批接续**：`grey` 只用本批独占的 `CYF_LOCAL_STATE_ROOT`，核对解析后的 `economy.skill.marketplace.package-store-root` 为其下 `skill-packages`，不得指向共享目录。包根按既有权限要求单独准备，不在应用启动时创建。不要把旧 `economy.skill.marketplace.enabled` 当开关。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 在隔离适配器内已验证非零分区本人询价、安装、调度、下载、提交、目录确认及断开；未做原包浏览器正例。见[验证记录](verification.md)。
+
+**API 117–121、Web 96 接续**：上述两类输入现在均走大厅草稿和提交。`indexedOrdinaryManagedInstallToSignedQuote` 确认范围后逐单读普通详情、候选、推荐与原报价。两名外部 Agent 均不归发单人管理，只有具备依据且有价的一位被默认推荐。`taskQuoteRegression` 的 `owned-hall-wire` 仅留合成的候选、推荐和报价响应及三个详情字段。按 XML 的 `HALL_WIRE_SHA256` 核对 `after-baseline.json`、`inline-after.json` 与 Web `tests/fixtures/billing/hall-pair.json`、`hall-inline.json`，再验 `juyiting-component-behavior`。新库的请求号、时间与订单号会变，勿将不同批次当成相同输入。原包浏览器仍须独立核验真实登录、安装、供给、范围确认及取价，不得将夹具注入页面。继续保留 92 批执行环境和 213 批原包正例缺口。
 
 **115–116 批接续**：`indexedOrdinaryManagedInstallToSignedQuote` 已增加同一安装、同一提供者的第二单。按 `HallDraftEditor` 保留用户原文，短标题由这句话产生；走草稿 201、提交 202、原键查原，零附件可推荐，显式确认范围后按独立测试基准实算 4 文。附件单 7 文授权只预占一次。不可把仅传标题的直接建单代替大厅提交，也不能清空正文和所有资料后确认范围。下一步在获准的隔离供给环境用原包浏览器复验这两条路径；未确认不能冒报实算，未列入团队名单的第二单仍须拒绝团队入口。
 
