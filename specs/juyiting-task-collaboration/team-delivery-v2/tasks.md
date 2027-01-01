@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `9e57ae833`、Web `1a1f282b`、Runtime `43d6658`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `9e57ae833`、Web `1a1f282b`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -37,6 +37,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
 **101–104 批接续**：`grey` 只用本批独占的 `CYF_LOCAL_STATE_ROOT`，核对解析后的 `economy.skill.marketplace.package-store-root` 为其下 `skill-packages`，不得指向共享目录。包根按既有权限要求单独准备，不在应用启动时创建。不要把旧 `economy.skill.marketplace.enabled` 当开关。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 在隔离适配器内已验证非零分区本人询价、安装、调度、下载、提交、目录确认及断开；未做原包浏览器正例。见[验证记录](verification.md)。
+
+**Runtime 181 接续**：见[声明前复核](verification.md#join-rt181)。只读发现夹具 `conf/codex-bridge/test/fixtures/team-discovery-http.mjs` 的本版 SHA-256 为 `85f35b60258c5740602388bf3cabf0e3b25bd565b79413efe26ba5af59e5ea77`；沿用非特权私有回环、认证会话与非空收件箱即停止的限制。按两位提供者分别对照本地 `probe`、实际模板头、API 注册与本人岗位回执；不把诊断当授权。旧 125 摘要仅对应旧批次。
 
 **API 180 接续**：见[双人内部查账与原托管核对](verification.md#join-api180)。`twoProvidersReadOnlyTheirOwnPostedSplitAfterWithdrawal` 联验真实身份与经济服务，岗位证据为存储测试替身，不代表普通新单有可履约团队。原包仍须由两人本人实际安装、声明模板和确认岗位；同单验收后核对各自到账，另单取消不增加收益。仅内部查询，不扩灰度路由。
 
