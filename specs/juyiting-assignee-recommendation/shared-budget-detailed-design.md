@@ -548,6 +548,8 @@ issue复用同一原批次writer：有scope的均价及Missing/发布统计兜�
 
 同键仍返回当时整批结果，不因现时资格重算；恢复接单后另发新意图。旧价格可查但不能代替签约资格。批次响应以枚举持久化；既有读端不识别新值，向共享存储开放前须先使所有读端及回退版本支持该枚举，未满足不得混跑或回退至不识别版本。禁止重写历史回执。API 与 Web 使用同名完整响应 `billing/task-quote-availability.json` 对照；Web 沿用可重新取价的提示，不默认选无价候选，不替换手选。
 
+**已出价、首次确认前失格**。`POST /agent/tasks/{taskId}/point-and-deliberate` 在签约事务因新工作租期明确拒绝时，沿用 `409 TASK_QUOTE_UNAVAILABLE`（API 与 Web 对照 `billing/point-quote-rejected.json`），不披露托管状态。只转换写入阶段的明确拒绝，权限、其他冲突和读取故障不能推定为该结果。已提交后回执来源不可用仍按 503 查原，不因后续到期重做准入或预占。Web 仅在首次明确拒绝且原意图成功解除后撤下对应批次，保留手选，等待用户主动取价；未知、历史恢复和已替换批次不适用。
+
 ### 7.2.3 普通scope报价编排与签发复核（2026-11-28，275项通过，未部署）
 
 `IndependentTaskQuotes`对真实`Fresh.confirmedScope`采用新`ScopedGroupQuoteInputs.read`：一次读取权威规格/固定资料元数据并分类，批量获取独立能力事实，再对相关候选读取和解析登记成本报告，选择完整范围profile、去重路线及policy-independent输入，批读已批准策略。单项能力不依赖成本报告；组合必须有完整实际测量，禁止单项并集。缺路线/元数据/桶/策略为成本不足，授权引用丢失、损坏或跨会话报告不兜底。所选策略minSupport传给`CandidateGroupOffers.ScopedGroup`，样本不足签1文而非直接用均价。
