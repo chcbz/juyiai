@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T03:48:46+08:00",
+    "updated_at": "2027-01-02T04:04:56+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "1571164a0fca8c4d920a0b259c3ac70ba70750dc",
-          "tree_sha": "325b3a3474779f892c7fe8856d3e488747032f9e"
+          "commit_sha": "76a83412bebc0735471bf0622c570840caf83d4a",
+          "tree_sha": "f8d68c7aaf66dbf88b5723f0cca503a122eecff9"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 API 167：团队未开始执行撤回模板后不再取件，核已启动收尾及分账事务。仍须原包供给、执行及分账复验"
+        "next_action": "固定 API 168：普通新单双外部独立签约和交付，一单待验时另一单取消，核原收件、验收及余额。仍须原包供给、执行及分账复验"
       },
       "T22-GREY": {
         "owner": null,
