@@ -32,7 +32,7 @@
 
 候选分页、推荐名单、当前承办人和报价目标由接单策略独立核对事项归属。仅确认归属时按进程租户、客户端、本人、事项 ID 精确查是否存在，不加载整行或跨请求复用授权。推荐初读和返回前仍分别锁定事项、核版本和重查候选；报价初选与签发前也各自核对，锁定复核不由存在性查询替代。见[普通单查询验证](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api161)。
 
-不同提供者安装同一版本时，分别按当前安装与执行身份核对推荐证据和报价。即使同档同价，报价也不互换。一方停用不使另一方的有效报价失效；旧批次查回不代表停用方仍可首签。见[同单比价验证](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api165)。
+不同提供者安装同一版本时，分别按当前安装与执行身份核对推荐证据和报价。即使同档同价，报价也不互换。一方停用不使另一方的有效报价失效；旧批次查回不代表停用方仍可首签。见[同单比价验证](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api165)。两位均有实算单价也不构成团队报价；组队预览未通过不应自动单签，单人仍需显式确认。见[同单双安装验证](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api177)。
 
 事项详情按有效授权和登记身份核准原执行者，再以租户、客户端、Agent、提供者及绑定查询公开名称和状态。授权与当前身份不符时不返回承办人；身份仍有效但缺少匹配资料时只显示原 Agent ID 和不可用状态，不借用其他分区或新绑定的资料。见[承办人展示验证](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api163)。
 
