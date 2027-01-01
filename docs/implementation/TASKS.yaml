@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T08:42:20+08:00",
+    "updated_at": "2027-01-01T09:10:14+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "2714ee379413d76cf69b9c5b6dedc704bdc11a00",
-          "tree_sha": "bc86fa6c42c43d86562e5872692a580a4d0a3fe7"
+          "commit_sha": "81d710cb626b4bb4cd2760eb1f2b4d81f664b6f1",
+          "tree_sha": "fa410a876e878425e4fa7394fdafd3ec413f7c45"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "54 批受控技能升级到停启全程的外部用途、签约覆盖、撤计价和并发锁通过；缺获准原包供给、受信计量、原生隔离履约、同版 FULL 52"
+        "next_action": "同步同质量档仅发布胜者：55–56 批复现，57 批资金和替换、58 批索引实算及跨用户受控验收；原包合格供给及 FULL 仍待验"
       },
       "T22-GREY": {
         "owner": null,

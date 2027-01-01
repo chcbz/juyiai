@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 普通新单比价只发布选中方案
+
+- 55 批离线通知驱动要求一组两人，三会话在 `poll` 退出，未走到比价。56 批改为四个外部账号、两组双会话和独立运行目录。普通 HTTP 新单同一岗位 A、D 同质量同价且排队相同，C 更便宜但质量较低。`ordinaryOrderTiedTeamsPublishOnlyTheSelectedQuoteAndSettleOnce` 第 1970 行复现：查原及同键重放后，1 份团队方案，报价表预计 4 份单人加 1 份团队，实际 6 行。原实现逐组合 `prepare` 后立即 `publish`，结果只保存选中计划。不是重复扣款。55、56 批团队 XML SHA-256：`e7a47deca0c2709d35f819e16ed4dce3bba521c3a8a8d116ada9c21998faf41b`、`96b65a3008ff7a0d750f364ae4e3e316980ce5c0e45f94c61004c99ac241751c`。
+- 修复：Agent 在整档试价前核对累计上限，经济域 `quoteBest` 按已锁定的真实测试供给完整比价，只发布一份胜者快照。56 组同档超过 32 次的独立试价上限，没有调用报价；授权招募整档超价才可换档。MySQL 验证同价保序、第二组降至 150 文后选中、超价不写、后续供给撤回拒绝、外层中断回滚。普通新单上例同键重放后正好 5 行，签约前无预占，双外部受控交付和验收后仅一笔 160 文测试结算，96+57+7，另两人零收益。未修改灰度路由、原生沙箱、已发布报价或浏览器。
+- 以下两批 API 均为 `70bde1d2da818ae0d920ad0135e2a9698fcf55af` / tree `8637784bb17416af3a128c9c69dbaf913a7fc878`，控制器 `81d710cb`、Runtime `67c8fae4`，指定 worker 经计划、预检、串行 Gradle、分层、依赖、fresh JAR、打包与回传核验。不同选择器及制品，结果不相加，不作原包或 FULL 验收。
+- `cyf-team22-1231-57-api`：约 252 秒，28 类 363 通过，失败、错误、跳过均 0；含团队资金 MySQL 36 项、替换 3 项和四人普通单。SHA-256：JAR `5061e3e420bba8d71365cd54ba80a12bf6bbe08cf06dc691ec864c97898f1e9b`、包 `6fd5932e4ccb2213a2506b6885c02818b8cf5d49b3ebc292bc115798c40ebeb9`、构建证据 `5fcd353e2033a4f502378e8e1db46064834bdf590434fa85a4c6f52bb0d6b195`、`TeamBillingMySqlTest` XML `dc7f6b787e714764886fe6de8a2d1f76d32c45ab6159bdf499b575dbc9a71389`。
+- `cyf-team22-1231-58-api`：独立 ES 已核停。约 512 秒，超过热目标 300 秒；报价回归约 408 秒，其中团队集成 31 项约 335 秒。保留 51 批选择器，36 类 453 通过，失败、错误、跳过均 0。包括 `indexedOrdinaryPricedTeam`、第三页双外部及上述四人新单。SHA-256：JAR `2d7243a8ff029c197146a65aa65403d82cdaf40bc961db86abc006f47e54b2a6`、包 `ba4f504089ee5124d6ca2821bd6d8140e2772af2428d870e88960fdb6addd0fb`、构建证据 `5b11b1f7c2370043ff411fd3709fc42803df531bffc5bde7e5ad95c086b74046`、`TeamDeliveryCanaryTest` XML `93957b9ec561db21e6504fd0b175fe736d9b0057f7f4812121985596e67e7746`。
+
 ## T22-JOIN · 2027-01-01 · 技能升级后的推荐用途和签约覆盖分开复核
 
 - 54 批相对 51 批仅改 `SkillManagementTransactionTest`。`managedPublicationCoversExistingEntitlementAndRollsBackInvalidSource` 在原有独立 MySQL、管理服务发布升级、安装和持久会话校验基础上，直接调用首签 `RegisteredPricingProfiles.coversAtAssignment`。无事务拒绝；单项在计价表尚未初始化时可覆盖。实际观察三个并发更新（停用、撤计价规格、撤商品版本审批）分别在首签覆盖读后等待行锁，写入回滚。不是并发真扣款。
