@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `4bd11fd3e`、Web `4c8af900`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `4d19bb3a4`、Web `4c8af900`、Runtime `67c8fae`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -49,6 +49,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **42、177 批接续**：`ordinaryOrderThirdPageExternalTeamSurvivesLookupAndSettlesOnce` 在独立集成环境使用真实候选 SQL、游标和报价权限批读，第三页双外部推荐至受控验收和测试分账通过。测试显式比较预算 50 与 130，未改站点策略。原包 177 批仍无合格供给，不能用集成身份、名单或报价替代真实供给。下一步在获准的非特权隔离环境核对技能安装、可执行声明及逐岗报价，再复验浏览器普通新单。
 
 **47、186 批接续**：团队自动推荐初筛按在线执行身份批读岗位能力，128 人无供给 1 次、130 人两人有供给 2 次，撤回后确认拒绝（独立 MySQL）。186 批原包重查仍为无技能命中、1 文固定兜底，无可签团队。
+
+**75–76 批接续**：普通新单团队手选与推荐在排序、试价前批量排除已无新接单资格的托管成员，签约仍锁定复核。独立 MySQL 验证无候补不报价、有候补改选、旧方案拒签、签后到期仍可取消退款；[76 批 408 项通过](verification.md)。不是实际续租、换绑或单人取价验证。浏览器实算及原生执行仍待具备有效供给和隔离环境后复验。
 
 **72–74 批接续**：两张 HTTP 普通新单由同两名外部好汉反向分工。并发确认曾因空运行记录的间隙锁与成员绑定锁互等而死锁；首签在事项根锁内只查运行记录是否存在。独立 MySQL 已验证两单各预占一次、第一单回滚不影响第二单，详见[核验记录](verification.md)。签约并发走服务事务，不是浏览器履约。第 18 项仍需真实换绑、原包复验；213 批仍是此前候选的浏览器结果，不是 74 批实算或全量通过。
 

@@ -14,7 +14,7 @@ source_observations:
   runtime: {commit: a73d047a028c4f8da561d33257d347b3c5a99a47, tree: fde8da939d0a138fe6efa90597a73343613eba8b}
 pinned_revisions:
   root_base_commit: b6dd7a2f93ad3c4520c5e5323b2f9dfc5dfa5ad6
-  api_commit: 4bd11fd3ebff95021aef9cd8d007789907d35a02
+  api_commit: 4d19bb3a4fa74d252f4720ea2ef9ace9c9badf61
   web_commit: 4c8af900ff2d2bd69ac94056737f0b1520eb5b3d
   runtime_commit: 67c8fae4e53ae222d3931385d2e0206c68d96931
 verification: {api: targeted, web: targeted, runtime: targeted, integration: isolated_partial}
