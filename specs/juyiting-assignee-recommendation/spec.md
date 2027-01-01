@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[交付范围单一选项](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web124)：当前只有一项可选时可直接点选或取消，不默认选择。旧版本不可用时须重新选，不能自动替换。选定不等于同意估价或指派。
+
 [2027-01-02 · 交付范围保存与重读](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web115)：同单刷新详情不代表范围已保存。保存结果未明期间保持承办禁用，使用原操作核对结果；仅在核实成功且内容有变时按新版重荐和取价，不自动开始办理。
 
 [2027-01-02 · 确认前换版](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web112)：确认只适用于用户点击时的事项版本和报价。预检发现新版即撤下旧价，不把旧价格与新需求拼接。按至少已观测到的版本核对详情，推荐与报价更新后仍须本人重新确认。
