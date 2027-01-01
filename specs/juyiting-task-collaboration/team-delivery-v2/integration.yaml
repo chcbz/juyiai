@@ -6,7 +6,7 @@ composition: task_eligible_agents_regardless_of_provider_owner
 owners: {api: T22-JOIN, web: T22-WEB, runtime: T22-BRIDGE}
 contract:
   api_or_event_changes: team-2-plan-1-isolated
-  compatibility: negotiated-only; single unchanged
+  compatibility: team negotiated-only; single quote UNAVAILABLE adds CANDIDATE_UNAVAILABLE (upgrade stored batch readers first)
 source_observations:
   root: {commit: 7dcc9b13722bd5fefb403c89c6c235e554812e87, tree: 1421248929b197fe8fa7ec8f1e63992d456b6399}
   api: {commit: 3757b93b451647ea02f8bcd68f3f96617563be0c, tree: d0ac6d312edd9ef7a242d84fa028cab7173c4336}
@@ -14,8 +14,8 @@ source_observations:
   runtime: {commit: a73d047a028c4f8da561d33257d347b3c5a99a47, tree: fde8da939d0a138fe6efa90597a73343613eba8b}
 pinned_revisions:
   root_base_commit: b6dd7a2f93ad3c4520c5e5323b2f9dfc5dfa5ad6
-  api_commit: 4d19bb3a4fa74d252f4720ea2ef9ace9c9badf61
-  web_commit: 4c8af900ff2d2bd69ac94056737f0b1520eb5b3d
+  api_commit: 0fa8038961ae9e9b85e406e34892e30d828334f8
+  web_commit: 0618ff9c9e687a8e2c379f1137584951a8686812
   runtime_commit: 67c8fae4e53ae222d3931385d2e0206c68d96931
 verification: {api: targeted, web: targeted, runtime: targeted, integration: isolated_partial}
 acceptance: {status: not_released, evidence: verification.md, all_scenarios_passed: false}

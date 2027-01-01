@@ -543,6 +543,11 @@ issue复用同一原批次writer：有scope的均价及Missing/发布统计兜�
 
 此切片仍须由真实`ScopedGroupQuoteInputs`替换旧实验输入选择后才能在普通入口使用。它不自行证明承办能力、不授予安装权限、不发布研究策略，也不把测试构造的组/profile当成上线数据；上游finish授权/规格锁与基准批准继续待整体接入。新原因的前端业务文案与完整跨端验收也须在最终发布前完成。验证范围以tasks固定候选证据为准。
 
+<a id="single-quote-admission"></a>
+**V2.2 单人新接单资格（隔离候选）**。在原意图查回和授权、版本、材料及配置复核之后，仅新批次的获胜事务按当前租户、客户端对拟写价者批读最新托管租期（每批至多 128 人）。复用[托管新工作准入](../agent-economy-marketplace/v0-hosting-rent.md)，不加租约锁，不取代首次签约的加锁复核。明确的能力缺口仍为 `CAPABILITY_MISMATCH`；能计价但暂时不能接单则为 `UNAVAILABLE/CANDIDATE_UNAVAILABLE`，保留原顺序及批次号，金额、quoteId 和 estimateSummary 为 null，不写价格行、不锁未采用的均价。既不披露租约详情，也不因一人到期令整批变成 404。读取错误不是资格结论，事务失败不得部分签发。
+
+同键仍返回当时整批结果，不因现时资格重算；恢复接单后另发新意图。旧价格可查但不能代替签约资格。批次响应以枚举持久化；既有读端不识别新值，向共享存储开放前须先使所有读端及回退版本支持该枚举，未满足不得混跑或回退至不识别版本。禁止重写历史回执。API 与 Web 使用同名完整响应 `billing/task-quote-availability.json` 对照；Web 沿用可重新取价的提示，不默认选无价候选，不替换手选。
+
 ### 7.2.3 普通scope报价编排与签发复核（2026-11-28，275项通过，未部署）
 
 `IndependentTaskQuotes`对真实`Fresh.confirmedScope`采用新`ScopedGroupQuoteInputs.read`：一次读取权威规格/固定资料元数据并分类，批量获取独立能力事实，再对相关候选读取和解析登记成本报告，选择完整范围profile、去重路线及policy-independent输入，批读已批准策略。单项能力不依赖成本报告；组合必须有完整实际测量，禁止单项并集。缺路线/元数据/桶/策略为成本不足，授权引用丢失、损坏或跨会话报告不兜底。所选策略minSupport传给`CandidateGroupOffers.ScopedGroup`，样本不足签1文而非直接用均价。
