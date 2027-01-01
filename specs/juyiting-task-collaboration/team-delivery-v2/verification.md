@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-web107"></a>
+## T22-JOIN · 2027-01-01 · 首次读取恢复推荐
+
+- `JuyiHall.selectTask` 先独立读详情，失败就返回，待承办页面即使已有候选及报价也会停在未发起推荐的状态，没有重荐操作。现在待承办事项沿用重荐流程核对当前详情，未读到时采用既有失败提示与重荐按钮，不自动重试。未修改计价或资格，也不解释已收到 `NO_MATCH` 的空供给。
+- 竖屏指令与横屏地图两例挂载实际大厅、事项面板、推荐及报价数据层，依赖使用替身。以 API 150 的 `before-confirm` 响应模拟首次详情读取失败，核两人可见、无默认选择、确认禁用，详情 / 推荐 / 询价分别 1 / 0 / 1 次；点击重荐后 2 / 1 / 1，匹配者与原 1 文固定价可见。不是确认范围后的实算，也不是原包网络断线测试。
+- 原型 `web/prototypes/juyiting/index.html?reset=1&scenario=assignee-recommendation&shortRequest=1&recommendationState=ERROR&retryState=READY#detail`。`proto107a` 非特权浏览器 320 / 390 / 1440 宽核错误状态无横向溢出、按钮可达且至少 44px、重试中不可确认、恢复无自动执行，另复跑保留手选与重荐失败。截图 SHA-256：`45d1f5d3b958e04702bad66b3d0fb3fb06e7e1d239e3fb8c41d85d97e06c9726`、`93975b55a8c4ed3f388fdbd31306f07d6ab87e0bd6259d35ff3405f8a224b42a`、`87bdddd7231f5a51485a1c442a2e5c5629507418cc3c13fa3dd7b0ab864aae90`。本批三个原型文件摘要匹配，其余六处既存差异未变。
+- 控制器 `3d57a477`，Web `cyf-team22-1231-107-web`，`c0e3b9d62529c6c49dfac48a4851aa1ce2e2c06d` / tree `c82d417617c4148f719eca6f7dfc46fac7ab80f8`。976 项通过，覆盖 106 批，零失败、跳过或待执行；636 个构建文件已核。报告、清单、包 SHA-256：`162ecc55f1cd1275a72509b242e2e8272734b0d81924454f8fe84c677bb1b874`、`1a986bbf56c77b026bbc1a52b26acad4b956752a9fafc992422df1d53830a672`、`7a49fca64cc91b0cc894c3e45e17121f811ab58896fcb8dcf815c8fa4312c0d3`。原包正例、团队交付、28 项和同版 FULL 保留。
+
 <a id="join-api152"></a>
 ## T22-JOIN · 2027-01-01 · 替补预览查原及换价
 
