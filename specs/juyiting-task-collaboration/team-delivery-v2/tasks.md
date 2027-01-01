@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `638ce3af7`、Web `6bad5a1e`、Runtime `37593b6`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `42c301f2a`、Web `6bad5a1e`、Runtime `37593b6`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -38,7 +38,7 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 **101–104 批接续**：`grey` 只用本批独占的 `CYF_LOCAL_STATE_ROOT`，核对解析后的 `economy.skill.marketplace.package-store-root` 为其下 `skill-packages`，不得指向共享目录。包根按既有权限要求单独准备，不在应用启动时创建。不要把旧 `economy.skill.marketplace.enabled` 当开关。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 在隔离适配器内已验证非零分区本人询价、安装、调度、下载、提交、目录确认及断开；未做原包浏览器正例。见[验证记录](verification.md)。
 
-**105–107 批接续**：普通新单专项已用真实 Agent 身份锁、调度字节、安装结果和当前通道目录，证明同一安装可以产生推荐依据，确认范围和测试基准后实算 7 文，重放只预占一次。复跑 `TeamDeliveryCanaryTest.indexedOrdinaryManagedInstallToSignedQuote` 需独立空 ES；不能以手动修复索引和受控执行端替代常驻调度或原包浏览器。下一步验证该安装经索引调度自然可见，随后在允许完整技能生命周期的独立环境复验原包同单、跨用户组队与测试分账。
+**105–108 批接续**：普通新单专项已用真实 Agent 身份锁、调度字节、安装结果和当前通道目录，证明同一安装可以产生推荐依据，确认范围和测试基准后实算 7 文，重放只预占一次。复跑 `TeamDeliveryCanaryTest.indexedOrdinaryManagedInstallToSignedQuote` 需独立空 ES 及测试专属回环 Redis（`CYF_REVIEW_REDIS_SERVER`）。108 批已使用实际登录主体映射与常驻队列自然索引，未手动修复或刷新；账号数据、岗位及运行端仍为合成输入。下一步在允许完整技能生命周期的独立环境复验原包浏览器同单、跨用户组队与测试分账，不能扩大最小灰度路由。
 
 27 批另用技能管理专属 MySQL 套件验证安装升级、外部候选及索引读取一致；不得将该套件的目录替身或测试分区用作原包供给。只有在当前注册通道及目录核实后才计入可用用途；停用时即使目录尚未更新也要撤下，单独撤回报价规格不应删除用途。
 

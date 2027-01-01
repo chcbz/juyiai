@@ -2,6 +2,11 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 同一安装由常驻队列自然索引
+
+- **108 批**：只改测试。`indexedOrdinaryManagedInstallToSignedQuote`（11.464 秒）在 107 批基础上移除直接索引修复及强制刷新。独立 MySQL、密码保护的回环 Redis 与空 ES 9.3.0；后台调度从本节点目录发现用途，等词法证据可见后推荐，确认范围后等向量可见。始终仅一份技能文档，离线技能编码一次，安装者两次排名第一。复验无基准兜底、有基准 7 文和同键签约仅一次预占，提供者已结算的 50 文安装费不变。`HostingRentOwnerResolver` 用运行认证同一份合成账号快照和用户目录解析主体；专项另验错登录名与另一持有人分别被拒、同一分区本人可写、无合格团队仍可单人签约。
+- **证据**：控制器 `d3f8b34a`，Runtime `37593b6`，`cyf-team22-1231-108-api`，API `42c301f2a0dbe38a19d1a0a27391972d9d3fb9aa` / tree `1f02eb7691404d1a31a84652565277519e1db8e0`。17 类 199 项通过，失败、错误、跳过 0；核编排锁、分层、fresh JAR 与报告摘要，已核停独占 ES。新单 XML、JAR、包、构建证据 SHA-256 依次 `7deeb621b7e50b61d78f07e586dd2d75b63e60e0bd60476e5ac10469de30e042`、`8283fda2d5873de316644da65a03c056b073fa4e3b2ce8c41d0c8b96c51eaf22`、`2140e01cccf5b26bf59bb5ad3aabbd6eebf6fc81bf9ed2ccbc48efe00e6b81b1`、`b5090a240d3a43c7412902dd7e0d09c010edf8f87810d89b5effdb17a3dab879`。这不是原包浏览器或实际 Node 验收，测试队列缩短巡检周期，岗位、套接字、执行、向量与定价基准仍为测试输入，不代表实际运营延时或真实价格。
+
 ## T22-JOIN · 2027-01-01 · 同一次技能安装到普通新单实算与签约
 
 - **105 批复现**：`2fa1d18f9`，隔离 MySQL，`ordinaryOrderSkillOwnerReadAndLockUseSameIdentity` 在 `t22grey` 读本人技能版本 1 成功，写锁却报该分区无身份。`SkillAgentVersions.requireOwned` 调用了三参 `AgentServiceImpl.requireApiKeyOwnedAgentForUpdate`，回落租户 0，再由 `lockActiveCanonicalAgentIdsInScope` 拒绝。103/104 批使用了 Agent 身份服务替身，不能排除此问题。失败 XML SHA-256 `55c0b99b187c361f45e7df35c02eea5f732409fdde03c9632b7a585b19e787aa`。
