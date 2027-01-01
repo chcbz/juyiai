@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T20:49:23+08:00",
+    "updated_at": "2027-01-01T21:25:48+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "b9beb0ff4e3b18c46b3f906c84fa82e97ebe7803",
-          "tree_sha": "3fc91eadc56d0c1699758b4f67799156df2e44aa"
+          "commit_sha": "ef426d91d3d0092106920939760031787fd66537",
+          "tree_sha": "e06864e50a19e61459be4c530dfcfde555551d1d"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "143 四单冻结与拒绝普通消息提升已核，接续 Agent 域正式固化、提交、验收和团队正例"
+        "next_action": "第五单已按原报价完成文本交付与验收故障恢复。下一步核原包普通入口、获准执行环境与跨用户协作，不开放新路由"
       },
       "T22-GREY": {
         "owner": null,
