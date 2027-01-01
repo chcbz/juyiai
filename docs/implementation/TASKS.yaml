@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T06:31:44+08:00",
+    "updated_at": "2027-01-02T06:56:45+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "421248e601a0f1b97c899ba0fbe2be3ce8049d23",
-          "tree_sha": "b9baa28464efe53fc4a32348105db8548092ccb2"
+          "commit_sha": "187b2e1c3ed0c64b16736e449bd84635868b80e3",
+          "tree_sha": "48d41eea48754b19e8c1697514150388b9ead6ac"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 Web 124：唯一交付内容直接点选，不自动确认或签约；同单履约与 FULL 待验"
+        "next_action": "固定 API 180：核对分账回执与原托管，两位本人只读和七单复验，继续原包团队准入与同单执行"
       },
       "T22-GREY": {
         "owner": null,
