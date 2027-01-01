@@ -2,6 +2,12 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 技能升级后的推荐用途和签约覆盖分开复核
+
+- 54 批相对 51 批仅改 `SkillManagementTransactionTest`。`managedPublicationCoversExistingEntitlementAndRollsBackInvalidSource` 在原有独立 MySQL、管理服务发布升级、安装和持久会话校验基础上，直接调用首签 `RegisteredPricingProfiles.coversAtAssignment`。无事务拒绝；单项在计价表尚未初始化时可覆盖。实际观察三个并发更新（停用、撤计价规格、撤商品版本审批）分别在首签覆盖读后等待行锁，写入回滚。不是并发真扣款。
+- 仅撤计价规格时，外部可引用用途与旧价单项覆盖仍在，不能新报。经管理服务停用后，即使会话目录尚未更新，外部与索引用途即时撤下，旧价首签覆盖拒绝；请求重新启用但未生效仍拒绝；应用后更新目录恢复同一安装的用途和首签覆盖，计价规格不复活，钱包不变。账户、角色、授权发布主体和运行目录等仍有测试替身，非原包技能分发、受信计量或团队履约。
+- 指定 worker `cyf-team22-1231-54-api`，API `e54ba6f6fbab1620f5aa515b723e3657d544bee7` / tree `92332ba910e7186a09653ac9c0af771806469d3a`，控制器 `2714ee37`、Runtime `67c8fae4`。计划、预检、串行 Gradle、分层、依赖、fresh JAR、打包及证据回传约 199 秒。独立 ES 已核停。23 类 295 通过，失败、错误、跳过均 0；按 XML 与 50 批比对无遗漏，含技能管理两项、17 项 `scopedBenchmark*` 和三项普通单。SHA-256：JAR `16f3e9ca82d4bda21cd2782833b334e9bb10d1380c9d7e5dff8ec28f96b5e278`、包 `1e1c21a57e8ef757b435d0d7c95ababe5207d93bc3f0d44d04ad9249cb398946`、构建证据 `20e697e58f9fc7fa9b1b5486ad340ba320eaead23cb651bb4ec2df6cf673aa57`、技能管理 XML `952bb71de9c781421f837223db582b86b03c7462291af5d39a0fedf3423eeeca`。JAR 摘要不同，未将 51 批团队集成或 199 批浏览器证据转记给 54 批。
+
 ## T22-JOIN · 2027-01-01 · 普通短需求和无匹配说明只展示一次
 
 - 197 批截图复现标题与描述同文、两张卡片重复相同说明。先在 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&shortRequest=1&recommendationState=NO_MATCH&reset=1#detail` 调整。`proto53a` 检查表达式多调用一次布尔结果，`proto53b` 预览进程退出 143 后核实端口为空再恢复，`proto53c` 320、390、1440 宽键盘编辑、取消和保存标题后拆行通过。改动的四份原型文件摘要通过。产品仍独立编辑标题和描述，仅展示去重，不改提交内容或计价。非同因、有依据、单人时保留各自说明。
