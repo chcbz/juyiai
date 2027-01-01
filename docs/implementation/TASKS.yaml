@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T14:02:36+08:00",
+    "updated_at": "2027-01-01T14:31:51+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "20f8613418bda86a8c345d69c3db0b98d966453e",
-          "tree_sha": "c2d8ae860b4c1c4e70be0ae1b803c1101e28c82b"
+          "commit_sha": "487067eedd37841098c9be91886708bf016592db",
+          "tree_sha": "d447a1f189d141435ced8a591ee3ac21b0cc2fd4"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定同一事项在托管换绑前后重报同价与新执行主体的独立测试证据，未验原包技能供给及执行"
+        "next_action": "记录普通点将停接失效、四外部普通新单无团队时单人7文仅预占一次；92批非特权沙箱未就绪，完整改选履约及原包验收仍阻断"
       },
       "T22-GREY": {
         "owner": null,
