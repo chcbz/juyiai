@@ -2,6 +2,12 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 非特权 Node 安装到同一普通新单签约
+
+- **109 批**：`51531dc67` 提取共用 Node 测试桥，移除新单手工安装结果与目录。唯一失败为 Chat 升级用例预期一次收费、实际两次，XML SHA-256 `5b13575466c4412df0d09460c446f807a42d799f72542015f7eef86adbc5a424`。按技能管理契约 §4.1，`COVERED` 有升级权益但不是 `COVERED_NO_FEE`。110 批逐笔核安装 50 文、升级 20 文，两次预占、两次结算，启停不改变付款，旧任务仍固定旧包。仅改专属测试及编译输入，不改收费规则。
+- **110 批**：`indexedOrdinaryManagedInstallToSignedQuote`（13.908 秒），实际调度原始命令经 JSONL 送入 `SkillInstallManager`，下载替身仅提供 `writePackage` 的字节。两阶段 ACK、PREPARED、APPLIED、重复结果同一回执，回传后无待发结果。用 `SkillRegistry` 目录经 `SkillExecutionDeclaration.parse` 登记，核安装号、商品和摘要。独立 MySQL、回环 Redis、空 ES 9.3.0 常驻队列自然索引。同一普通新单“读书会通知核对”、两份 v1、外部两人，安装者有依据，确认范围和测试基准后实算 7 文，服务层同键签约只预占一次，独立安装费 50 文不变。账号、岗位、套接字、向量、成本和基准受控，未启动执行 runner；不代表原包网页、实际网络注册、真实成本或团队验收。92、213、28 项及同版 FULL 保留。
+- **证据**：控制器 `6b0cc90e`，Runtime `37593b6`，Node 入口 SHA-256 `fc16273caad69d7f3da690519fa3d390ade9c1d9c77dbf8a8976f11000ee337b`。`cyf-team22-1231-110-api`，API `833db8d9846bccaad474b2e26a64f5d38e25ce84` / tree `4187ff3effcd4c6a53529b56bb3652ea73f7b1d4`。19 类 202 项通过，失败、错误、跳过均 0。已核编排锁、分层、fresh JAR、三次非特权隔离进程正常退出及独占 ES 停止。新单 XML、Chat XML、JAR、包、构建证据 SHA-256 依次 `9632d3dd0ebd7e207be9df4b7a8b23ea0964a258463620e35bd4b4168c62f1de`、`0ab8e4704ff2e9f0812ac0bb483435d80523bdd18b0e58ace4e70dc718d940ab`、`fc0443818a1e21034924705c25efac5618315adbdcb94c29378fbff9b0734f6c`、`ee84412ecc727d8acdcfed41a2d838572fa8923381627da1d0a83c910b8ff66b`、`c76a57da11722079c73da1f3a0f5746410fbde6972988a0dc853cf25a39caa82`。
+
 ## T22-JOIN · 2027-01-01 · 同一安装由常驻队列自然索引
 
 - **108 批**：只改测试。`indexedOrdinaryManagedInstallToSignedQuote`（11.464 秒）在 107 批基础上移除直接索引修复及强制刷新。独立 MySQL、密码保护的回环 Redis 与空 ES 9.3.0；后台调度从本节点目录发现用途，等词法证据可见后推荐，确认范围后等向量可见。始终仅一份技能文档，离线技能编码一次，安装者两次排名第一。复验无基准兜底、有基准 7 文和同键签约仅一次预占，提供者已结算的 50 文安装费不变。`HostingRentOwnerResolver` 用运行认证同一份合成账号快照和用户目录解析主体；专项另验错登录名与另一持有人分别被拒、同一分区本人可写、无合格团队仍可单人签约。
