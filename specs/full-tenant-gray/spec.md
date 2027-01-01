@@ -19,6 +19,8 @@ API配置提供业务tenant；公共持久化负责SQL隔离；独立存储和�
 
 普通单开关还允许本人读 `GET /agent/tasks/{id}/assignee-candidates` 和 `POST /agent/tasks/{id}/recommend`（正十进制 ID）。候选可带 `pageSize`、`afterAgentId` 各一次，服务核验范围与游标；推荐不带查询串，报文传 `expectedTaskVersion`（含字符串 `0`）。均不带团队协议，不用请求补租户或主体。两种入口复用同一候选读取；已列入团队名单的单保留候选读取。灰度禁用外部向量请求，能力索引限本机专用回环地址。没有候选、没有依据和检索降级分开返回，不冒充可执行推荐。
 
+当前技能管理的安装生产端与恢复端按同一进程分区准入，旧订单通道不扩域。`grey` 和 `minimal-grey` 各自按 `CYF_LOCAL_STATE_ROOT` 下的 `skill-packages` 解析技能包根，缺省随各自本地状态目录；隔离测试应显式使用独占目录。旧 `economy.skill.marketplace.enabled` 不控制包存储，也不授予路由、交易或技能权限。普通事项开关不会开放市场管理、包下载或结果提交。
+
 普通开关本身不授权报价。隔离环境另设 `cyf.grey.ordinary-tasks.quotes-enabled=true` 时，允许 `POST /agent/tasks/{id}/quotes`，不带团队协议和查询串。启动时通过 `EconomyPreviewGate` 核验当前进程的租户、客户端已在经济预览允许范围，禁止同时启用测试发币。缺少任一开关不开放路由；撤销报价开关并重启即可关闭，不删除已签记录。沿用 `Idempotency-Key`、`expectedTaskVersion` 和 `agentIds`；由服务在本人事项根内复核版本、需求、资料和候选，按原意图查回，不授权执行或预占。无已确认计价范围的旧文本单沿用现有固定兜底，不宣称基准实算。报价不开放单人签约、支付、事件或其他写入。
 
 同一双开关允许本人对正十进制事项 ID 访问 `/agent/tasks/{id}/requirements/edit`，不带团队协议。GET 读取当前需求、可选 `includeScopeOptions=true` 读取公开范围选项；查保存回执用原键且不带查询串。PUT 无查询串，按原编辑合同校验当前任务版、需求版、原键与显式范围，事务内核验材料、冻结输入并更新版本；非本人不可见，已签或已有资金记录不可改。旧报价可按原键查回但不能跨版使用，不自动确认或扣费。关闭任一开关同时关闭此入口，不开放通用资料写接口。

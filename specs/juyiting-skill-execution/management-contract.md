@@ -257,9 +257,9 @@ command业务摘要排除deliveryEpoch仅用于同一逻辑命令合法重投；
 
 ### Native 技能在线判定（2026-10-25 回归修正）
 
-- 当前 Runtime 的技能管理走已认证 HTTP pull，不在 `readyCommandTypes` 声明旧 `SKILL_INSTALL`。在线判断不得把“没有旧 WS 安装适配器”解释为 Agent 离线。
+- 当前 Runtime 可由已认证 WS 通道接收 SM-C1 管理命令，通过 HTTP 下载包、提交原始结果，不要求在 `readyCommandTypes` 声明旧 `SKILL_INSTALL`。市场变更的命令生产与调度恢复共用当前进程租户/客户端准入，下载及结果按原变更、主体与会话核验，不走旧订单结果服务；进程准入不替代权限和经济资格。在线判断不得把“没有旧 WS 安装适配器”解释为 Agent 离线。
 - Native 在线事实必须同时满足：当前已注册且持久状态健康的连接、精确 tenant/client/owner/agent、唯一 AVAILABLE 技能目录与当前 installation/host/runtimeInstance/sessionGeneration fence。目录在线只证明通道，不能替代单技能 READY、安装权益、任务授权或摘要核验。
-- 风险与失败范围：跨身份、旧连接、错 host/代次、重复连接或目录不可用仍拒绝此次准入；不猜测权限、不重放历史任务。旧 WS `dispatchManagedSkill` 仍要求真正声明 `SKILL_INSTALL`，不得因 native 在线而下发旧命令。
+- 风险与失败范围：跨身份、旧连接、错 host/代次、重复连接或目录不可用仍拒绝此次准入；不猜测权限、不重放历史任务。`dispatchManagedSkill` 的旧订单分支仍要求真正声明 `SKILL_INSTALL`，不得因 native 在线而下发旧命令。
 - 实现入口：API `AgentWebSocketHandler.isManagedSkillSessionReady`；复用 `AgentWebSocketRawCommandDispatchTest.skillDispatchRequiresRealAdapterReadinessAndExactCurrentTransportFence` 验证 native 在线、旧命令未启用、错 fence、目录挂起和旧适配器兼容。生产任务523已复现：原图实际附载、ACTION_REQUEST持久化后被旧在线判断报 `SKILL_AGENT_OFFLINE`；修复后的正式Flow/业务结果另见本次handoff，本文不预报通过。
 
 ### 历史本地命令不能阻塞当前任务（2026-10-25）

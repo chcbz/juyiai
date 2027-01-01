@@ -2,6 +2,15 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 当前分区技能从安装到推荐和计价资格
+
+- **101 批双红**：`ffd980321`，隔离 MySQL，非零配置分区的管理发布和计价选项可见，但安装询价在 `SkillManagementService.enabled` 得到 `SKILL_STATE_UNAVAILABLE`；反向检查旧租户却能通过命令准入。`SkillInstallCommandWriter.allows` 写死原租户，未像调度恢复一样使用进程的租户和客户端策略。XML SHA-256 `b4febe9fe38a95d3afd2e3c5de2353212495b6f54ba92a40eff4a84da753446c`。
+- **修复及证据更正**：现行生产端和恢复端复用 `FixedTenantAdmissionPolicy`，仅进程分区可用。旧订单报价、购买和旧命令不扩域，退役购买入口仍为 410。现行下载和结果分别从 `SkillPackageController`、`SkillManagementResultController` 到 `SkillManagementService.writePackage/result`，市场变更经 `ownedChange` 查原授权。早期记录把旧 `SkillInstallResultService` 的字面限制算在当前两个端点上，不能据此判断现行链路。未改交易准入、路由、数据表或支付策略。
+- **102 批**：`1e45f8931` 已通过跨分区拒绝，正例在目录未同步时误期望内部记录为空（XML `c47ed75444d51d8abc118ccdd9a42df22ca263c890dcc2d30b31fb276378dff7`）。服务会保留不可用记录，`CapabilityDocuments.purposes` 跳过它。103 批明确断言 `OFFLINE` 且不可用、索引和可引用用途为空，无需改变推荐逻辑。
+- **103 批**：API `f8f3a7c10ab7512561ca0b1d629698ba7f0fb03b` / tree `ac47d6fa9b1d667598ddc4db4a0d31dbb782c2fc`，14 类 252 通过（技能事务 87），失败、错误、跳过均 0。`configuredPartition*` 验证发布、规格选项、两轮命令调度、下载字节、重复结果同回执、一个技能订单及测试钱包金额；确认目录后外部用途与索引一致、可读计价能力，停用均撤下。错租户、客户端大小写不符及旧订单调用均被拒，业务快照不变。事务 XML、JAR、包、构建证据 SHA-256 依次 `24bb44568b07a3a210f6c9a0b081c8a1f5f1c2672de4208fc35232eba2f0d81c`、`d0bc98b80c6ac50209b029435ca0f7b984bab17e8f628a028e06ceb722c4ccf3`、`6a0cb80886cefd21a16364fee3f525741a21a74cfed65c732872427d42f31935`、`d11bc8d322673cbfd9820f27be05ac9f6f2801e49246f98fc29a7d833ef91841`。
+- **104 批**：API `a229ca6016071403a23115f1bc71b0ddfd649285` / tree `896551977215bfd8adadda615a0fc3eba2cd527d`，14 类 134 通过，失败、错误、跳过均 0。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 以 MockMvc 和合成身份提交询价及变更，注册不声明旧命令类型。实际 WS 处理器发送两阶段管理信封，逐条比对命令；HTTP 下载字节一致，HTTP 结果重放同回执。未同步时 `VERIFYING` 无索引，注册精确目录后 `SUCCEEDED`、外部候选有可用用途和计价资格，断开后不可索引。`grey`、`minimal-grey` 解析各自包根，普通单及报价开关四种组合均不开放技能目录、安装、下载或结果路由。会话 XML、路由 XML、JAR、包、构建证据 SHA-256 依次 `a7a738050194491a62cc0221e4779f3dec79aede632298ed4058d4e30373e66b`、`1bf1c2150418bfe9dca75729b7857efe7d3c21f36f6bdc81206ce6b49f85ea56`、`98bb85a74998f449e20c44a603a1a10f9836fc865a6e379c5aa9ec2447a0d402`、`52ff45276e003af97e77c2e4cf97c44fcdae60b358463499be6f27798973fe9f`、`cc74b013990128c1fce812ecb051eeb6f1ddd7fec2b4fbd042117533f61df8fc`。
+- **边界**：两批控制器 `4b66da15`、Runtime 固定 `37593b6`，工作单元 `cyf-team22-1231-103-api`、`cyf-team22-1231-104-api`，均核分层、编排锁、fresh JAR 和报告摘要。计数重叠不相加。应用服务、SQL 与 104 批 Java 目录真实，发布岗位权限、身份、套接字及 Runtime 对端为测试输入，未启动真实 Node 或共享站。两批另验 `ordinaryOrderNoTeamRouteStillAllowsExplicitSingleAfterPeerOptOut` 的 7 文实算和一次预占，**不是上面这次安装形成的报价**。尚未验证原包同单、真实沙箱组队或 FULL，92、213 及 28 项复验保留。
+
 ## T22-JOIN · 2027-01-01 · 团队探测与执行端容量不足
 
 - **复现**：`t22r111`（Runtime `093b5bb`）两项新增测试均失败。创建空输入目录发生在握手错误处理之前，模拟 `ENOSPC` 时未发送团队撤回 GET；写入领取标记后建目录报 `EDQUOT` 时，仍保留原就绪缓存和下一次发现时间 120000，未立即请求重新发现。测试日志 SHA-256 `6297841a2c5533783c7fd3711fa2a222ce7b8a04255369532a699d716c2119a5`。
