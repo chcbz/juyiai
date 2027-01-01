@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-api135"></a>
+## T22-JOIN · 2027-01-01 · 原注册会话的跨端派发与持久收件
+
+- **只改测试**。沿用 134 的四笔独立签约和测试钱包。在确认四笔建会后放行常驻 `ChatDeliberationOutboxRelay`，四行 `AWAITING_ACK`。同一技能安装、目录和成本注册的会话通过测试传输逐帧交给非特权 Runtime。原始字节各投两次，`AgentMessageProcessor` 暂不排空，真实收件箱落盘，ACK 由运行端生成，经 API 处理后传回控制帧。`POINT_INBOX sent=4 pending=4 received=4 duplicates=4 receipts=8`。四行 `SENT` 各尝试一次，四轮 `DISPATCHED`，派发来源、安装、会话代次及上下文摘要一致。四笔共 19 文仍为 `HELD`，测试余额 1981。技能恢复首查不可用，本次 594 ms 后观察到索引可见。
+- **Runtime** `cyf-team22-1231` 的 `t22r135`，`0b3fc73543a7484bfe8a5add217567d55e9add2b` / tree `eb728e7846f20cea952a90dd6b0142bb85fa8d6b`，1.3.157，37 文件，956 通过，10 跳过，零失败或取消。peer、包、清单、日志 SHA-256：`089431c9f808b45701b3d1c6ccd48e7da42abba739215501488868cc0570e472`、`4865d8af8a35e32988a4503eb677fd0ae951117900d7bd9bcca619c93f50c931`、`798dd05f50acaced7a110913eb2c351ae6075f84dddd908a6396b258bcc0f593`、`e36605c961c2806dec47d70ef19abbda28b10ebb215cff0f95452497a43ddd56`。
+- **API** `cyf-team22-1231-135-api`，控制器 `7dec3f54`，`3d77896dc9af89d03335df8bbaf65b655fa8d3d3` / tree `05d5a939d4c4c269e23cc684f86c0d4e70960718`，32 份 XML、340 项通过，零失败、错误或跳过，按用例名及次数覆盖 134。分层、锁、fresh JAR、4 + 1 个非特权进程退出 0 及 ES 停止已核。普通单 XML、JAR、包、证据 SHA-256：`6e18d56235013860c7e7e284b08ebe74576a1da92cd1150edf8618f96a7c7138`、`dd231880c45f1871bb7cf5f7fa806176221994bc5398cd339c15b14f7e62feff`、`853489b2cac4cb1c57827e64ea0ff9928f758021fcd4b8d08bc9178ec2403c7d`、`6cf078364aa8fa4c1be53782090fa3eb232192413aceef9ef3bcb1caa00ce8a9`。
+- **边界**：两位团队发现仍为 `PARTIAL`。本批未跑模型或工具，未通过真实网络 WebSocket 和原包浏览器履约；不证明执行、成果、计量或分账。保留 92、213 批及同版 FULL 缺口。
+
 <a id="join-api134"></a>
 ## T22-JOIN · 2027-01-01 · 签约后建会、外部派发权限与常驻队列
 

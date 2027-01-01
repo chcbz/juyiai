@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T19:40:10+08:00",
+    "updated_at": "2027-01-01T19:55:00+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "c70780655b84e323754103084a70d28ae8c99212",
-          "tree_sha": "46f278064385a3bb72516ba56ae9483242e6b7af"
+          "commit_sha": "7dec3f54fb779d35aa7d7c9be5dde866a6335b6b",
+          "tree_sha": "093b21bf4c9d1eab7ea022d0041caad2880e5c94"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "API 134 同分区原授权启动、重放、外部派发权限及常驻自动建会验证；同步证据和缺口"
+        "next_action": "API Runtime 135 四单常驻跨端持久收件及 ACK 去重；后续原生执行、供给与全量回归"
       },
       "T22-GREY": {
         "owner": null,
