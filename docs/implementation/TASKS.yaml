@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T10:05:50+08:00",
+    "updated_at": "2027-01-01T10:15:59+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "6d154fca568449753884373de06f95396f74a8b9",
-          "tree_sha": "1ff78d9c7baaf77f7d176d28f9a93b1fa33b33d3"
+          "commit_sha": "46b13ee738782835671cd1d2f59ff77a39e0945b",
+          "tree_sha": "e7ba0910deee948027e366b17d414d83134afc87"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "第63批专项386通过，普通新单双外部撤回与消费竞速、回滚、预算越界和绑定丧失；测试分账及另单退款。未完成原包实供、真实换绑和同版 FULL"
+        "next_action": "Web 740c71f3 同名单全员能力不匹配可主动取新价，原型三宽和 820 项通过；未验证原包合格供给和同版 FULL。"
       },
       "T22-GREY": {
         "owner": null,

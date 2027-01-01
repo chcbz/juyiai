@@ -2,6 +2,11 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 普通新单同名单主动重新取价
+
+- 64 批：旧原型 `proto64red` 两人均暂不能承办，确认禁用、重新取价入口为零。产品原先仅在已选人或出现其他不可报价原因时才有报价行；同版同名单重荐不会产生新报价。现将整批不能承办的提示合并到原报价栏，允许主动取新价；不把能力不匹配当网络失败，不自动换人或下单。唯一原型 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&budgetReason=CAPABILITY_MISMATCH&allUnavailable=true&recoverOnRenew=1&reset=1#detail`，`proto64a` 沙箱 Chromium 320/390/1440 键盘取价和按钮可达、仍无价及混合名单对照通过；320 首屏 SHA-256 `f603b0175575633f60afcec2a4aced8771bf351977f62145fbb632cff7c8a958`。离线示例不调用计价服务。
+- 指定 worker `cyf-team22-1231-64-web`，Web `740c71f3a21e9899e22061e91dd9c297480be75d` / tree `461f1bb9885a685cc32582ec7cad0d9fdf9e51b7`，控制器 `46b13ee7`，约 56 秒，40 个选择器，820 通过，失败和待执行 0，仍有四条 TMX 预取警告。回环包 636 文件核验。包、清单、报告 SHA-256：`a6c3381849a08ef50cd9f5d2f0fc58397574835b868331b897837cbc4d5b8f37`、`a9a03c33e590e1d679ca346b8a30220a5551fa85e16b62ca52e96c91685c0ed4`、`610a9cfd02d503af322dd4393e46a1db67cdb726adbb9d45c5789d1b28b90cd3`。实际挂载 `BountyPanel` 配 `useHallTaskBudget`，模拟服务响应，验证同名单无匹配转为有依据未自动重询，主动取价请求体不变、换请求键，在途重复调用合并，新价仅允许本人确认。非真实供给、原包浏览器或同版 FULL。
+
 ## T22-JOIN · 2027-01-01 · 普通新单撤回授权与团队签约互斥
 
 - `cyf-team22-1231-63-api`：API `20c5b267a220c544736a17c36e330e6ab496f1fb` / tree `93430d188549fdea15dc4f23bae1a132397aa09e`，控制器 `6d154fca`、Runtime `67c8fae4`。相对 62 批只改 `TeamDeliveryCanaryTest`。指定 worker 经计划、预检、串行构建、分层与依赖检查、fresh JAR、包及报告核验，约 369 秒，超过 300 秒热目标。30 类 386 项通过，失败、错误与跳过均 0。团队集成 17 项含新增 5 项与原有单人、团队两种价格各 4 项竞签回归。JAR、包、构建证据、团队 XML SHA-256：`b8b7b7a5197628c66b10094304b3f3f319e408342bf29be36ea4061032f2898f`、`65db72d7e6980b0d707da22ee1ac06ac504aa684f2ff494545f2b4864c2eaafa`、`61b6e62781f92d5c57d3214b0a326dbe666dbdad4e7052534965b1f728ab4f01`、`ddb85d402f530b4e93ddcf405d4b3e2bdf877ca23ee57f05dd5a8d77665716a3`。
