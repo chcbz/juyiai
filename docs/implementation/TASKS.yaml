@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T17:55:32+08:00",
+    "updated_at": "2027-01-01T18:15:13+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "106c38dc988d7a2b7bb97bc691f3eab95bdd8ec5",
-          "tree_sha": "ed0533063a848996fad40efac004b147c4baf2e1"
+          "commit_sha": "1bc109db0dbd563c664cb264149aa4efb1f54c71",
+          "tree_sha": "12c19864e33d328a3e3db81cb5ace5ff7cd2e9dd"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "核对外部承办和管理标志分离、两份资料和纯文本同路径、页面组件绑定本人确认前无派单；原包真实供给与沙箱仍缺"
+        "next_action": "API124 与 Runtime122 完成同通道实际停启、双单撤价与恢复、无模板团队准入拒绝；原包完整供给及非特权团队履约仍待验证"
       },
       "T22-GREY": {
         "owner": null,
