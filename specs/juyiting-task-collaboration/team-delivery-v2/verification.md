@@ -2,6 +2,13 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-web102"></a>
+## T22-JOIN · 2027-01-01 · 正式成果标题与版本
+
+- 对照 API 149 同单回包发现，正式成果有展示标题“议事成果 1”，普通验收窗口与本次、历史列表却直接展示 `purpose`（`result`）。在已核对的本版次上共用展示函数，元数据不可用、空名或名称为内部标识时，按可见成果编号，不计入清单。历史状态显示中文；预览保留原对象，不额外查询议事，不改变验收权限、摘要、扣款或团队专用预览。
+- 先行原型 `web/prototypes/juyiting/index.html?reset=1&scenario=projection-recovery&reviewNames=1#results`。`proto101a` 非特权回环 Chromium 核对标题与无名项、无横向溢出、预览按钮 44px、确认可点击、预览未提交。320/390/1440 宽截图 SHA-256：`8123c214ccb2eed8796d95e727e72bfd66bae85537a02c87cdfa87689fb8323d`、`4678e70ffc7236b9549abbe1bfd0729a66fab367b9e15180a923f62afe54e67e`、`54b8ed2022a9b3d85d4dca2abf3a9cd21e706327ee8f26c9100b11b647494135`。变更的五个原型文件与摘要一致。全目录摘要仍有六个既存差异（armory-draft.js、armory.js、made-tool-preview.js、pages.html、tool-sheet.css、workbench.js），对照 Web 100 文件与清单行均未变化，不更新无关摘要。
+- 101 批 967/968：旧测试把名称写入用途且使用合同外的历史状态。102 改按 `display.title` 和 `CHANGES_REQUESTED`，保留零额外读取与预览、确认断言，另验历史无元数据不借用新版名称。新增四套现有回归，按名称和次数覆盖 100 批与 101 批；968 项通过，零失败、跳过或待执行，回环配置和 636 文件已核。控制器 `fd7bd1e4`，`cyf-team22-1231-102-web`，`77285359f9fedf31a17395ab2b1692402cfed071` / tree `f48a05208c50c040f6071cd1c1d54d8f5c3bb248`。101 报告、102 报告、清单、包 SHA-256：`b5e7b7d9846b29c24f147dd6f05ff05562595fae1dd93baf69ec6bb8d70a8bed`、`aade7203ba5e9dd771573e45ae273a38a589bab3c6a7c804e7f7e97a36d89d49`、`32433c6b6f35bfdeed70a713983360309d9148466017cd27413bef63a49355c1`、`c9187ba73496c58b2ba4c560e508ed3439d03ce0418e97e5d1d98c7f73ef987e`。仅原型浏览器与正式组件回归，非原包浏览器正例、团队执行或同版 FULL。
+
 <a id="join-api149"></a>
 ## T22-JOIN · 2027-01-01 · 普通单验收数据与重开查回
 
