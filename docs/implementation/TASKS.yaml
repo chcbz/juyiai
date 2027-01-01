@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T04:22:07+08:00",
+    "updated_at": "2027-01-02T04:37:35+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "c3f430ef8401f6f26fd05584991f758d971e8a9d",
-          "tree_sha": "c4e13023a6a6ba0ca3ae2b4af169b217eec0c73b"
+          "commit_sha": "525399890f7477dc50b5ea6baedda406355440a9",
+          "tree_sha": "38309bdde8c478c40581d7e627fcd563a87e84cb"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 API 169：模板失效未消费不占技术重试，暂停中答复不恢复派发。仍须原包供给、执行及分账复验"
+        "next_action": "固定 API 170：核对七笔普通单钱袋，独立双提供者团队结算和取消。仍须原包供给、执行及分账复验"
       },
       "T22-GREY": {
         "owner": null,
