@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T13:06:03+08:00",
+    "updated_at": "2027-01-01T13:24:43+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "2b7e21864e0d252aedf73b542c606a07c296eaa2",
-          "tree_sha": "0c64eaaac530d8bf917714eafa575624cfcc9758"
+          "commit_sha": "43c40c86c113c8f1b90c8579a4e611d539e2bf73",
+          "tree_sha": "2367b2bf88678d3a57148b5f35cb3ad3f735d1b1"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "81–83 批首签拒价与提交后查原已区分；继续核验普通新单实际安装、可计价供给、原生执行环境及换绑后团队资格，未放行"
+        "next_action": "85 批真实托管收回与复邀、旧持有人授权不继承已通过；复验旧团队预览与确认、实际技能供给、原生隔离及计量，未放行"
       },
       "T22-GREY": {
         "owner": null,
