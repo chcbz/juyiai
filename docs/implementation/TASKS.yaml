@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T18:36:02+08:00",
+    "updated_at": "2027-01-01T18:58:51+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "e1db613168516c5eb1f3d66d567808bcaf5b6074",
-          "tree_sha": "77cb0fcbf0235fcb87532ef08f387be83ba4026a"
+          "commit_sha": "90a850c1f1b5a1a96c5d5ee3e4d5ccc54d2be6ed",
+          "tree_sha": "f1f5c030db935f4b7a5cbcb36e0e1df699fe8eab"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "API126、Runtime125 同一普通单双外部两种收件箱均 200，非特权实际探针均未就绪，拒绝组队且单人重新取价签约正常；待合格执行环境"
+        "next_action": "非零固定分区新单单人确认和原键查回同单通过，事务通知不依赖短周期补扫；原包供给、团队隔离履约与同版 FULL 仍待验证"
       },
       "T22-GREY": {
         "owner": null,

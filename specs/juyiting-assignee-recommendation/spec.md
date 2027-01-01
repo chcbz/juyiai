@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[2027-01-01 · 普通新单验证](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api129)：同一分区双资料、纯文字两单验证了技能停启后的推荐和重新取价；只有双资料单通过控制器级确认、查回及幂等重放。价格来自显式确认的范围与测试基准，不能代替原包浏览器或商业定价验收。
+
 ## 2026-12-31 · V2.2 普通事项接续
 
 沿用下方通用四稿，确认仍由用户发起，不从短文本、推荐顺序或参考价推断已同意。确认身份使用 `AgentTaskExecutionGrantService.Scope`，包含进程允许的租户、客户端及登录主体；JWT、请求上下文和事项所属须一致。替代旧的仅核对主体和客户端、写入限定租户零的实现。范围或正文变更后依据最新版本重新推荐和独立询价，不把旧键回放当作新报价。[隔离开关与撤销](../full-tenant-gray/spec.md) · [新单及估价验证边界](../juyiting-task-collaboration/team-delivery-v2/verification.md)。

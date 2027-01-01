@@ -25,6 +25,8 @@ API配置提供业务tenant；公共持久化负责SQL隔离；独立存储和�
 
 同一双开关允许本人对正十进制事项 ID 访问 `/agent/tasks/{id}/requirements/edit`，不带团队协议。GET 读取当前需求、可选 `includeScopeOptions=true` 读取公开范围选项；查保存回执用原键且不带查询串。PUT 无查询串，按原编辑合同校验当前任务版、需求版、原键与显式范围，事务内核验材料、冻结输入并更新版本；非本人不可见，已签或已有资金记录不可改。旧报价可按原键查回但不能跨版使用，不自动确认或扣费。关闭任一开关同时关闭此入口，不开放通用资料写接口。
 
+在已获准的普通单人确认入口，`POST /agent/tasks/{id}/point-and-deliberate` 及两种读取 `GET /agent/tasks/{id}/point-and-deliberate/request`、`GET /agent/tasks/{id}/assignment-operation` 使用受信固定分区。JWT 解析的租户、客户端和 `jiacn` 须与请求上下文一致，不符返回 401；服务按完整分区、本人及任务归属核对授权和幂等回执，不回落到租户零。最小灰度的普通单与报价开关均不开放上述入口或 `GET /agent/tasks/{id}/requirements/current`。
+
 团队选项、推荐预览与签约仍须独立开关、精确任务名单、`Team-Protocol: team-2` 及本人权限，另核能力、接单、费率与报价；不得把创建成功当作团队准入。普通单未获准时仍可查候选，团队请求拒绝不应导致用户重新建单。
 
 通用开发/验证约束：[统一开发约束](../architecture-convergence/development-principles.md)。业务字段、状态、错误及测试细节仍由本专题下文和详设维护。
