@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T04:04:56+08:00",
+    "updated_at": "2027-01-02T04:08:11+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "76a83412bebc0735471bf0622c570840caf83d4a",
-          "tree_sha": "f8d68c7aaf66dbf88b5723f0cca503a122eecff9"
+          "commit_sha": "7dcc45827f61d76fdece48f41ce10c2093ca7872",
+          "tree_sha": "087d21688afb30ab4a1e5a91517af2f8bca4a163"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 API 168：普通新单双外部独立签约和交付，一单待验时另一单取消，核原收件、验收及余额。仍须原包供给、执行及分账复验"
+        "next_action": "固定 Web 121：两名外部同价手选失效后原地取价改选与确认；保留技能供给、团队履约和同版 FULL"
       },
       "T22-GREY": {
         "owner": null,
