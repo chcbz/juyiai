@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T09:50:27+08:00",
+    "updated_at": "2027-01-01T10:05:50+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "64a77716e0e9fb6c9eb510d1c6b80abf5dc98442",
-          "tree_sha": "4f2063978a9de367ce33850193e0c5f3635e283f"
+          "commit_sha": "6d154fca568449753884373de06f95396f74a8b9",
+          "tree_sha": "1ff78d9c7baaf77f7d176d28f9a93b1fa33b33d3"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "59–62 批普通新单三类预览查询 5/8/4 降至 1/1/1；真实回执与声明、跨用户受控验收分账和独立索引回归；原包和 FULL 仍待验"
+        "next_action": "第63批专项386通过，普通新单双外部撤回与消费竞速、回滚、预算越界和绑定丧失；测试分账及另单退款。未完成原包实供、真实换绑和同版 FULL"
       },
       "T22-GREY": {
         "owner": null,
