@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[2027-01-02 · 确认前换版](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web112)：确认只适用于用户点击时的事项版本和报价。预检发现新版即撤下旧价，不把旧价格与新需求拼接。按至少已观测到的版本核对详情，推荐与报价更新后仍须本人重新确认。
+
 [2027-01-02 · 整批无价后恢复](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web109)：即使推荐成功，当前整批报价明确不可用时仍可重新推荐，不可确认。重荐恢复同名单后须主动取新价，不代替手选或签约。
 
 [2027-01-01 · 普通新单首读恢复](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web107)：打开待承办事项时先核对详情，失败可从原页面主动重荐，不把初次读取失败当成无匹配，不重发已取得的同版同名单报价。
