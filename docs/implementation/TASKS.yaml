@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T05:27:48+08:00",
+    "updated_at": "2027-01-02T05:43:32+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "bf78d3fe70b6e48f3902fcd44f315f3945b2b7fc",
-          "tree_sha": "60cf8ad11ffd61451dcc6c6f818d82aa28eda792"
+          "commit_sha": "49d03b2b120474e955fa4153a178d665b8f5088d",
+          "tree_sha": "fe5d2efe1df9ce4e7a2d3a627b7909d8a631a691"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 Runtime 175：普通通知不推迟复检，延迟团队页失去资格不领取。仍需原包安装、沙箱及同单跨人履约验收"
+        "next_action": "固定 API 176：能力索引恢复和跨代排名回归，保留原包同单团队履约验收"
       },
       "T22-GREY": {
         "owner": null,
