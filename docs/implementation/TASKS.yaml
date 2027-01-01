@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T04:48:15+08:00",
+    "updated_at": "2027-01-02T05:02:50+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "ff936ca7945f9e3eb8ecc81e493588e8155d5f1f",
-          "tree_sha": "fb44706d95d29a80346fe29a6ef3bf0629598f69"
+          "commit_sha": "86745a17af5b7d76707efc7509ac301196a0a0ea",
+          "tree_sha": "a8ac7e275719ac5a224855d09cd23c6a730927e7"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 Runtime 171：同一通道团队新执行串行、跨人并行与回执恢复；仍需服务端并发、原包供给和实际验收分账"
+        "next_action": "固定 API 172：跨事项团队领取按当前身份锁查在途，原包双人安装与实际验收分账仍待验证"
       },
       "T22-GREY": {
         "owner": null,
