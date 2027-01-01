@@ -2,6 +2,13 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 普通团队推荐按当前绑定批读
+
+- 仅计 `ordinaryOrderTiedTeamsPublishOnlyTheSelectedQuoteAndSettleOnce` 四个外部候选的第一次 `/previews`。统计 JdbcTemplate 读岗位、MyBatis 独立读运行资料和安装记录，不含游标、报价授权、账户、身份等其他 SQL；展示名由岗位查询关联同绑定的运行记录取得。59 批 `8e559b5b2` 实测 `5/8/4`，60 批 `6c609fd28` 合并岗位和展示名、批验原生路由后仍为 `1/5/5`。页面候选和讨论就绪仍触发单个会话校验。失败 XML SHA-256 依次 `dd6a2aa11e744c2d6074d56d473e02b82c878af60df350acf7f7eb1badbcfb73`、`88bf35f4a2a1c618d0c9c7b70c31a5e7a4f00f6182bf75deaa9625019cb08238`。
+- 61、62 批 API `e7e36c62ef6732e4e29f32e7a3cae7ae11431c03` / tree `7ace1dca318dd342c8a808917b605563755813f6`，控制器 `64a77716`、Runtime `67c8fae4`。授权游标只返回 ID；批量观察内以注册回执对象和当前连接同步复核讨论就绪与模板声明。四名展示名一致，三类查询 `1/1/1`，仍只发布一份获选团队报价。另验错绑定、分区及大小写、重连未声明、原会话 ID 重用且旧讨论回执、重新注册恢复、移除提供者、停用模板、错误主机或协议、供给撤回后签约拒绝。公开名单与手选、查原及签约不采用预览结果代替各自复核。
+- 两批均经指定 worker 计划、预检、串行构建、分层和依赖检查，核对源码、fresh JAR、回传包及测试摘要。`cyf-team22-1231-61-api` 约 271 秒，34 类 429 通过、0 失败及错误、1 跳过，含团队资金 MySQL 36 项。未传 `ownedMeteredRuntime`，WS 配置探针编解码跳过，不计通过。JAR、包、构建证据、团队 XML SHA-256：`eaa978fe69cebb63cf5ae7b8e44661e58586d7d1c811b9cee6465a8f9ef63746`、`1d24659a63f545765cfe162ace616a1c7b6be3854e7a6e121c77a10dff895597`、`723c97e91f3905e39bbba01dafb4fb3d804e66181c58185773f50cd291a621ce`、`6c33cf07eb0f85a6eeaa669f8a8a6f4c3ac8e90cd8f3c264e1470538a669ac5d`。
+- `cyf-team22-1231-62-api` 约 504 秒，仍高于 300 秒热目标，独立 ES 已核停。指定同版 Runtime 后探针编解码通过，40 类 513 通过，失败、错误和跳过均 0。核对包含 58 批全部 453 个用例；团队集成 31 项含独立索引实算、第三页双外部、受控交付验收、测试分账、另单取消和退改。JAR、包、构建证据、团队 XML、WS 技能注册 XML SHA-256：`729077203055b6b1f61989f22f7a0407275ef01058816fe9b0ab4a30184edbdf`、`2468fca8779080ceccdef1436e90b8644174048d3246ae0b0dbe914c9d9e5704`、`f7214130d2e5dc56121b40fef42b58648e58103507fb1aea9cc82960ab898f3a`、`78f332c0bfe4c64f5693a5a0240add7307cd865587484dc71a7f87db61bccf9b`、`09526a2215e8dae43af7813085950935ccbeefa121e8fe65f2b0efe0cfc9f5ae`。不能据此推断端到端耗时改善、原包浏览器具备有效供给或已完成 FULL。
+
 ## T22-JOIN · 2027-01-01 · 普通新单比价只发布选中方案
 
 - 55 批离线通知驱动要求一组两人，三会话在 `poll` 退出，未走到比价。56 批改为四个外部账号、两组双会话和独立运行目录。普通 HTTP 新单同一岗位 A、D 同质量同价且排队相同，C 更便宜但质量较低。`ordinaryOrderTiedTeamsPublishOnlyTheSelectedQuoteAndSettleOnce` 第 1970 行复现：查原及同键重放后，1 份团队方案，报价表预计 4 份单人加 1 份团队，实际 6 行。原实现逐组合 `prepare` 后立即 `publish`，结果只保存选中计划。不是重复扣款。55、56 批团队 XML SHA-256：`e7a47deca0c2709d35f819e16ed4dce3bba521c3a8a8d116ada9c21998faf41b`、`96b65a3008ff7a0d750f364ae4e3e316980ce5c0e45f94c61004c99ac241751c`。
