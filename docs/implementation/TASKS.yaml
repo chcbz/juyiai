@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T18:58:51+08:00",
+    "updated_at": "2027-01-01T19:14:10+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "90a850c1f1b5a1a96c5d5ee3e4d5ccc54d2be6ed",
-          "tree_sha": "f1f5c030db935f4b7a5cbcb36e0e1df699fe8eab"
+          "commit_sha": "fb261ce2b18ac03a9a4fd7c898e1aaf4e9bf163f",
+          "tree_sha": "df4de70c5e796d0fae4f5c9af2e481bd9b960435"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "非零固定分区新单单人确认和原键查回同单通过，事务通知不依赖短周期补扫；原包供给、团队隔离履约与同版 FULL 仍待验证"
+        "next_action": "双单停用拒签、重新取价独立预占及原键隔离通过；快捷入口免重写、六份停启报文组件回归通过。下一步查单人签约转议事固定分区，原包供给、跨用户原生履约与 FULL 未通过"
       },
       "T22-GREY": {
         "owner": null,
