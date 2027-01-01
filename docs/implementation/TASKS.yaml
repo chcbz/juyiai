@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T01:45:01+08:00",
+    "updated_at": "2027-01-02T02:15:31+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "da5ec67e0400b4aace4d178bc2ec328dc472625f",
-          "tree_sha": "390f79a190e6e105284367d98e89a5f515c284b0"
+          "commit_sha": "2307129c02208d1ae81a1d170ad9d03d41560b64",
+          "tree_sha": "371c745e204671bfc9a4abd68f1b66f347cfa2d1"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 Web 120：双布局同一普通短单恢复推荐及范围实算；保留技能供给、团队履约和同版 FULL"
+        "next_action": "固定 API 160：岗位并发发布及失败隔离。仍须原包供给、执行及分账复验"
       },
       "T22-GREY": {
         "owner": null,
