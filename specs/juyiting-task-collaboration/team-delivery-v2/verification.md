@@ -2,6 +2,13 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-api154"></a>
+## T22-JOIN · 2027-01-01 · 换人达限与停新
+
+- `TeamTasks.snapshot` 原先只排除灰度供给关闭，平台换人上限用尽或停止新单时仍可能返回 `PREVIEW_REPLACEMENT`，而实际预览必拒。`HallTeamProgress.vue` 按这个动作展示「查看替补」。现由 `TeamPolicy` 共用开关和次数上限解析，读取时不调用新单准入，不探测账务或提供者；确认与自动替补仍按原流程复核。没有改 Web、自动授权或灰度范围。
+- `TeamCoreRiskTest` 无账务或提供者，覆盖上限缺失、非法、零、用尽、下调及停新、停派、灰度供给开关。`TeamCoreMySqlTest` 受控失败快照切换策略结果，关闭自动替补后仍可手动预览，禁止预览时保留取消和符合条件的重办。`TeamReplacementMySqlTest` 分别核自动换人和本人确认重放后库中累计均为一次。不是同一原包累计达限、真实换人分账或浏览器验收。
+- 控制器 `1a5c6166`，API `cyf-team22-1231-154-api`，`73d7be2ffe4c40ade17a39d119197ef837bf451d` / tree `60bd28f99befa73f716c351719c143b8da407408`。58 份 XML 685 项通过，覆盖 153 批，零失败、错误及跳过。分层、锁、fresh JAR、4 + 1 个进程退出及 ES 停止已核。策略、快照、替补 XML 及 JAR、包、构建证据 SHA-256：`2b6139970e4c24b1cb569e65891b9cb89bae573f5f1d7dbf99ed05251bba05eb`、`84a3c574e96c39c0a76d65e15bbf037af55f14d8584f79adca42fb8104fcc6ef`、`4def2d62912e34a171c8d9b9d3102c9960758ab96580ad5ac66ec7cac9aa2117`、`a0ca92ca89ce3b402983896ca99d481e7147900a04423fc599efb833ded9a3a9`、`46f4923103c07896b2756dc8e3c9dc7218be1a8a35ca82c7614096527eae2129`、`c7dddaf7806f10afb3704c27adb5694169a13eb1ad2cc6b27cf8ec1950ca2bf9`。普通新单三阶段报价、单人验收和四笔取消回归通过；两位外部团队发现仍 `PARTIAL`，保留 28 项及同版 FULL。
+
 <a id="join-api153"></a>
 ## T22-JOIN · 2027-01-01 · 普通新单取消与验收隔离
 
