@@ -2,6 +2,12 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 同一安装的用途、报价能力与首次签约覆盖
+
+- 65 批 `c74d54135` 在 `SkillManagementTransactionTest:529` 失败，管理套件 XML SHA-256 `89ac9759aa31a96c4dae6e537d4d29ea5a14273a0260d7191232e30e8b5a1ae4`。断言混淆停用和启用待同步：前者无外部事实，后者可有不可用的内部事实。已查 `AssigneeRecommendationService` 经 `CapabilityDocuments.purposes` 跳过不可用记录，`indexableSkillPurposes` 也只保留可用记录。不是用户已被错误推荐的证据。
+- 66 批保留停用空列表检查，另核启用后同一安装在旧目录下为 `VERSION_MISMATCH` 且 `available=false`；仅收到 `APPLIED` 仍 `VERIFYING`。这些阶段均无索引用途、有效计价能力或成本资料，首次签约单项覆盖不成立。新目录确认后恢复公开用途和覆盖，报价能力只恢复尚在发布的规格。管理服务在撤价前和撤价后分别走一轮停启，核对报价观察与事务锁读一致，钱包不变。两批只改管理测试，沿用隔离套件模拟目录和执行结果，不是原包安装、真实计量或浏览器验收。另三项普通单使用各自受控输入，不等于同单停启后取得新价。
+- 指定 worker `cyf-team22-1231-66-api`，API `92b0f50db64fa5270b782e88e89cba9b5ac92733` / tree `6658581bf626555e7d857468acec1d321cc32b29`，控制器 `c5302c21`、Runtime `67c8fae4`。计划、预检、串行构建、分层和依赖检查、fresh JAR、打包与证据回传约 198 秒，两个批次独立 ES 均核停。23 类 296 通过，失败、错误、跳过均 0；含 54 批全部 295 项，管理服务两项、17 项 `scopedBenchmark*` 和三项普通单。JAR、包、构建证据、管理套件 XML SHA-256：`4ee70f4c7bce06b1382b6e1800ac5735599cb732f05e63c95e8de2ae5633663d`、`e2775fb6644d160386e7cf3f8917bac4eef505ce36ed36aa860715ed7dc3382b`、`29c88db0b317904f1f07ee749e216c677b50238ad1c39447e816bcc5bb3a34c9`、`40d96f4d6396eff9622c628e42b69dc1722da9376f4011be8bb516d5a39c234d`。
+
 ## T22-JOIN · 2027-01-01 · 普通新单同名单主动重新取价
 
 - 64 批：旧原型 `proto64red` 两人均暂不能承办，确认禁用、重新取价入口为零。产品原先仅在已选人或出现其他不可报价原因时才有报价行；同版同名单重荐不会产生新报价。现将整批不能承办的提示合并到原报价栏，允许主动取新价；不把能力不匹配当网络失败，不自动换人或下单。唯一原型 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&budgetReason=CAPABILITY_MISMATCH&allUnavailable=true&recoverOnRenew=1&reset=1#detail`，`proto64a` 沙箱 Chromium 320/390/1440 键盘取价和按钮可达、仍无价及混合名单对照通过；320 首屏 SHA-256 `f603b0175575633f60afcec2a4aced8771bf351977f62145fbb632cff7c8a958`。离线示例不调用计价服务。
