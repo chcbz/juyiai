@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `b567a376f`、Web `998db021`、Runtime `8d48543`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `b9bbb0e89`、Web `998db021`、Runtime `8d48543`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -37,6 +37,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
 **101–104 批接续**：`grey` 只用本批独占的 `CYF_LOCAL_STATE_ROOT`，核对解析后的 `economy.skill.marketplace.package-store-root` 为其下 `skill-packages`，不得指向共享目录。包根按既有权限要求单独准备，不在应用启动时创建。不要把旧 `economy.skill.marketplace.enabled` 当开关。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 在隔离适配器内已验证非零分区本人询价、安装、调度、下载、提交、目录确认及断开；未做原包浏览器正例。见[验证记录](verification.md)。
+
+**API 140–143 接续**：139 的同一四笔测试单已接入验收上下文，核[正式交付读取与普通答复边界](verification.md#join-api143)的 `POINT_REVIEW` 和 `POINT_REPLIES`，原单不得改作成果。后续在独立新单上用获准的受控执行器产生明确成果，核原指派、文本字节、执行输出、Agent 域固化和提交、发单人验收与账务。先查 `AgentSelectedOutputFinalizationServiceImpl`、`AgentTaskFormalDeliveryServiceImpl`、`AgentTaskFormalDeliveryDecisionServiceImpl` 的进程分区约束，不用旧分区替代、不开新路由；仍须另验原包和跨用户团队正例。
 
 **API 136–139、Runtime 136–137 接续**：继续使用 135 的同一注册会话流程，按[本批 peer、验证及限制](verification.md#join-api139)核摘要。`POINT_INBOX` 之后显式排空，核 `POINT_REPLIES`。四次为离线普通答复，`COMPLETED` 仅为一轮议事完成，`REPLAY_ONLY` 表示离线可回放，均非任务已交付。下一步须区分答复、执行申请、成果提交和验收；保留原始资料和授权，不手造执行或计量回执。团队仍须两位获准执行身份的模板及沙箱，原包页面须单独复验。
 

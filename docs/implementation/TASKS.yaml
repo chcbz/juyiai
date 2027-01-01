@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T20:21:26+08:00",
+    "updated_at": "2027-01-01T20:49:23+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "2c5839a842f54eac0dc84247d251862c378e153a",
-          "tree_sha": "f4a1a9f7b1a7b2ea66bbb9342f2f63536dee6790"
+          "commit_sha": "b9beb0ff4e3b18c46b3f906c84fa82e97ebe7803",
+          "tree_sha": "3fc91eadc56d0c1699758b4f67799156df2e44aa"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "API 139 Runtime 137 受信分区议事答复、确认重放和异主拒读；继续团队供给、真实交付与测试账验收"
+        "next_action": "143 四单冻结与拒绝普通消息提升已核，接续 Agent 域正式固化、提交、验收和团队正例"
       },
       "T22-GREY": {
         "owner": null,

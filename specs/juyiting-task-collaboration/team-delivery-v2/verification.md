@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-api143"></a>
+## T22-JOIN · 2027-01-01 · 普通新单验收上下文与成果来源
+
+- **复现**：140 在 139 的普通单流程中接入验收读取。首次创建议事请求时 `ChatTypedReviewContextService.freeze` 经 `AgentTaskFormalDeliveryReadServiceImpl.requireScope` 拒绝正确的非零分区；另测 `ChatDeliverySubmissionService.consume` 调了默认查零的三参会话锁，原会话无法匹配。普通单与提交测试失败 XML SHA-256：`ef494fc2abb45bfe1e1fc3a2da70ceb227376cff7008df8ba1a8d725bd6af1d2`、`1864b28ac6e50c067384f9c8235a7237913ad378edfa43a77b8fe08ee0d0b692`。这不是此前浏览器无匹配的原因。
+- **修复与复验**：正式交付读取、完成消息来源和 Chat 固化操作按已有进程分区策略准入；提交使用四参锁，保留原授权、会话代次、来源、摘要和重放校验。141 验收读取已成功，测试误把指派版次固定成 1（实际 2），改为逐单比对原启动记录、当前授权和已存答复；补齐旧测试的有类型版次及构造参数。142 另有六项媒体回归夹具把任务号当成执行号，改为按接口核对本人、执行号、运行及输出，重开流比对字节。缺指派或授权版次按来源不可用拒绝，不当作临时内部错误。两批对应失败 XML：`19968a8f95fdc49286273bcd6afeb646ebe258be643b218b0fa878a94f9376d6`、`612dfa62c565e8a5c4e0a0cac052c297adec032a3797eae4f4cad7a049bb6edb`。
+- **同单结果**：沿用 139 受控身份、安装、成本和离线引擎。独占空库加载三份已有 Chat 验收和固化建表脚本。原请求事务回滚不留冻结行，重放不增行。`POINT_REVIEW frozen=4 foreignDenied=8 promotionDenied=4 submissions=0 deliveries=0 decisions=0`。四份普通答复即便使用精确消息引用和摘要也不能转为成果。两名提供者不可代读，异分区取不到冻结记录。`POINT_REPLIES confirmed=4 duplicates=4 replayOnly=4 heldWen=19`，测试可用余额 1981。另有非零分区明确文本成果的控制器、读取及同键恢复专项，使用内存 JDBC 和替代 Agent 域，不是上述四单的成果，也不证明实际执行、交付、验收或分账。
+- **构建**：控制器 `b9beb0ff`，Runtime 仍 `8d48543`，API `cyf-team22-1231-143-api`，`b9bbb0e89dfdda0f55c58f0fd82c9044ecd6c44e` / tree `911fd48cfe525ab8cb06d5590a759f61f9fb5c4d`，45 份 XML 共 498 项通过，无失败、错误和跳过，按用例名与次数覆盖 139；未执行 `JuyitingWorkflowMySqlTest`。已核分层、锁、fresh JAR、4 + 1 个非特权进程退出 0 和 ES 停止。普通单 XML、JAR、包、证据 SHA-256：`78bf49a5a41a6d1c78b5618556760259f97ed80805358284d4bb31a02c2790ce`、`42d720f12bd95b1c9ca5fe30510665bbd5060f1d191aa1912cc890fdd883c934`、`805eb21495d8594074c1328c852af4f6e909a4f42be337751f86cdd775068d54`、`e281bfcea1040a3693a35274fc5912dabccff40bf334fb82dab756d08ee3d96e`。两位团队仍 `PARTIAL`，未增加灰度路由或更改开关，92、213 批及同版 FULL 保留。
+
 <a id="join-api139"></a>
 ## T22-JOIN · 2027-01-01 · 非零业务分区议事最终答复、确认与离线回放
 
