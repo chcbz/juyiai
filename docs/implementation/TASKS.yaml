@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T10:50:54+08:00",
+    "updated_at": "2027-01-01T11:19:00+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "99417d85521a194d4c5d333ec96e57b2df103147",
-          "tree_sha": "620dcc6e2ea9a8b00d1c19a229c6525efd497aca"
+          "commit_sha": "dddb4425c0d39a59d6e6af5e011a29eefc375eff",
+          "tree_sha": "af7eff3c0c84a4a43690b7d38bd2c433a6c15789"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "普通新单改版、过期、竞签与重新预览：API 68 批 398 项、Web 69 批 822 项通过；仍待真实供给、换绑、原生履约与同版 FULL。"
+        "next_action": "70 批 API 421 项、71 批 Web 827 项通过。213 批原包同单取价404后核对名单并主动取新价通过，仍无实算正例，待有效技能供给、原生履约、换绑与同版FULL。"
       },
       "T22-GREY": {
         "owner": null,
