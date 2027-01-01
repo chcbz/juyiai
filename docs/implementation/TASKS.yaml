@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-01T21:25:48+08:00",
+    "updated_at": "2027-01-01T21:40:43+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "ef426d91d3d0092106920939760031787fd66537",
-          "tree_sha": "e06864e50a19e61459be4c530dfcfde555551d1d"
+          "commit_sha": "b18f622d024aece14a5fc6a77b3f036eca133844",
+          "tree_sha": "1c5f582402ec4f3c42b4b13958409facf15d57d0"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "第五单已按原报价完成文本交付与验收故障恢复。下一步核原包普通入口、获准执行环境与跨用户协作，不开放新路由"
+        "next_action": "固定 API 149、Web 100；核对六份普通新单验收响应、团队重挂与空输入就绪探测，保留同版 FULL、原包浏览器和团队履约缺口"
       },
       "T22-GREY": {
         "owner": null,
