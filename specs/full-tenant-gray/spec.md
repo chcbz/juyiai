@@ -27,6 +27,8 @@ API配置提供业务tenant；公共持久化负责SQL隔离；独立存储和�
 
 在已获准的普通单人确认入口，`POST /agent/tasks/{id}/point-and-deliberate` 及两种读取 `GET /agent/tasks/{id}/point-and-deliberate/request`、`GET /agent/tasks/{id}/assignment-operation` 使用受信固定分区。JWT 解析的租户、客户端和 `jiacn` 须与请求上下文一致，不符返回 401；服务按完整分区、本人及任务归属核对授权和幂等回执，不回落到租户零。最小灰度的普通单与报价开关均不开放上述入口或 `GET /agent/tasks/{id}/requirements/current`。
 
+普通签约后，内部启动服务在预检读取授权前、事务准入时校验进程租户和客户端。结构化议事也按进程分区准入；会话定位、加锁及提交后复查显式传入同一租户。绑定以本人任务和已核准的原授权为准，不以外部承办人的身份替代发单人。启动记录仅在议事提交后回写会话与初始请求；`ADMITTED` 不代表已发送或执行。此约束不启用灰度启动服务或新增 HTTP 权限。
+
 团队选项、推荐预览与签约仍须独立开关、精确任务名单、`Team-Protocol: team-2` 及本人权限，另核能力、接单、费率与报价；不得把创建成功当作团队准入。普通单未获准时仍可查候选，团队请求拒绝不应导致用户重新建单。
 
 通用开发/验证约束：[统一开发约束](../architecture-convergence/development-principles.md)。业务字段、状态、错误及测试细节仍由本专题下文和详设维护。
