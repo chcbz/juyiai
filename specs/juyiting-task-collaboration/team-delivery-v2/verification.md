@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 同一次技能安装到普通新单实算与签约
+
+- **105 批复现**：`2fa1d18f9`，隔离 MySQL，`ordinaryOrderSkillOwnerReadAndLockUseSameIdentity` 在 `t22grey` 读本人技能版本 1 成功，写锁却报该分区无身份。`SkillAgentVersions.requireOwned` 调用了三参 `AgentServiceImpl.requireApiKeyOwnedAgentForUpdate`，回落租户 0，再由 `lockActiveCanonicalAgentIdsInScope` 拒绝。103/104 批使用了 Agent 身份服务替身，不能排除此问题。失败 XML SHA-256 `55c0b99b187c361f45e7df35c02eea5f732409fdde03c9632b7a585b19e787aa`。
+- **106 批修复**：技能写锁显式传受信租户、客户端、持有人和 Agent；版本观察按实例分区锁定。旧接口、路由及收费策略不变。实际 AgentService、身份注册、绑定和运行表验证本人读写一致、异主拒绝、仅本分区建版本。另验生命周期、换绑、技能事务和原生报文。API `db63328d95f2c8caaa40eb5ac817c079b80c581e`，tree `1bf8dd32f5f4f7efe5e9bdbee5691ff7695f20b8`，17 类 241 通过。新单 XML、JAR、包、构建证据 SHA-256 依次 `9854836503a3e02ffa747e82132264da1730d14aba6f9a414652c0bf7554fe48`、`1f36892ea0c00188969670e1311faa6e79ecd7776dfc7045de061a3e1213cd78`、`c24de68b0c421ba1b8180610df1fb307bc66de7dce88487ec22ca5367d32aa42`、`c8cd90c8fdcca9e2b39a63a9a69e9d56939eddcc0d7192729f0203056dabccc3`。
+- **107 批同单**：`indexedOrdinaryManagedInstallToSignedQuote`（12.201 秒），独立 MySQL、ES 9.3.0。提供者发布带报价规格的文本包并询价安装。调度原始 PREPARE、校验下载字节、PREPARED 后核对 ACTIVATE、APPLIED 重放同回执；目录同步前无可引用用途，随后以同一安装号和包摘要注册目录与计价能力。未写库补技能安装、授权或结果。另一用户经签名 HTTP 新建“读书会通知核对”附两份 v1；两名外部候选，仅安装者有依据，词法降级到混合推荐。确认范围但无基准仍兜底；发布测试基准后该人 `GROUP_MEAN` 7 文，另一人能力不符。服务层同键确认两次同授权，仅一笔 7 文预占，发单钱包 2000→1993；提供者安装费 50 文仅一次，技能托管资金行未变化。
+- **107 批证据**：API `638ce3af7538ebc3eb0703d42131918a38b03f24`，tree `ba2a6478326424397b19407e4c8fe9bfb829436e`，17 类 197 通过，已核停独占 ES。新单 XML、JAR、包、构建证据 SHA-256 依次 `c418e04323842424a6d0f84c85d347263cba25743e283257c674cba4ef988bd5`、`6c93d9db1177d9377acc0c5cd2916b59bc45f4b37950670c471d217ed5e450da`、`06a0da426950baffc581c9cbc8b78af84e75c4edf44124738547a9200d50e9fa`、`e0447a0a30c07b65c621f2e1d6e29cfeefeeab2d8b5a09b998a7a54438b94c70`。
+- **边界**：控制器 `74121deb`，Runtime `37593b6`，工作单元 `cyf-team22-1231-106-api`、`cyf-team22-1231-107-api` 均核编排锁、分层、fresh JAR、源码和报告摘要，失败、错误、跳过均 0，不累加。账号与登录映射、发布岗位、套接字、执行端、向量、成本和批准基准为测试输入，107 批直接触发索引修复与刷新。未证明自然索引、原包浏览器、原生执行、真实计量或多 Agent 履约。92、213、28 项复验和同版 FULL 仍未关闭。
+
 ## T22-JOIN · 2027-01-01 · 当前分区技能从安装到推荐和计价资格
 
 - **101 批双红**：`ffd980321`，隔离 MySQL，非零配置分区的管理发布和计价选项可见，但安装询价在 `SkillManagementService.enabled` 得到 `SKILL_STATE_UNAVAILABLE`；反向检查旧租户却能通过命令准入。`SkillInstallCommandWriter.allows` 写死原租户，未像调度恢复一样使用进程的租户和客户端策略。XML SHA-256 `b4febe9fe38a95d3afd2e3c5de2353212495b6f54ba92a40eff4a84da753446c`。
