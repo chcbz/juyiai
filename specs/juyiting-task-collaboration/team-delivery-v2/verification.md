@@ -2,6 +2,12 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 同一安装，纯文字与两份资料分别计价
+
+- **115 批**：`757a3298f` 直接建单只传标题，推荐可用，确认范围时正文及资料均空返回 400。失败 XML SHA-256 `5e8efe0cc6fed0115adb8a5b2ced2101a07aba8152b537d69e66becd233c4ca7`。`AgentTaskRequirementEditServiceImpl.validate` 和 `useHallRequirementEdit` 均要求保留描述或资料。与 `HallDraftEditor` 用户输入一句话后由原文生成标题、保留 instruction 的实际行为不同。修测试入口，保留清空正文及资料的拒绝断言，不要求用户另填标题或放宽校验。
+- **116 批**：非默认分区、独立 MySQL、回环 Redis 和空 ES 9.3.0。`indexedOrdinaryManagedInstallToSignedQuote`（16.102 秒）同一提供者、相同安装实测配置，两份资料单已有 7 文测试报价时，再用“核对通知：读书会由周五改到周六”走 `POST /agent/hall/drafts` 201、`submit` 202、`GET /agent/hall/submissions/request` 原键查原，异主 404。第二单无附件关联，未列名团队入口 403；确认前推荐已返回两位外部候选，仅安装者有依据，词法与固定向量混合。清空文字编辑 400 后保留原文、显式确认范围和验收要求；不借用两份资料基准，缺对应基准仍兜底。独立零附件测试基准后为 4 文，另一人能力不符。新旧键均返回各自原价，第二单未签未预占；回到第一单仍按 7 文一次预占，安装费不变。
+- **证据**：控制器 `3de10462`、Runtime `ed68708`，`cyf-team22-1231-116-api`，API `766c22f08d4da35a2125ef3fe222b1cec6f9ae2d` / tree `9c966730676ff46c1b2db8c9c7589a0cd7538264`，19 类 209 项通过，失败、错误、跳过 0。已核锁、分层、fresh JAR、4 个非特权进程退出 0 和 ES 停止。普通单 XML、Node XML、JAR、包、构建证据 SHA-256 依次 `b57591b21cddcc231b31fd218d6d5aa003a946d0142dd3b374e9c2d621e07693`、`a5e178846f0990c2bb75075c1529d3bec06be59551636a2e77694caf294cf072`、`15365ee77679c47d109d06a2317d8fcafa80da5c951b859db73c660a310f8817`、`a396a52b63cab8eaeb6ed3f1ebf76dc07189e57282b107129427c16873ff7cd3`、`9c6f182bbba19a8e669a9a3d2e38bb41707e70a855bc8f2b710ce38ee6abb7f5`。仅变更隔离测试，沿用 114 批受控输入；本次为签名 HTTP，非浏览器操作、真实向量、计量或生产售价。未关闭原包、团队及同版回归缺口。
+
 ## T22-JOIN · 2027-01-01 · 安装实测配置经注册进入同一普通新单
 
 - **API 111 复现、112 对照**：非默认分区、持久身份、实际注册处理器及 MySQL。安装已 APPLIED、尚在 VERIFYING 时，首份非空报告与目录同时到达。事务内校验时安装仍待确认，序号 2 已消费但成本被撤回；目录随后 SUCCEEDED，原序重报仍不可读。`de73ad735` 失败 XML SHA-256 `cc0163023dd1e28a958fa77ac875a09f452e45bfd4c9aff5dbaac8e25817dab4`。`22393ed20` 按新时序验证空撤回、同序冲突、低序无效及高序恢复，另用实际 Node 两帧与 Java 原始回执核对读回。19 类 209 项通过，Node XML SHA-256 `c13aac3fa98c028f21aba7b299819d4d3f614ca587130cf64f60fda3e8934b1c`。该批普通订单测试仍用合成配置。
