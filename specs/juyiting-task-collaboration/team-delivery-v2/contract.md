@@ -44,6 +44,8 @@
 
 `MANDATE_PREVIEW` 同样只在当时的任务版、需求版和授权截止前有效。查原或同键同内容重放发现过时，或旧预览内部记录缺少任一版次证明，返回 409 `PLAN_STALE`，由用户按当前条件重新预览。版本证明只存服务端，不增加请求或响应字段。已经提交的 `MANDATE` 授权回执仍可查，不据此推断当前可招募。
 
+`SWAP_PREVIEW` 的查原和同键同内容重放，在任务根锁下按提议时的原计划、代际、控制版、指派版核对当前仍为 HELD 的团队，并核报价截止、资料与参与者绑定；缺少原团队版次证明、过期或已切换返回 409 `PLAN_STALE`。不因普通进度事件更新即失效。版本证明不下发，查原不重报价、不执行变更，已提交的 `SWAP_CONFIRM` 回执仍可查询。
+
 **并发**。新增 POST 用 `Idempotency-Key`（16–100 可见 ASCII，无空格）；同 S+主体+动作+键同规范负载重放，先核人类读权再查原，异载荷 409 KEY_REUSED。并发首写同根串行，事务内再次查原；未知时保留受域意图，查原或同键同内容，不换键不转单人。`taskVersion` 守签约等根事实；`controlVersion` 在初始化完成、暂停/恢复、问题生成/裁决、切代、提交、终态和可控条件变化时提升；`eventVersion` 在任一可见变化时递增，普通兄弟进度不用作操作前置条件。问题、退改还需校验具体来源。400 TEAM_INVALID；404 TEAM_NOT_FOUND 合并无权限/不存在；409 PLAN_STALE、DECISION_STALE、TEAM_CAPABILITY_REQUIRED、NOT_ELIGIBLE、HOLD_UNAVAILABLE；429 TEAM_LIMIT；503 TEAM_UNAVAILABLE，网络故障和不能证明回滚一律按未知处理。
 
 **成果核对**。锁定原任务，按租户、客户端、发单人和付款主体验权；限定 `reviewing/HELD` 或 `completed/CAPTURED`。重查当代计划与分配、最新提交、工作项、会话来源、清单顺序和逐件字节。验收将审核行从版本 1 推进到 2，不改签提交指针或成品。无权或旧批次不返回内容，证据不一致整批拒绝。验收弹窗另核对冻结批次 RESULT 的一一对应关系及正文 SHA-256，失败禁验；只允许原批整体验收。团队验收查原用原键 GET `/delivery-review-operations/request`，已有 operationId 则 GET `/delivery-review-operations/{operationId}` 且不再附幂等键。两者均须协商头。
