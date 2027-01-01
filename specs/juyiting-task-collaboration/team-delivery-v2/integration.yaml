@@ -14,9 +14,9 @@ source_observations:
   runtime: {commit: a73d047a028c4f8da561d33257d347b3c5a99a47, tree: fde8da939d0a138fe6efa90597a73343613eba8b}
 pinned_revisions:
   root_base_commit: b6dd7a2f93ad3c4520c5e5323b2f9dfc5dfa5ad6
-  api_commit: 833db8d9846bccaad474b2e26a64f5d38e25ce84
+  api_commit: ac8bd5ec0a4392be8278afeab693a458726a4c3e
   web_commit: 6bad5a1e64afb9535bd043df0f329523f5b1db17
-  runtime_commit: 37593b6d83030bb0deb51c253e283a75a5b2b22c
+  runtime_commit: ed687085c7646a35a0f2f3f673820a04c361fe1b
 verification: {api: targeted, web: targeted, runtime: targeted, integration: isolated_partial}
 acceptance: {status: not_released, evidence: verification.md, all_scenarios_passed: false}
 release: {production: false, real_billing: false, paid_model: false, live_pilot: false}
