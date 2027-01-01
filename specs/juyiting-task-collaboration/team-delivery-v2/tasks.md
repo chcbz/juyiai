@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `28eb88186`、Web `75e0d83a`、Runtime `bf1e699`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `c928407a9`、Web `75e0d83a`、Runtime `045a981`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -37,6 +37,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
 **101–104 批接续**：`grey` 只用本批独占的 `CYF_LOCAL_STATE_ROOT`，核对解析后的 `economy.skill.marketplace.package-store-root` 为其下 `skill-packages`，不得指向共享目录。包根按既有权限要求单独准备，不在应用启动时创建。不要把旧 `economy.skill.marketplace.enabled` 当开关。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 在隔离适配器内已验证非零分区本人询价、安装、调度、下载、提交、目录确认及断开；未做原包浏览器正例。见[验证记录](verification.md)。
+
+**API 126、Runtime 125 接续**：`indexedOrdinaryManagedInstallToSignedQuote` 除下述 SM-C1 入口外，还需 `CYF_GSS_RUNTIME_TEST_SOURCE` 固定 Runtime `045a981`，`CYF_GSS_NODE_BIN` 只为本批非特权 `conf/codex-bridge/test/fixtures/team-discovery-http.mjs` 入口（SHA-256 `000675d67996abed018c206f85f581ef5a8ac374e9f6495257f3372affa54d8c`）启动，只读混合发现，不是原正向 `team-delivery-http.mjs` 的替代。空 ES、API 及只读发现进程须同批私有回环网络，先核网络归属；Node 动态非特权身份、独立私有目录、无新增权限，两个会话仅经标准输入。读 XML 两条 `MIXED_DISCOVERY`，并核对全套退出及 ES 核停。API 126 两位均为 200/200 但未声明模板。具备非特权隔离条件后，须见两位各自声明、审批和两种预览成功，再独立按 92 批执行正向，两项证据不能混用。
 
 **API 124、Runtime 122 接续**：普通双新单继续使用 `indexedOrdinaryManagedInstallToSignedQuote`，固定 `CYF_SM_NODE_PEER` 到 Runtime `bf1e699`（入口 SHA-256 `093f8c8bff33fd60e51a5868e8f7b000a15d3edd1ea598cac93f6e30d9d44109`）。同一连接处理 `DISABLE`、`ENABLE`，停用提交后即拒绝旧价首签，恢复后以新键询价；不要重建会话重置序号。恢复不保证索引立即可见，按 `SKILL_REINDEX` 读首次检索方式和本轮可见耗时，再核对当前修订的精确文档与双单混合推荐。无团队模板时两位各自审批 409，手选、推荐均不得给团队价；尚需获准的非特权隔离环境验证正向履约、交付、分账。Web 96 的原始响应取自 API 121，不与本批的动态标识逐字节比较。
 
