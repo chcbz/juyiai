@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-01（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `76b0ac813`、Web `521765a0`、Runtime `81e7932`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `76b0ac813`、Web `0fdba20d`、Runtime `81e7932`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -37,6 +37,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
 **101–104 批接续**：`grey` 只用本批独占的 `CYF_LOCAL_STATE_ROOT`，核对解析后的 `economy.skill.marketplace.package-store-root` 为其下 `skill-packages`，不得指向共享目录。包根按既有权限要求单独准备，不在应用启动时创建。不要把旧 `economy.skill.marketplace.enabled` 当开关。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 在隔离适配器内已验证非零分区本人询价、安装、调度、下载、提交、目录确认及断开；未做原包浏览器正例。见[验证记录](verification.md)。
+
+**Web 104 接续**：按[同单手选后重荐](verification.md#join-web104)复验原包。无匹配时先手选一人，再让另一人本人完成有效技能安装和索引，重荐后仍须保留原选择、可见新依据、同版同名单不重取价。不能把入口恢复当作已有供给或已通过团队准入。
 
 **API 150、Web 103 接续**：按[普通新单安装前后对照](verification.md#join-api150)核 `COLD_HALL`、`WARM_HALL` 和三份 `owned-hall-wire` 与 `web/tests/fixtures/billing/hall-supply`。同一任务、两名同样的外部接单人，先无公开能力和范围，再核发布、安装、目录、索引、范围确认与基准。原包浏览器正例必须自然走完，不能注入这些文件、代写回执或扩大最低灰度许可。接着复核两位模板及非特权沙箱就绪，再做团队签约与分账。未替代 92、213 批和同版 FULL。
 
