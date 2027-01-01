@@ -2,6 +2,13 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+## T22-JOIN · 2027-01-01 · 普通短需求和无匹配说明只展示一次
+
+- 197 批截图复现标题与描述同文、两张卡片重复相同说明。先在 `web/prototypes/juyiting/index.html?scenario=assignee-recommendation&shortRequest=1&recommendationState=NO_MATCH&reset=1#detail` 调整。`proto53a` 检查表达式多调用一次布尔结果，`proto53b` 预览进程退出 143 后核实端口为空再恢复，`proto53c` 320、390、1440 宽键盘编辑、取消和保存标题后拆行通过。改动的四份原型文件摘要通过。产品仍独立编辑标题和描述，仅展示去重，不改提交内容或计价。非同因、有依据、单人时保留各自说明。
+- Web `98c7566e4eead3a7be9d5c7132d5a47afd83e1ef` / tree `d4bbfec2c96c0af866f015625116fd348c8d46ca`，控制器 `eeb19096`，指定 worker `cyf-team22-1231-53-web` 约 57 秒，沿用 52 批 40 个选择器，819 通过，失败、待执行、跳过均 0，仍有四条 TMX 预取警告。回环包内 636 文件核对通过。包、清单、报告 SHA-256 依次 `33098fdad487c0c4bcb5ee0d93323cb938df7d35000d5e2ca6ad06f70e421b56`、`d5bdbb9c96662f08a8419f6285058efe50286de589514934a96a51c3bae34886`、`3bd817553143f53b4ffa844f4701d8875d6bf44d19b29d243c9787a5ea56e335`。
+- 198 批探针 `run.py:442` 对标题读取的空值取长度失败。只修核验脚本，标题不请求范围时断言 null，描述和直接入口请求时断言空数组。199 批同一 API 51 原 JAR、Web 53、Runtime `67c8fae4` 独立空库重跑。普通登录上传两份 v1、提交和重进，三宽同文仅一次、按钮命中且两份报价独立；关闭一人后恢复另一人的单独理由。两入口各自聚焦输入，取消回原按钮；三次 GET、无编辑写入。接单开关 0→2→2→1→2，三批五份，重查未丢资料或代选。预览丢回执查原、外部隔离通过。仍 `NO_MATCH`、1 文固定兜底，无范围、供给 409、推荐与手选团队均不合格；无执行、预占及分账。浏览器与 worker 退出 0。未验证实算、原生履约、地图、事件流或同版 FULL。
+- `cyf-team22-1231/` 下 `site198.log`、`site199.log`、`site199/events.json`、`site199/second/available390.png`、`site199/second/withdrawn.png` SHA-256 依次 `606aa5eaa91133ec726824abb78703178decf69b0ea12c18178710d6b57f7bc8`、`ff3486d3d8d1b6af2fa69d68e2d1053bdd41ecd9e17f2dc87991eae6b53f3517`、`4b9080b347b4c36eee5653d517c754342f070ceae77a89ce3e0be561e3def9c4`、`5e78f316e098b9ed291159ee344526e3033e9bfc02d0c77c35d5a7694c1f6579`、`e654ce80aab0cdc6163c9dcca9344b0f434abd5595cad95e8e07029d585544a7`。
+
 ## T22-JOIN · 2027-01-01 · 旧价首次签约复核与原位重新取价
 
 - 48 批 API `b6862f962`：普通新单确认范围后实算 7 文，停用技能再询价已拒，原价首次签约却未抛出拒绝。`ordinaryOrderConfirmedScopeRepricesWithoutAssignment` 第 1854 行断言失败，未继续断言该次余额；XML SHA-256 `548e8372b1e9b7439ec178135e6af8d548a402f1e67b7f736a1ce3fb0d05b828`。无基准计划的普通预占只核对了报价绑定，没核对当前履约覆盖。修复复用原事务和身份、安装、权益及技能绑定，单项不要求成本报告；多项必须有同一份现行组合声明。查回、赞助和完整基准计划保持原判定。
