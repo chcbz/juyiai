@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T19:02:13+08:00",
+    "updated_at": "2027-01-02T19:13:38+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "e40e9d4a78f5de2f598d459f4c7e0f881cb179f2",
-          "tree_sha": "f5838760e4f1565aab9df72a7938144c461c441a"
+          "commit_sha": "e7af2873cef8a940b91f54ba7672cf3f077db4ea",
+          "tree_sha": "c10af5e5da438fcc2194f71a81b6a7b06fdfb5f9"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 Web 151：交付数量越界就地提示，未替用户确认；待独立环境验证本人安装、重新取价和团队履约"
+        "next_action": "3336 普通安装归属锁及 SM-C1 七表缺失和恢复已核，三检恢复零行；仍须完整本人安装环境和非特权交付入口，核同单履约及另单取消。"
       },
       "T22-GREY": {
         "owner": null,

@@ -37,6 +37,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
+**本人首次安装的库依赖**：普通技能也先锁所有者，再按商品分类。独立空库除 SM-C1、技能市场和申请表外，须按授权核对 `api/agent/jia-agent-mapper/src/main/resources/db/agent-position-skills.sql`，再用应用身份执行第二份预检，见[七表缺失对照](verification.md#join-install3336)。`agent_position_state` 用于串行化，不需要预置岗位或授予权限。不在启动时补库。预检通过不解除入口 403，也不替代两位本人安装。
+
 **101–104 批接续**：`grey` 只用本批独占的 `CYF_LOCAL_STATE_ROOT`，核对解析后的 `economy.skill.marketplace.package-store-root` 为其下 `skill-packages`，不得指向共享目录。包根按既有权限要求单独准备，不在应用启动时创建。不要把旧 `economy.skill.marketplace.enabled` 当开关。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 在隔离适配器内已验证非零分区本人询价、安装、调度、下载、提交、目录确认及断开；未做原包浏览器正例。见[验证记录](verification.md)。
 
 **Web 127 接续**：见[手选后主动重荐](verification.md#join-web127)。未完整匹配、失败、过期时的重荐与普通入口一致，同版同名单保留手选和原价，保存待核期间不能重荐。原包应在手选后核自然索引更新和交付范围保存期间的请求，不以组件夹具代过。

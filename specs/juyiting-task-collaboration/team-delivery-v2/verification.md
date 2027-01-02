@@ -2,6 +2,13 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-install3336"></a>
+## T22-JOIN · 普通技能首次安装的结构预检
+
+- **现象与根因**：3336 在独立私网 MySQL 8.0.21 重建 3333 的 64 份 DDL，应用身份只有 DML 权限。旧三检均零行，但 API 199 `PositionSkillStore.lock` 的写入计划（仅 `EXPLAIN`）和锁定查询均报 1146。`SkillManagementService.quote` 经 `intent`、`requireManualSkill` 先锁 `agent_position_state`，再查商品分类。`ManagedOrderSkill` 当时用替身跳过该锁，双安装测试没覆盖这项原包依赖。
+- **防回退**：[候选、报价及团队预检](grey-preflight.sql) 沿用表可见性及 InnoDB 检查。原输入仅报缺归属锁表；报价准备表和解析视图也未建时精确报三项。只在本次空库补 `agent-position-skills.sql`，三检均零行。再分别移开并恢复操作人锁、Agent 版本、管理请求、管理报价、结果回执和购买报价六张空表。每次旧三检均零行，新检只报对应表，Mapper 查询或写入计划报 1146；每次恢复均通过。
+- **边界**：核对的 21 张业务表均为空，实例已退出。未执行安装、授权或交易，不验证锁竞争或数据内容。最小灰度的 403 发生在进入服务之前，不能归因于缺表。预检、`install3336.log` SHA-256：`d34930bc6cfd537e01ac13563651ef7210096de2b8c8f96b96ad730fd8e4adf1`、`527d80cd3a182df2de65d7cac517a723db1cf6df2617ef7ca62c5af63409dc92`。
+
 <a id="join-web151"></a>
 ## T22-JOIN · 提交前定位超出发布范围的交付数量
 
