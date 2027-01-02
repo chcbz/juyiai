@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T18:42:43+08:00",
+    "updated_at": "2027-01-02T19:02:13+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "94113476fefe2989b9f8bf7ccc28976ac7094d44",
-          "tree_sha": "35d0c9e7b1fbf9b28a810760d93e7826c26b9f71"
+          "commit_sha": "e40e9d4a78f5de2f598d459f4c7e0f881cb179f2",
+          "tree_sha": "f5838760e4f1565aab9df72a7938144c461c441a"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "补核两张需求表确认范围字段的只读预检；仅隔离临时空库对照，不改安装权限和业务数据"
+        "next_action": "固定 Web 151：交付数量越界就地提示，未替用户确认；待独立环境验证本人安装、重新取价和团队履约"
       },
       "T22-GREY": {
         "owner": null,
