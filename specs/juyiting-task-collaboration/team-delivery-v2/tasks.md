@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-03（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `44e2830c8`、Web `57b9d00c`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-03 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `51f371e3f`、Web `57b9d00c`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-03 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -45,7 +45,7 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 **API 267 · 本人安装与团队准入分开核验**：[先注册再投递和签收](verification.md#join-api267)，原包按两位本人分别核对安装前空目录注册、原连接收发、跨账号回执被拒、激活后目录和计价依次刷新。[双用户本人入口](verification.md#join-api263)、[技能列表权益](verification.md#join-api264)及[两位原生会话的下载和结果重放](verification.md#join-api265)已在独立控制器联验通过。安装回执不等于执行能力，指令包 `NOT_EXECUTABLE` 不能声明团队模板。分别核本人操作、原生授权和通道，再核非特权离线执行。不要在最小灰度重试被拒的安装，不以 MockMvc 或两笔单人报价代替组队。
 
-**隔离 API 双人履约专验（3369，不是原包浏览器验收）**：[入口及计划核验](verification.md#join-paired3369)、[同批验真要求](verification.md#join-paired3360)。本人安装走独立控制器，不能证明原包放行。须由指定环境在原有非特权约束下通过空输入握手，缺少模板声明则到此停止，不代填供给。测试钱包分账与真实计量分别验收，不要求付费调用。另起全新批次，按`ops/orchestration/README.md` 的「SSH 构建服务器」专验说明在原 `local_build.py` 前加入 `team_delivery_check.py`，计划与执行用相同参数。必须显式各传一次本批独占常驻 ES 的端口和集群名，缺参在委托构建前停止。管理、发现、交付三份启动器不得指向同一文件。204 与 267 的原筛选项相同，均未选择双安装。以当前版本重新生成计划，在原筛选集上追加双安装，另有两次独立管理进程和一次发现，核对全部退出并独立收集交付证据。测试单元与原包浏览器各自验收，不复用 260–262 的工作区、计划或示例参数。
+**隔离 API 双人履约专验（3369，不是原包浏览器验收）**：[入口及计划核验](verification.md#join-paired3369)、[同批验真要求](verification.md#join-paired3360)。本人安装走独立控制器，不能证明原包放行。须由指定环境在原有非特权约束下通过空输入握手，缺少模板声明则到此停止，不代填供给。测试钱包分账与真实计量分别验收，不要求付费调用。另起全新批次，按`ops/orchestration/README.md` 的「SSH 构建服务器」专验说明在原 `local_build.py` 前加入 `team_delivery_check.py`，计划与执行用相同参数。必须显式各传一次本批独占常驻 ES 的端口和集群名，缺参在委托构建前停止。管理、发现、交付三份启动器不得指向同一文件。按 [268 同批索引隔离](verification.md#join-api268) 的筛选集重新生成计划，双安装仅追加一次。每例使用本批独占 ES，不并发，不复用已存在的索引或别名；若未正常释放则停查，不能手动清空。双人专验还应多出两次独立管理进程和一次发现，核对全部退出并独立收集交付证据。测试单元与原包浏览器各自验收，不复用 260–262 的工作区、计划或示例参数。
 
 **Web 160 · 恢复联网时未签分工先换版**：[原包 3375](verification.md#join-web160) 已验他端改版撤旧价、重读失败仍禁确认、主动恢复及补件。原包仍为两人兜底价，不能将组件回放的各 4 文算作原包实算。下一步先核本人安装及非特权执行条件，不再以同一配置重复验证未准入。
 

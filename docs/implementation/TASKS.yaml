@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-03T02:06:16+08:00",
+    "updated_at": "2027-01-03T02:20:07+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "44e2830c82f8b75b153568d6f0f59aa535f46d7c",
-          "tree_sha": "0637c8b67979985699899940dac940ef06d5219d"
+          "commit_sha": "51f371e3f124ad3bc33365941d31097ff9bec8e5",
+          "tree_sha": "234ac000d56beee52f71c0c26eb91d4807462dcf"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "3382：两版原包单实例无同时支持本人安装与岗位确认的现有开关。先确认获准的完整安装和同分区团队入口；隔离专验另需指定环境支持原非特权离线握手。条件变化后验证同单双人组队、交付、验收、测试分账及另单退款，受信计量单列。"
+        "next_action": "268 同批三次独立推荐索引创建、使用和释放通过，原 358 项及两个追加用例全过。原包仍需确认获准的本人安装和同分区岗位入口，隔离专验仍需非特权沙箱就绪；满足后用新批次追加双人履约，核同单验收、双方测试入账及另单取消。"
       },
       "T22-GREY": {
         "owner": null,
