@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-03T01:51:17+08:00",
+    "updated_at": "2027-01-03T02:06:16+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1259,7 +1259,7 @@ runtime_ledger_json: |
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "267 通过：两位安装前分别完成注册，原连接投递、签收和刷新计价，跨主体代签被拒。下一步需核准完整独立安装环境、非特权离线沙箱就绪，再跑同一普通新单双人准入、履约、验收及测试分账，另验取消与受信计量。"
+        "next_action": "3382：两版原包单实例无同时支持本人安装与岗位确认的现有开关。先确认获准的完整安装和同分区团队入口；隔离专验另需指定环境支持原非特权离线握手。条件变化后验证同单双人组队、交付、验收、测试分账及另单退款，受信计量单列。"
       },
       "T22-GREY": {
         "owner": null,
