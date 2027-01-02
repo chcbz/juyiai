@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T16:21:59+08:00",
+    "updated_at": "2027-01-02T16:38:34+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "8bf649160d1e4ed730deb022986a3157b3816d81",
-          "tree_sha": "e3150a244f2085162d34e0a2d1f918d7442b9654"
+          "commit_sha": "f76b7742b02a110b068305340248fa62604e4fa5",
+          "tree_sha": "9748a0fab481c77fca8fb063ec4b117b6cc95d07"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "原包 3328 已核运行安装撤销，下一轮先核容量及本人技能安装、非特权隔离和交付入口，再验普通新单双人闭环"
+        "next_action": "3329 原包已验同安装换代及议事重新声明；继续普通新单双方本人技能、非特权交付和测试分账，不能用固定兜底代替实算"
       },
       "T22-GREY": {
         "owner": null,
