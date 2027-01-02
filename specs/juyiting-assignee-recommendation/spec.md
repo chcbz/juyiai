@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[首次议事签约](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api197)：预占前及本次事务结束前，按实际执行者核对同一就绪声明与连接。失效时回滚签约与预占，保留有效报价；重连须重新声明，恢复后由用户主动确认。已成交同键只查原，不要求重新在线或重复扣款。
+
 [普通候选与推荐批查](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api196)：原生议事就绪只认可本轮持久认证通过、注册回执仍属于该连接且声明未被撤回或替换的候选。同号重连必须重新声明，不按会话号继承；就绪观察不跨请求缓存，不作为签约凭据。
 
 [跨页候选就绪](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api194)：普通推荐的初读、复核各自读完本轮授权候选后统一检查议事就绪，不沿用前页观察。后页读取期间前页撤回，返回时仍保留该人供比较，但不按可用推荐。手选仅核请求页，签约仍独立检查。
