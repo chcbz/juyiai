@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[匹配人选暂无报价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web126)：同版推荐有依据的人选均不可报价、仅其他人有价且未手选时，保留「重新取价」，不因有价自动选择未匹配者。重取不重发推荐、不替换手选、不代签。
+
 [分工无价与单人价分开](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web125)：只有当前已有可确认的单人报价，且团队预览明确无合格组合时，才允许直接回看。保持原人选与报价，不自动刷新、改派、预占或签约。
 
 [交付范围单一选项](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web124)：当前只有一项可选时可直接点选或取消，不默认选择。旧版本不可用时须重新选，不能自动替换。选定不等于同意估价或指派。
