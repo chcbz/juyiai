@@ -114,7 +114,7 @@ class DeliveryCheckTest(unittest.TestCase):
             self.assertIn('--regression-arg=previous', plan)
             self.assertIn('--regression-arg='+check.SUITE+'.'+check.CASE, plan)
             self.assertEqual('/private/launch', run.call_args.kwargs['env']['CYF_TEAM_DELIVERY_NODE_BIN'])
-            verify.assert_called_once_with(output, batch)
+            verify.assert_called_once_with(output, output.parent.name)
             run.return_value = 7
             self.assertEqual(7, check.main(args))
             verify.assert_called_once()
