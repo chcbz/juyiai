@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T21:42:24+08:00",
+    "updated_at": "2027-01-02T21:56:48+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1259,7 +1259,7 @@ runtime_ledger_json: |
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web155 与 3355 通过缺资料、取消与原报价核对；下一步验主动补齐保存、版本和重新预览。仍需本人安装与非特权隔离环境，再验双人同单履约及分账。未发布。"
+        "next_action": "3356 原包已验补齐资料保存、重荐和预览拒绝。先核独立环境两人本人安装与非特权沙箱，再验同一新单实算、团队履约、查账与另单退款。未发布。"
       },
       "T22-GREY": {
         "owner": null,
