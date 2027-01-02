@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T08:29:43+08:00",
+    "updated_at": "2027-01-02T08:36:02+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "499d4c262238d0a58397772f869d26d3a1ecf8e2",
-          "tree_sha": "708961ad7b39ccc4cf148a469d90136fff5df5ad"
+          "commit_sha": "3480be890a38daeb59fb298ce61bbb44626bc054",
+          "tree_sha": "e9823fc5180189ae16138f07c025a7e936474b31"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 API 185：原团队退改和恢复复核签约成员，拒绝改写待验成果，保留查原及取消"
+        "next_action": "固定 Web 127：部分依据及失败重荐复用手选比较，核对保存期间不可重荐，不自动重取价或签约"
       },
       "T22-GREY": {
         "owner": null,
