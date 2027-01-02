@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T23:45:54+08:00",
+    "updated_at": "2027-01-03T00:16:54+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "4c590531365fe310d6accac78ebdb20e113a726d",
-          "tree_sha": "6271c5eee3a5e5e62c07c421a4c3f4aca98247a6"
+          "commit_sha": "ff76c19a65a7aade5d512001309e4c840407865b",
+          "tree_sha": "e31502a9d45c3ac42ac6341663d11aa0d95a98e5"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "262 专验入口与计划已核，未运行履约。需可走本人安装的独立测试环境、非特权离线沙箱与受信计量；新批专属常驻索引复验同单双人准入、执行、交付验收、本人测试分账与另单退款；28 项及同版 FULL 未过。"
+        "next_action": "Web 160 原包 3375 已验未签分工先换版撤价与主动恢复。最小灰度本人安装前置仍 403，仅兜底价。需完整独立本人安装、非特权离线执行及受信计量，另起专验核同单双人准入、交付验收、本人测试分账及另单退款；28 项与同版 FULL 待验。"
       },
       "T22-GREY": {
         "owner": null,
