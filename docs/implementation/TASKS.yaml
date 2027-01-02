@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T21:04:07+08:00",
+    "updated_at": "2027-01-02T21:17:40+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "b5f5991c46c907358d6a9653bae1f3c6a7e81a70",
-          "tree_sha": "e074915759c933551b67019d8559e37b339814e2"
+          "commit_sha": "d49b4152af3c5476bb8158a2c817d0199ae4c867",
+          "tree_sha": "371ac35666a909b5e50d5957564cd974b1ac2aa3"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "API 203、Web 154 本人最近入账与跨端报文已核，先核独立完整安装、非特权沙箱及受控交付前提，再做同单组队和另单退款、双方浏览器查账及全量验收。"
+        "next_action": "3352 独立交付入口隔离与拒绝已验。需允许本人完整安装和非特权 bwrap 的独立环境；就绪后先验同单双人准入、履约、本人查账与另单退款，未发布。"
       },
       "T22-GREY": {
         "owner": null,

@@ -250,6 +250,8 @@ cyf-publish install web --result "$WEB/result.json" --package "$WEB/web.tgz" --p
 
 **2026-11-18 构建盘：** worker 使用 UUID 持久挂载的 500 GiB ext4 数据盘 `/mnt/cyf-worker-build`；`/home/isp/wsps/cyf-build`、`/home/isp/state/cyf-build`、`/home/isp/state/cyf-local-build` 绑定至该盘，继续使用原绝对路径。若 `findmnt --mountpoint` 显示任一路径未挂载，停止构建并恢复挂载，不改写到系统盘。已用 Web 正式构建验证，未为此重启 worker。
 
+**V2.2 隔离联验专用**：[team_delivery_node.py](team_delivery_node.py) 只给[双安装测试](../../specs/juyiting-task-collaboration/team-delivery-v2/tasks.md#server-handoff)使用，不安装为系统命令。按 `cyf-…-api` 批次创建数据盘 `local-build/<批次>/delivery/`，仅管理员可写。放入同批核验过的 `node`、带锁定依赖的 `runtime/conf/` 及启动器副本 `launch`（0700）。源路径须为 `/home/isp/wsps/cyf-build/<批次>/runtime`。仅本批 `PrivateNetwork=yes` 单元设置 `CYF_TEAM_DELIVERY_NODE_BIN` 为数据盘物理路径下的 `launch`，与 `CYF_GSS_NODE_BIN` 分开。动态身份运行固定交付夹具；同批同对先声明，随后复用两个工作目录。失败或目录丢失停止核对，不删标记重试。该工具不授予沙箱、安装或供给权限。
+
 Web/API复用 `local_release.py`，每次在原固定源码参数上显式追加（无参不自动选择worker）：
 
 ```bash
