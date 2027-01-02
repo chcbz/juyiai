@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-03T01:01:36+08:00",
+    "updated_at": "2027-01-03T01:15:41+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "57b9d00c8f6360e9ba6a8cd9d704a97f475b560e",
-          "tree_sha": "3575ddede06b72512ca40af56712ab7ccfe3e76e"
+          "commit_sha": "047f58c50e507abb826354ffe338da83a0f891af",
+          "tree_sha": "aafa762d06939332ecad7d9c55aca227dbe37b6b"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web 161 通过 1238 项，岗位拒绝后撤下旧入账。补验双安装原生认证下载与结果回执；需完整独立安装、非特权离线执行和受信计量再跑同单组队、交付、双方查账和另单退款。"
+        "next_action": "API 265 原生会话安装下载及结果重放、两人匹配各 4 文、单人验收，358 项通过；Web 161 岗位拒绝清空入账。须在获准的独立完整环境验本人安装及非特权执行、受信计量，再跑同单双人准入、履约、本人分账和另单退款；28 项与同版 FULL 仍缺。"
       },
       "T22-GREY": {
         "owner": null,

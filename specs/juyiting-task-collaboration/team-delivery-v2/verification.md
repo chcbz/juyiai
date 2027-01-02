@@ -10,6 +10,15 @@
 - **构建**：主仓 `72cab53f`，指定 worker `cyf-team22-1231-161-web` `57b9d00c8f6360e9ba6a8cd9d704a97f475b560e` / tree `3575ddede06b72512ca40af56712ab7ccfe3e76e`。1238 项逐名核对通过，零跳过；原有 167 条 Vue 图标警告不变。worker 至回传构建证据 72.9 秒，636 个资源与 160 相同；入口仍要求显式开发开关，未发布。报告、清单、整包 SHA-256：`9e3d1aae578763a845bb353ab22ef16d3019517e635ab578961fa16274008a6b`、`6b90e5a849092cfc1961153c0a16d8ca7f7105c7389cbd30ea42c38f36dde634`、`03add2717b20f8268ab8dbe6a0ba4f18b51f33e39d587392716de36a7adb92a5`。
 - **空间**：核对退出、来源、摘要、挂载、锁和占用，退役 140 灰度的 10 份 JDK/MySQL 和 109、125、131 旧测试单元的 4 份 Node 重复副本，净释放 938,795,008 字节，保留原件、JAR、数据库和失败证据。`gc244verified`、`aux244verified` SHA-256 `0afc95f194c35c0a4dfffcf5eabf74c1407c5a04e29941da714431818489f1b4`、`fef42d0b8bd94c0d2f89480106e8ffe06dd371208c1102d84f60c665bf900ad5`。控制机无损归档已退出原型的 30 份 GPU 临时缓存，回读核对后净释放 1,781,760 字节。
 
+<a id="join-api265"></a>
+## T22-JOIN · 两位提供者各自以原生会话下载技能包并查验安装结果回执
+
+- **缺口与改动**：[264](verification.md#join-api264) 的 `ManagedOrderSkill` 直接调用下载和安装结果服务，未核对命令给出的实际下载路径、原生授权、响应头和结果外层信封。现改为独立 MockMvc 挂接 `SkillPackageController`、`SkillManagementResultController` 及联验安全链。两位分别用签发并绑定到各自通道的测试会话，经过 `AgentRuntimeAuthenticationFilter`，不借用本人浏览器身份。只改测试；未修改最小灰度路由。注册及包传递有测试适配，命令 ACK 仍调用服务，不是原包网络传输正例。
+- **隔离与幂等**：两份 PREPARE 包按命令路径各下载一次，核对长度、禁止缓存、类型及归档原字节，交给两个独立 Node 进程。对方代下载共两次、本人激活后再下载共两次，均 403 `SKILL_DOWNLOAD_FORBIDDEN` 且无包。两人分别提交 PREPARED、APPLIED，并换请求号重放同一结果，四份回执与重放逐项相同，关联原消息、状态 ACCEPTED。本人各一笔安装支出 50 文。安装授权不等于报价或模板授权。
+- **同一普通新单**：「读书会通知：本周六下午两点在二楼集合。」无附件，安装前后 0 → 2 人匹配，v0 均各 1 文兜底。本人确认范围后 v1 两人各 4 文，三样本实算；核对三组响应、同一事项、六个独立报价号和 [263](verification.md#join-api263) 单人验收只扣 4 文。没有团队入账。未运行双人交付专验，不关闭第 17 项或同版 FULL。
+- **构建**：主仓 `fea16cad`，指定 worker `cyf-team22-1231-265-api` `047f58c50e507abb826354ffe338da83a0f891af` / tree `aafa762d06939332ecad7d9c55aca227dbe37b6b`。29 份 XML 与上一批逐名核对 358 项全过，零跳过。分层、锁、fresh JAR、五个管理进程隔离退出及 ES 停止已核。含准备和证据回传 412.2 秒，超过 300 秒热目标；联验类 189.517 秒，短单 40.129 秒。JAR、包、构建证据、联验 XML、`audit265.log` SHA-256：`ae6569b1e486b30f810fa6938344baeffddb290e3a3309c3ecd0983ae6672a20`、`805fc02b39845697eb4bdf3c5b5eae94cabe40c359421c5f14e8558e4f896c33`、`8976031405116ac450af3133ebed1f4f40f9bdacc71015280b19223ce7606edf`、`f13f32daf8bba3addfecd058f6e872af753cab9a7154443ce3b4d7ae2495e6a9`、`d007e5e1e2610e83124efd1de5068ebb29b12ba60e7628f6a993b95c8b9ab6de`。
+- **空间**：核对 3329、3330 退出、日志、来源、摘要、挂载、锁和占用后退役 22 份重复工具副本，净释放 1,116,336,128 字节。保留 JAR、库及证据。控制机仅无损归档 107、109、112、114、115、116 六批独立浏览器的 1980 份静态资源副本，按原清单逐项回读，净释放 60,456,960 字节。`gc245verified`、`gc246verified`、`privateassets232verify` SHA-256：`5fac47e9d21451ff435026ac196d5101ccec8da6a8329b700a0f514aa59dbdce`、`2551ca9d14c1f016e785bb6b3ba67e156514b5926fb6a22d4d9ed8862e756abc`、`8b9102730a22df9bcb8905ffa01d11e276e704722d3066d55b4f8cf0d7f943b9`。
+
 <a id="join-api264"></a>
 ## T22-JOIN · 本人技能列表只读取一次权益集合
 
