@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T10:17:36+08:00",
+    "updated_at": "2027-01-02T10:37:09+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "431805418288f3bc281138946ddbaaf896dd91a9",
-          "tree_sha": "c2eb09b64292592e57cd425a294023adfaecbac9"
+          "commit_sha": "30e20d7e63f18dc3d70810f5ae1d70fe3d6517cd",
+          "tree_sha": "058ef31f28c052fd8801e51595267825a8248bcd"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 Web 133：双布局使用同一未就绪信封，错请求号只查原、不自动重提"
+        "next_action": "固定 API 190：团队供给读取后复核注册、议事及模板，手选不换人，推荐只给就绪组合试价"
       },
       "T22-GREY": {
         "owner": null,
