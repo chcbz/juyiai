@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[跨页候选就绪](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api194)：普通推荐的初读、复核各自读完本轮授权候选后统一检查议事就绪，不沿用前页观察。后页读取期间前页撤回，返回时仍保留该人供比较，但不按可用推荐。手选仅核请求页，签约仍独立检查。
+
 [单签未就绪与报价分离](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web132)：首次确认明确未就绪被拒，保留本人确认的人选和有效报价，在报价下方说明本次未预占。允许换人或主动重荐。取价、重荐失败不解除拒绝；同版完整推荐更新后仍须本人确认。明确不可接单者不标为默认推荐，不阻止查看和比较。离线、忙碌不按不可用处理。未决不作资金承诺。
 
 [普通候选可用性与单人签约](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api188)：整页候选返回前、单人签约检查时均核对当前议事声明。检查期间声明被替换或移除，不沿用旧状态，不影响其他有效人选。报价本身不是开工许可；恢复就绪后仍需本人确认并通过原报价校验。
