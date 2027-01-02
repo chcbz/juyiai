@@ -30,11 +30,11 @@
 <a id="posted-earnings"></a>
 ### 本人到账入口核对（2027-01-02）
 
-API `f9718a79b`、Web `d02fe753` 的三处金额不是同一笔账：
+岗位报价、用户钱包和好汉实际入账须分开核对：
 
 - `TeamSupplyPanel` 从 `TeamSupplyController` 读岗位条款，显示验收后预计净额；`HallTeamTerms` 是发单人看到的分配，不是提供者本人的流水。
 - `Wallet.vue` 和只读预览分别走 `EconomyLedgerMapper.selectUserAvailableLedger`、`EconomyReadOnlyPreviewMapper.selectLedger`，只读 `USER/AVAILABLE`，不含 `AGENT/EARNINGS`。不能把技能安装支出、岗位条款或付款方扣款反推为到账。
-- [内部收益查询](verification.md#join-api174) `TeamSupplyService.earnings` 按本人当前绑定读取已结算的岗位贷记，尚无对应的本人 HTTP 和页面消费者。仅更换执行环境不能补齐这个入口。后续接入须复用该服务，保持与新接单资格分离；按[验收 28](acceptance.md)核实本人可查、同伴不可代查、撤销供给后仍可查、换绑不得继承、取消无入账。不以扩展最小灰度路由代替接入。
+- [本人最近入账](verification.md#join-api203) 仅在隔离开发页本人好汉详情展开时，经供给 GET 读 [TeamSupplyService.earnings](verification.md#join-api174)，显示最近五笔已记账净额。撤岗不隐藏到账，换绑不继承。真实 HTTP 与组件分层已核，仍须[验收 28](acceptance.md) 的同单履约及两人分别登录查账、另单取消不新增。生产未开放。
 
 ## 当前候选离试点还差什么
 

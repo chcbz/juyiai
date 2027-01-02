@@ -31,6 +31,8 @@
 **本人确认接单条件（仅隔离版）**。团队岗位不是外单开关。平台测试目录 `cyf.team.supply.approvals` 指定当前所有者、绑定、模板、岗位、有效期、价格与费率版本、招募资格和能力期限等；提供者只能同意或撤销，不能指定收款人、改价或自授能力。显示权限与 HTTP 权限分开；只有开发环境显式 `VITE_TEAM_SUPPLY_ENABLED=true` 才显示，服务端要求非生产 grey、双隔离、精确分区、任务和 Agent 名单以及 `cyf.team.supply.enabled=true`。提供者用本人 JWT，不带 `Team-Protocol`、无 query，仍用既有 JSON 信封。
 
 - `GET /agent/{agentId}/team-supply` → `{agentId,items[]}`，`GET …/{approvalId}` 查当前条款。单项含 `agentId,approvalId,approvalDigest,template,slot,feeRevision,grossWen,feeBps,feeWen,netWen,validUntilMs,capabilityUntilMs,canRecruit,qualityScore,queueDepth,revision,accepted,withdrawOnly`，不返回提供者账号或绑定。旧同意与新条款可能同 ID，以摘要区分；已下架的旧同意可仅撤销。列表以本人当前有效绑定为准；同一人重新邀请同号 Agent 后，旧绑定的审批不展示、不继承。目录回退到旧绑定时，当前绑定的有效同意仍可按原摘要撤销，没有则返回空列表。金额、时间和版本是十进制字符串，费率为整数基点。
+- 本人查账复用同一列表 GET，仅请求一次 `Team-Supply-View: recent-earnings` 选择只读摘要，不作身份或授权依据。省略时仍为原列表；未知、重复或在条款、查原、写操作上传此头均 400。列表和摘要均无 `Idempotency-Key`。沿用供给名单、本人认证和当前绑定，非本人或解绑 404，响应 `private, no-store`。不查当前岗位条款，不要求仍接新单。
+- 摘要 `data={agentId,recentEarnings:[{postedAt,status,net:{amountMinor,currency}}]}`，当前好汉最多 5 笔，按入账毫秒及分录顺序倒序；`postedAt` 为安全整数毫秒，`status=POSTED`，`currency=WEN`，正整数十进制串 `amountMinor` 一单位一文。只读摘要，不返回分页游标、账户、付款人、同伴或任务。空数组才表示暂无记录；旧服务返回岗位列表、拒绝或格式异常都不得展示为空或已到账。见[跨端核验](verification.md#join-api203)。
 - `PUT …/{approvalId}` 的 data 严格 `{approvalDigest,expectedRevision,accepted}`，`GET …/{approvalId}/request` 查原；同一 `Idempotency-Key`（16–100 个英数字、下划线或连字符）。回执 `{agentId,approvalId,approvalDigest,revision,accepted}` 只记录当次决定，不能当当前状态。刷新须另读列表。丢响应先查原；404 不等于未提交，条款、绑定与版本一致时才允许用户用原键原载荷续办。
 - 在同一事务锁身份、核绑定、执行声明与资格，登记能力、追加不可变报价及回执。版本按同一分区、Agent、模板、岗位延续，不继承旧所有者的同意。撤销不要求仍能收款，阻断所有旧报价的新签；重开不复活旧预览。撤销不撤已有订单，普通调价不改已冻结报价。替换时按在途分配版本和摘要，只对变化岗重报，未变化岗原报价、金额与收款账户保持一致；变价只能另签，不挪用原预占。
 

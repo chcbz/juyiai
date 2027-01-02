@@ -6,7 +6,7 @@ composition: task_eligible_agents_regardless_of_provider_owner
 owners: {api: T22-JOIN, web: T22-WEB, runtime: T22-BRIDGE}
 contract:
   api_or_event_changes: team-2-plan-1-isolated
-  compatibility: team negotiated-only; single quote UNAVAILABLE adds CANDIDATE_UNAVAILABLE and private executor digest (upgrade batch and snapshot readers first; historical quotes cannot authorize new work)
+  compatibility: team negotiated-only; single quote UNAVAILABLE adds CANDIDATE_UNAVAILABLE and private executor digest (upgrade batch and snapshot readers first; historical quotes cannot authorize new work); owner supply GET retains items by default, recent-earnings is opt-in and older offer lists are not credits
 source_observations:
   root: {commit: 7dcc9b13722bd5fefb403c89c6c235e554812e87, tree: 1421248929b197fe8fa7ec8f1e63992d456b6399}
   api: {commit: 3757b93b451647ea02f8bcd68f3f96617563be0c, tree: d0ac6d312edd9ef7a242d84fa028cab7173c4336}
@@ -14,8 +14,8 @@ source_observations:
   runtime: {commit: a73d047a028c4f8da561d33257d347b3c5a99a47, tree: fde8da939d0a138fe6efa90597a73343613eba8b}
 pinned_revisions:
   root_base_commit: b6dd7a2f93ad3c4520c5e5323b2f9dfc5dfa5ad6
-  api_commit: 215820883bf571c94cb2ace936f69335ff97e58b
-  web_commit: 81d2c1af0af1bd469e5c61ac413cbe6ae367c9a8
+  api_commit: f14577d53634b7e1172cc1388bb999238b7a2e69
+  web_commit: f22782e0883a6507ff5670be2981659bb47392fc
   runtime_commit: e77202886986ebc1a2de2adf449b283a3fda6102
 verification: {api: targeted, web: targeted, runtime: targeted, integration: isolated_partial}
 acceptance: {status: not_released, evidence: verification.md, all_scenarios_passed: false}

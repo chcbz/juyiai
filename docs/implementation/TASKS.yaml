@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T20:42:02+08:00",
+    "updated_at": "2027-01-02T21:04:07+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "dc0a286656f516f841751b87f2675bec10682523",
-          "tree_sha": "0b4f0956b1255fc96d77b3b61a3e085f5e892da3"
+          "commit_sha": "b5f5991c46c907358d6a9653bae1f3c6a7e81a70",
+          "tree_sha": "e074915759c933551b67019d8559e37b339814e2"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "API 202 同一短单双人实算、选一人正式交付验收；Web 153 与原包 3348 合并提示、保留主动重荐和取价。待合规本人安装和非特权交付环境，补本人收益入口及双人履约、分账、另单退款，保留 28 项和同版 FULL。"
+        "next_action": "API 203、Web 154 本人最近入账与跨端报文已核，先核独立完整安装、非特权沙箱及受控交付前提，再做同单组队和另单退款、双方浏览器查账及全量验收。"
       },
       "T22-GREY": {
         "owner": null,

@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-02（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `215820883`、Web `81d2c1af`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `f14577d53`、Web `f22782e0`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -37,9 +37,11 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
-**API 202、Web 153**：同一句短单已从[两人分别报价走到选定一人交付验收](verification.md#join-api202)，不是团队分账。[同一次改版只提示一次](verification.md#join-web153)，重荐仍不取价。[3348](verification.md#join-conflict3348) 同版原包三宽核对通过，仍为兜底报价。原包安装、非特权隔离和受控交付三个前提不变；不要重复同环境的双人握手。环境就绪按 182、184、198 复验推荐组队、正式件验收、本人查账与另单退款。本人收益还缺[本人查询入口](commercial-readiness.md#posted-earnings)。
+**API 203、Web 154**：[两位提供者本人查账](verification.md#join-api203) 已覆盖真实回环 HTTP 和共享报文的组件测试。先按第 2 节解决本人安装、非特权隔离与受控执行入口，再验同一普通单推荐组队、签约、交付和验收。两位在显式启用供给的独立开发页分别展开「最近入账」，核对各自一份净额、互查拒绝及另单取消不新增；不可打开生产开关或把存储结算当作履约。继续核对 28 项与同版 FULL。
 
-**Web 152 原包复验**：[3344、3345](verification.md#join-conflict3345) 已核同一新单在另一会话移除资料后报价冲突、首次核对失败及主动恢复。分阶段统计建单查回、重进详情、打开分工的候选请求。勿将重荐当取价，也勿把兜底价当实算。先核第 2 节的本人安装、非特权沙箱及独立交付入口，再按 [182](verification.md#join-api182)、[184](verification.md#join-api184)、[198](verification.md#join-api198) 验同单交付、双方到账和另单退款。本人收益的入口缺口见[商业化清单](commercial-readiness.md#posted-earnings)。
+**API 202、Web 153**：同一句短单已从[两人分别报价走到选定一人交付验收](verification.md#join-api202)，不是团队分账。[同一次改版只提示一次](verification.md#join-web153)，重荐仍不取价。[3348](verification.md#join-conflict3348) 同版原包三宽核对通过，仍为兜底报价。原包安装、非特权隔离和受控交付三个前提不变；不要重复同环境的双人握手。环境就绪按 182、184、198 复验推荐组队、正式件验收、本人查账与另单退款。入口进展见[本人到账](commercial-readiness.md#posted-earnings)。
+
+**Web 152 原包复验**：[3344、3345](verification.md#join-conflict3345) 已核同一新单在另一会话移除资料后报价冲突、首次核对失败及主动恢复。分阶段统计建单查回、重进详情、打开分工的候选请求。勿将重荐当取价，也勿把兜底价当实算。先核第 2 节的本人安装、非特权沙箱及独立交付入口，再按 [182](verification.md#join-api182)、[184](verification.md#join-api184)、[198](verification.md#join-api198) 验同单交付、双方到账和另单退款。本人收益的验证边界见[商业化清单](commercial-readiness.md#posted-earnings)。
 
 **API 201 接续**：[双用户安装前后复查同一句短单](verification.md#join-api201)。新单联验共用岗位表初始化，不能只在有安装节点时建表。原包复验要在同一单分开记录两人匹配与实算：供给就绪后先重荐，再由发单人选定并确认范围，核版本、报价号与取价方法。两份单人报价不能合计为团队报价。
 
