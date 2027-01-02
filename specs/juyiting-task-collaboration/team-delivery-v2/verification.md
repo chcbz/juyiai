@@ -2,6 +2,16 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-api266"></a>
+## T22-JOIN · 同一普通短单验收前后按发单人成果目录读取固定版
+
+- **缺口和处理**：[265](verification.md#join-api265) 直接用内容服务读正文，不能证明大厅可按验收项定位下载。现用 `JuyiHall.vue` / `useOutputs.js` 所用 `GET /agent/tasks/{id}/deliverables?limit=100` 及 `…/{artifactId}/versions/{version}/content`，在原 MockMvc 安全链挂接 `AgentTaskDeliverableController`。只改联验测试，未改业务、放行路由或代用户确认。最小灰度的普通事项读写与团队结果白名单都不代替此入口；未在原包浏览器确认预览。
+- **文件与隔离**：验收前及验收重放后各读一次目录，按原批次 ID 引用的两件成果逐项核对文件 ID、版号、SHA-256、类型、长度、禁止缓存和原字节。正文与原答复一致，清单只指向该单的一份结果，长度和摘要匹配。四次错版访问、两位提供者合计十二次用本人身份访问发单人目录或下载，均为 404 `DELIVERABLE_NOT_FOUND`。不是对团队过程稿或多人收付的证明。
+- **同单价格与资金**：无附件短句，两个外部账号各自安装后匹配由 0 到 2，v0 仍各 1 文兜底；发单人明确确认范围后 v1 各 4 文，三样本实算。只签一人，待验可用 1996 文、预占 4 文，验收重放和查原后可用 1996 文、预占 0；仅一次扣 4 文，团队入账 0。两人各 50 文技能支出分开核对。
+- **专验界限**：双安装专验没有在本批运行。`indexedOrdinaryDualInstallBeforeTeamPreview` 不设置 `receiptRequired`，按[隔离计量约定](contract.md)用零成本模拟。`acceptedResultsKeepPendingCostsUntilTrustedReceipts` 是另一个合成回单用例，不能证明已有真实计量方。团队测试钱包分账与真实计量须分别报告。28 项和同版 FULL 未关闭。
+- **构建**：主仓 `c4ae9275`，指定 worker `cyf-team22-1231-266-api` `72ca79b55981795a9180641b56cc25ed15b94812` / tree `57d64bb3ca58c7e5e239c895da29b1435928f78a`。29 份 XML，逐名核对 358 项全过，零跳过。分层、锁、fresh JAR、五次管理进程隔离退出和独占 ES 停止已核。含准备与证据回传 405.1 秒，超过 300 秒热目标；联验类 184.451 秒，短单 40.086 秒。JAR、包、构建证据、联验 XML、`audit266.log` SHA-256：`237da4e419b99cdde5fc668ed9d39adf3acda6f99e9c0e13a4f8688b76dfdf07`、`15963d2fbd60392d011d46f01747b25e933fd0ff692208e45b435b899ce4f20b`、`b7ed1edacf04c6b4af3d81ffd6c877fe5d7938d2638b9991767526863b0f0be8`、`b46bb70dbea460a613ee2ab6da1053e258ed942e33d087e4cb0ff66291292840`、`c753374527e10224266f37cf4a475feb210120a4572bc546756951c9f06d948d`。
+- **空间**：核对 3331、3332 退出、来源、摘要、占用、挂载和锁后仅退役 22 份重复工具副本，净释放 1,116,315,648 字节，保留原件、JAR、数据库和日志。控制机无损归档 118 批浏览器静态副本 330 件，按原清单回读，净释放 6,967,296 字节。`gc247verified`、`gc248verified`、`privateassets233verify` SHA-256：`f82153e3f27441b850e3fede9b09905a3d86b7bf6d11cec92bef8a4a98a4d1ce`、`eb7669fdfdf59add04b0f974500f6c93784c3b3c0ef1693f82b716420e62b9a1`、`39ddf49ab83af07aa3d08a9e4bbd87555ecc7c18887fcedd2599613859b61ce7`。
+
 <a id="join-web161"></a>
 ## T22-JOIN · 本人岗位列表拒绝访问后清空已读入账
 
