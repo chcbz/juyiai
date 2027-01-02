@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-03（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `a05855df8`、Web `ff76c19a`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-03 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `a05855df8`、Web `57b9d00c`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-03 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -37,7 +37,9 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
-**API 264 · 本人安装与团队准入分开核验**：[本人技能列表只读一次权益](verification.md#join-api264)，已复跑 [双用户控制器联验](verification.md#join-api263) 已用两位提供者各自的测试身份读版本、报价、下单、查回安装与扣款。指令包的 `NOT_EXECUTABLE` 不阻止匹配，但不能替代独立执行器就绪。下一步须在获准的独立完整环境从本人入口复验，再核对非特权离线执行和受信计量。不要在最小灰度重试被拒的安装，不以 MockMvc 或两笔单人报价代替组队。
+**Web 161 · 本人查账**：[岗位拒绝后撤下旧入账](verification.md#join-web161)，正常撤岗仍能查账。仅开发开关下的组件回归，不代表生产入口或同单分账。
+
+**API 264 · 本人安装与团队准入分开核验**：[本人技能列表只读一次权益](verification.md#join-api264)，已复跑[双用户控制器联验](verification.md#join-api263)，用两位提供者各自的测试身份读版本、报价、下单、查回安装与扣款。指令包的 `NOT_EXECUTABLE` 不阻止匹配，但不能替代独立执行器就绪。`ManagedOrderSkill` 的包下载和结果提交仍直接调用服务；须用同一安装会话经原生认证链核验下载和结果重放。在获准的独立完整环境从本人入口复验，再核对非特权离线执行和受信计量。不要在最小灰度重试被拒的安装，不以 MockMvc 或两笔单人报价代替组队。
 
 **双人履约专验（3369）**：[入口及计划核验](verification.md#join-paired3369)、[同批验真要求](verification.md#join-paired3360)。先满足上面的独立本人安装与非特权沙箱条件。另起全新批次，按`ops/orchestration/README.md` 的「SSH 构建服务器」专验说明在原 `local_build.py` 前加入 `team_delivery_check.py`，计划与执行用相同参数。必须显式各传一次本批独占常驻 ES 的端口和集群名，缺参在委托构建前停止。管理、发现、交付三份启动器不得指向同一文件。不要照搬 204 批的退出计数：在其原筛选集上追加双安装，另有两次独立管理进程和一次发现，核对全部退出并独立收集交付证据。测试单元与原包浏览器各自验收，不复用 260–262 的工作区、计划或示例参数。
 
