@@ -560,6 +560,8 @@ issue复用同一原批次writer：有scope的均价及Missing/发布统计兜�
 
 `IndependentTaskQuotes`对真实`Fresh.confirmedScope`采用新`ScopedGroupQuoteInputs.read`：一次读取权威规格/固定资料元数据并分类，批量获取独立能力事实，再对相关候选读取和解析登记成本报告，选择完整范围profile、去重路线及policy-independent输入，批读已批准策略。单项能力不依赖成本报告；组合必须有完整实际测量，禁止单项并集。缺路线/元数据/桶/策略为成本不足，授权引用丢失、损坏或跨会话报告不兜底。所选策略minSupport传给`CandidateGroupOffers.ScopedGroup`，样本不足签1文而非直接用均价。
 
+[普通范围报价的安装核验](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api199)：`RegisteredPricingProfiles.readScoped` 在准备和签发各自的观察内，以该次完整安装能力核对成本报告所有配置槽位，不为报告重复查询技能授权；先校验同一运行身份和报告原件，再使用通过核验的配置。不能只校验本单要求的槽位，也不能把准备阶段的安装结果用于签发、执行或其他请求。
+
 原finish中先复核任务/范围/资料/授权，再调用`ScopedGroupQuoteInputs.recheck`：锁读相关能力和原生身份、仅采用的报告、ACTIVE规格、采用的路线和策略批准摘要；随后锁采用基准并签价。同次准备没有采用的成本报告/策略后来出现，不改变已准备的1文；相关能力丢失或采用事实变化则409。`FOR SHARE NOWAIT`锁忙映射原Changed/QUOTE_STALE，不无限重试。scope分支不比较无关experimentSha；无scope旧路径暂留，仅为未完成接入期间保留原行为，不是最终兼容方案。
 
 资料目前提供真实fileId@version、MIME、内容摘要及版本，可用于INPUT_COUNT；专业parserVersion/metadataSchemaVersion和值尚无真实生产者，不虚构INPUT_SUM。仍需真实范围上游及SQL/HTTP→预占→派发整链。确认产生的source=SCOPED在当前需求HTTP及Web点将白名单遗漏已定位，API修复候选b99a663211已通过288项（含13项需求服务/HTTP测试），Web候选89810f4已完成worker构建和334通过/2既有pending的定向测试（完整回传及制品摘要已核）；不能用应用端口测试宣称真实普通流程已可用。
