@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-02（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `c376e73aa`、Web `75d767a8`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `29d9d8a45`、Web `75d767a8`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -45,6 +45,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **Web 128 接续**：见[在办反馈](verification.md#join-web128)。已按 API 186 的操作语义区分暂未就绪、执行额度与新授权金额。用同版原包核实际退改、重办和换人确认，包括未决查询、刷新与当前成果。离线原型和挂载测试不替代同一新单双人履约。
 
 **Web 132 接续**：见[首次单签未就绪](verification.md#join-web132)。原包同单取得有效报价后让其中一名执行者退出议事就绪，复核明确拒绝、手选保留、重荐失败和另一人可选，恢复后仍须本人确认。另测超时只查原，不以组件模拟代替。团队仍按 182、184、187 验证准入和同单交付分账。
+
+**API 192 接续**：见[验收收款人与答复版本](verification.md#join-api192)。同一双外部普通单上，首次显示待答后跨调度周期用原版本答复，正式提交后核实关闭新接单不妨碍验收。另单核原收款人换绑拒付、保留查原与取消。分层验证不能代替这两条正反链路。
 
 **API 191 接续**：见[合稿裁决](verification.md#join-api191)。独立环境具备履约条件后，复验第二张卡采纳后、出题后两处成员撤权或换绑，在同单核对未授权时零新增消息、原稿保留、取消可达。核实暂停中已有问题可答，恢复后仅一次合稿。不可把端口测试当成双人实签验收。
 
