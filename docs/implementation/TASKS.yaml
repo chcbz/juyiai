@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T08:12:32+08:00",
+    "updated_at": "2027-01-02T08:29:43+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "a94702154c002c0106dd4218a2e780f7253c31e0",
-          "tree_sha": "329d4839e71f3a1690c52a4097abcf85ea78942a"
+          "commit_sha": "499d4c262238d0a58397772f869d26d3a1ecf8e2",
+          "tree_sha": "708961ad7b39ccc4cf148a469d90136fff5df5ad"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 API 184：双安装联验分开只读发现和受控交付，仍需具备完整安装和非特权沙箱条件的同单验证"
+        "next_action": "固定 API 185：原团队退改和恢复复核签约成员，拒绝改写待验成果，保留查原及取消"
       },
       "T22-GREY": {
         "owner": null,
