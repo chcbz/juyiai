@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-03T00:16:54+08:00",
+    "updated_at": "2027-01-03T00:34:53+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "ff76c19a65a7aade5d512001309e4c840407865b",
-          "tree_sha": "e31502a9d45c3ac42ac6341663d11aa0d95a98e5"
+          "commit_sha": "820973d73b8da17d8b85149833883ae33c3e61e5",
+          "tree_sha": "34e547c1d9b29ef42ce0f34abd0f2b148c5e0bd5"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web 160 原包 3375 已验未签分工先换版撤价与主动恢复。最小灰度本人安装前置仍 403，仅兜底价。需完整独立本人安装、非特权离线执行及受信计量，另起专验核同单双人准入、交付验收、本人测试分账及另单退款；28 项与同版 FULL 待验。"
+        "next_action": "API 263 已验两位提供者控制器安装、拒绝互访、短单双荐与各 4 文，单人验收。非原包；指令包非执行器。仍需获准的独立完整安装、非特权离线执行和受信计量，再验同单双人准入、履约、验收、本人测试分账与另单退款；28 项和同版 FULL 未过。"
       },
       "T22-GREY": {
         "owner": null,
