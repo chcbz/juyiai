@@ -1,6 +1,8 @@
 # 聚义厅智能推荐承办 R1
 
-[无匹配时首屏手选](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web141)：大厅普通单无匹配、有其他人选时收起明确暂不能接单者。「查看全部」仍按原顺序逐人展示，不改变报价范围、推荐或选择。已选者暂不可用或全员暂不可用时不折叠。原包已核前 50 位暂不可用、后两位在线的一次完整询价；不代表自然匹配。分工刷新已确认停接者，在[下一次新询价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web140)中排除，同键重试不改原名单。
+[推荐等待和失败时手选翻页](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web142)：普通单推荐中主动展开、失败或过期时也收起明确暂不能接单者。还有后页时可收起当前全部不可用卡片，显示已加载的暂不可用人数和「加载更多候选」，不误作全集或空名单；展开不重排、不触发取价。最后一页读完且全员不可用，或已选者暂不可用，仍保留整份名单。
+
+[无匹配时首屏手选](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web141)：大厅普通单无匹配、有其他人选时收起明确暂不能接单者。「查看全部」仍按原顺序逐人展示，不改变报价范围、推荐或选择。已选者暂不可用或完整名单全员暂不可用时不折叠。原包已核前 50 位暂不可用、后两位在线的一次完整询价；不代表自然匹配。分工刷新已确认停接者，在[下一次新询价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web140)中排除，同键重试不改原名单。
 
 [推荐中分页询价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web134)：普通单推荐中，手选名单仍有下一页且用户未展开、未指定人选时，暂缓为部分名单自动询价。完整一页、主动展开或指定人选不等待；推荐失败或过期仍可独立询价。同一身份、事项版本和名单复用原批；名单变化按新批核对，不拼接旧价或代替确认。
 
