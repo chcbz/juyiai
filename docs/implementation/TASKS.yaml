@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T18:34:57+08:00",
+    "updated_at": "2027-01-02T18:42:43+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "6b6201e33dedaec990fa4ffc02aae1d610f68dfb",
-          "tree_sha": "6c6267fefb13b979f4428baca96bc277b0b9b051"
+          "commit_sha": "94113476fefe2989b9f8bf7ccc28976ac7094d44",
+          "tree_sha": "35d0c9e7b1fbf9b28a810760d93e7826c26b9f71"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "固定 Web 150：名单待核实期间收起空选择、保留有效恢复入口，未签约，仍待独立完整安装与非特权交付环境"
+        "next_action": "补核两张需求表确认范围字段的只读预检；仅隔离临时空库对照，不改安装权限和业务数据"
       },
       "T22-GREY": {
         "owner": null,

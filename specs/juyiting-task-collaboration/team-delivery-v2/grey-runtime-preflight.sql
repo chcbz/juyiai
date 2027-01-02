@@ -1,7 +1,7 @@
 -- MySQL 8, read only. Run as the grey application user, in addition to the two
 -- business preflights. The isolated Starter also consumes these tables/columns.
 -- Empty output does not establish privileges, queue ownership or job readiness.
-WITH dependencies AS (
+WITH runtime_fields AS (
     SELECT 'oauth_client' AS relation_name, 'client_settings' AS field_name
     UNION ALL SELECT 'user_info', 'auth_epoch'
     UNION ALL SELECT 'user_business_membership', 'client_id'
@@ -41,6 +41,20 @@ WITH dependencies AS (
     UNION ALL SELECT 'agent_personal_workspace_execution', 'task_grant_version'
     UNION ALL SELECT 'agent_personal_workspace_execution', 'assignment_revision'
     UNION ALL SELECT 'agent_personal_workspace_execution', 'business_scope'
+), requirement_tables AS (
+    SELECT 'agent_task_current_requirement' AS relation_name
+    UNION ALL SELECT 'agent_task_requirement_snapshot'
+), scope_fields AS (
+    -- ConfirmedScopeJson.COLUMNS is selected even for plain-text requests.
+    SELECT 'scope_schema' AS field_name
+    UNION ALL SELECT 'scope_json'
+    UNION ALL SELECT 'scope_sha256'
+    UNION ALL SELECT 'scope_input_sha256'
+    UNION ALL SELECT 'scope_confirmed_at'
+), dependencies AS (
+    SELECT relation_name, field_name, FALSE AS is_scope FROM runtime_fields
+    UNION ALL
+    SELECT relation_name, field_name, TRUE FROM requirement_tables CROSS JOIN scope_fields
 ), checks AS (
     SELECT d.relation_name, d.field_name,
            CASE WHEN DATABASE() IS NULL THEN 'NO_SCHEMA'
@@ -48,6 +62,8 @@ WITH dependencies AS (
                 WHEN t.table_type <> 'BASE TABLE' THEN 'NOT_BASE_TABLE'
                 WHEN t.engine IS NULL OR t.engine <> 'InnoDB' THEN 'NOT_INNODB'
                 WHEN c.column_name IS NULL THEN 'MISSING_COLUMN'
+                -- Unconfirmed requirements store NULL in every scope column.
+                WHEN d.is_scope AND c.is_nullable = 'NO' THEN 'SCOPE_NOT_NULLABLE'
                 -- RegisteredPricingProfiles withdraws reports with NULL. CostProfileReportJson accepts 1 MiB.
                 WHEN d.relation_name = 'agent_runtime' AND d.field_name IN ('pricing_profiles_json', 'pricing_config_sha')
                      AND c.is_nullable = 'NO' THEN 'WITHDRAWAL_NOT_NULLABLE'

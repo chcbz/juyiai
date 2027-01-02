@@ -2,6 +2,13 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-scope3335"></a>
+## T22-JOIN · 普通新单的交付范围列预检
+
+- **现象与根因**：旧三份预检只核实两张需求表存在且引擎可用。API `52abeb257` 的 `AgentTaskCurrentRequirementStore.read` 和 `AgentTaskRequirementSnapshotServiceImpl.read` 都会读取五列，即使没有确认范围。未确认时五列应全为 NULL，改回普通文本时也要清空。
+- **防止漏检**：[运行依赖预检](grey-runtime-preflight.sql) 共用一份列清单，逐表报告缺列或不可置空。3335 在私网非特权 MySQL 8.0.21 独立空库用 64 份 DDL 输入，应用身份无 DDL 权限。仅在此空库构造旧结构并分步应用固定迁移。旧三检始终零行；两表旧、仅快照升级、两表升级时，新检分别报 10、5、0 个 `MISSING_COLUMN`，从上述源码提取的两条查询分别有 2、1、0 条报 MySQL 1054。逐表将 `scope_confirmed_at` 设为非空，各只报对应的 `SCOPE_NOT_NULLABLE`，恢复后零行。全新建表零行；原成本报告容量、可撤回性和预占视图缺失对照仍通过。
+- **边界**：只核列存在与可空性，不证明存量内容、列类型、安装授权、推荐或报价就绪，不是 3333 兜底价的归因。无业务数据写入，实例已退出。预检、`scope3335.log` SHA-256：`72225e69416eca89e17b3a3c82d02d3a8b51d395e3765fc5f1d77f89d0707f53`、`3fa498ec696b9735b83c3e9b02e295c9699a50e4c42d483b41cd76d7bf64f5ce`。
+
 <a id="join-web150"></a>
 ## T22-JOIN · 名单不可核实时，保留可用的重试操作
 
