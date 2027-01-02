@@ -32,6 +32,8 @@
 
 [分工无价与单人价分开](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web125)：只有当前已有可确认的单人报价，且团队预览明确无合格组合时，才允许直接回看。保持原人选与报价，不自动刷新、改派、预占或签约。
 
+[报价冲突换版](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web152)：取价冲突后只核对事项，核对失败允许重读。读回新版撤旧价，不以改选或重新推荐代替主动取价。此规则不改变当前页面明确保存范围后的正常取价。
+
 [交付数量越界](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web151)：用户确认时按所选版本的整数或小数范围核对，含两端。越界不保存、不触发重荐，原位提示并保留输入；修改后须重新勾选。未确认范围时仍可正常编辑正文。
 
 [交付范围单一选项](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web124)：当前只有一项可选时可直接点选或取消，不默认选择。旧版本不可用时须重新选，不能自动替换。选定不等于同意估价或指派。

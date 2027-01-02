@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T19:35:32+08:00",
+    "updated_at": "2027-01-02T19:57:57+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "9d829a24790126ff9718283c78e4e94e2a576262",
-          "tree_sha": "b00f567c11f8ae516454bdf4ac2c4f986e0b95a6"
+          "commit_sha": "a79475d6b06c49d09d7060bceb17150c25188965",
+          "tree_sha": "2647666b9a04f79de0417b4493b46d67b8f904ae"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "API 201：双用户真实归属锁、同一短单自然推荐与分组实算定向 302 项通过。复验原包本人安装和非特权准入后再验同单执行交付分账、另单取消。"
+        "next_action": "Web 152 报价冲突换版只核对不重发，定向 1210 项通过；复验独立本人安装和非特权团队准入后继续同单验收、测试分账和另单取消。"
       },
       "T22-GREY": {
         "owner": null,
