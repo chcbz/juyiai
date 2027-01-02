@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[普通候选与推荐批查](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api196)：原生议事就绪只认可本轮持久认证通过、注册回执仍属于该连接且声明未被撤回或替换的候选。同号重连必须重新声明，不按会话号继承；就绪观察不跨请求缓存，不作为签约凭据。
+
 [跨页候选就绪](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api194)：普通推荐的初读、复核各自读完本轮授权候选后统一检查议事就绪，不沿用前页观察。后页读取期间前页撤回，返回时仍保留该人供比较，但不按可用推荐。手选仅核请求页，签约仍独立检查。
 
 [单签未就绪与报价分离](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web132)：首次确认明确未就绪被拒，保留本人确认的人选和有效报价，在报价下方说明本次未预占。允许换人或主动重荐。取价、重荐失败不解除拒绝；同版完整推荐更新后仍须本人确认。明确不可接单者不标为默认推荐，不阻止查看和比较。离线、忙碌不按不可用处理。未决不作资金承诺。
