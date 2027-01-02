@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-02（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `d91108fe9`、Web `1099fcaa`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `d91108fe9`、Web `8c9f8347`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -39,6 +39,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **101–104 批接续**：`grey` 只用本批独占的 `CYF_LOCAL_STATE_ROOT`，核对解析后的 `economy.skill.marketplace.package-store-root` 为其下 `skill-packages`，不得指向共享目录。包根按既有权限要求单独准备，不在应用启动时创建。不要把旧 `economy.skill.marketplace.enabled` 当开关。`configuredPartitionPublishesAfterNativeHttpAndLiveCatalog` 在隔离适配器内已验证非零分区本人询价、安装、调度、下载、提交、目录确认及断开；未做原包浏览器正例。见[验证记录](verification.md)。
 
 **Web 127 接续**：见[手选后主动重荐](verification.md#join-web127)。未完整匹配、失败、过期时的重荐与普通入口一致，同版同名单保留手选和原价，保存待核期间不能重荐。原包应在手选后核自然索引更新和交付范围保存期间的请求，不以组件夹具代过。
+
+**Web 129 接续**：见[编辑先读到新版](verification.md#join-web129)。普通单另一端已确认交付范围，当前编辑看到新版时不必再改内容即可核对更新推荐和报价。下一步用同版原包复核跨端更新、详情滞后及技能供给变化，仍需两名外部用户准入和同单验收分账。
 
 **Web 128 接续**：见[在办反馈](verification.md#join-web128)。已按 API 186 的操作语义区分暂未就绪、执行额度与新授权金额。用同版原包核实际退改、重办和换人确认，包括未决查询、刷新与当前成果。离线原型和挂载测试不替代同一新单双人履约。
 
