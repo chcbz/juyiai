@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T22:14:14+08:00",
+    "updated_at": "2027-01-02T22:26:07+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "b40c6f9d86beea4eba0819e3f2977c26bcbf8952",
-          "tree_sha": "e8cf7572241397acc02a745661103db7b59da7dd"
+          "commit_sha": "3ce26a71b40567740ffc8528ba3516e63ef55f48",
+          "tree_sha": "957e8205ac065c999c03c36671281ef97781defb"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "API 204 定向 357 项通过，短单两人实算后仅单人履约，另验账本一结一退与本人 HTTP。原包待完整本人安装环境和两位非特权沙箱就绪，再跑同单推荐组队、交付验收、双方查账及另单取消。未发布。"
+        "next_action": "Web 156 必填优先已验；核对可读规格来源，待独立本人安装及非特权执行环境就绪后复验普通新单推荐实算、双人签约交付验收、测试分账与另单取消；保留 28 项及同版 FULL。"
       },
       "T22-GREY": {
         "owner": null,
