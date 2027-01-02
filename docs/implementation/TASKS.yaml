@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-03T00:34:53+08:00",
+    "updated_at": "2027-01-03T00:47:48+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "820973d73b8da17d8b85149833883ae33c3e61e5",
-          "tree_sha": "34e547c1d9b29ef42ce0f34abd0f2b148c5e0bd5"
+          "commit_sha": "a05855df8a98d8f5bd5ab217dac781b7835026cd",
+          "tree_sha": "200ab7d01a6c52b89c47802a2cdeeba9b54bf432"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "API 263 已验两位提供者控制器安装、拒绝互访、短单双荐与各 4 文，单人验收。非原包；指令包非执行器。仍需获准的独立完整安装、非特权离线执行和受信计量，再验同单双人准入、履约、验收、本人测试分账与另单退款；28 项和同版 FULL 未过。"
+        "next_action": "API 264 本人列表只读一次权益，358 项通过，含两位控制器安装与短单双荐各 4 文、单人验收。仍需获准的独立完整安装、非特权离线执行和受信计量，再核同单双人准入、交付、验收、本人测试分账和另单退款；28 项与同版 FULL 未过。"
       },
       "T22-GREY": {
         "owner": null,

@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-api264"></a>
+## T22-JOIN · 本人技能列表只读取一次权益集合
+
+- **现象和原因**：`SkillManagementService.skills` 先读本人 Agent 权益来补齐历史技能，再为每个未找到当前授权的技能重新调用同一 Mapper 并扫描整个集合。即使底层命中会话缓存，仍重复遍历。现在只在本次归属核验后的事务内按技能键分组，逐项检查该技能的安装授权；不跨请求缓存，不改变排序、启用、安装、报价或团队准入规则。
+- **回归**：`ownerListReadsEntitlementsOnceAndKeepsLegacyEvidenceWithinEachSkill` 两种技能三条权益，按原代码有三次集合查询调用，新断言核一次。含无授权旧记录的一种仍是 `INTEGRITY_UNPROVEN`，另一种未发布为 `PUBLICATION_UNAVAILABLE`，均只能查看。次数指 Mapper 调用，不是实测 SQL 数或耗时降幅。复跑[263](verification.md#join-api263) 全部用例：两位本人各安装一次、六次越权拒绝、四次同键重放；短单匹配 0 → 2，确认范围后各 4 文，仅一人验收扣 4 文。未做原包全链路安装或双人签约，不关闭放量项。
+- **构建**：主仓 `1c4ba8ea`，指定 worker `cyf-team22-1231-264-api` `a05855df8a98d8f5bd5ab217dac781b7835026cd` / tree `200ab7d01a6c52b89c47802a2cdeeba9b54bf432`。29 XML、358 项全过，零跳过，已核锁、分层、fresh JAR、五次管理进程隔离退出及 ES 停止。含准备和证据回传 416.0 秒，超过 300 秒热目标，联验类 183.861 秒（短单 40.24 秒）。JAR、包、构建证据、技能回归 XML、`audit264.log` SHA-256：`b0058854420998c47af89bc64b5d018908851119e1eb8c510b6029682300d1b7`、`67b90d16e570a7d089f21f23918b3d40cb72ac8a977184f9d96f85c9de7827bc`、`10eaa6a3804e50cb466f7d67dabbd5bf04be394e67e46b357d1ba5c4f78dd278`、`289508dc6c20df289afa213a54f3f38c5c863d287fc0bc062be13cab7a489955`、`d4b42a684402943dd81af73d0a79afcb91033c696e5d1cb4b5969bf2d7e0dba9`。
+- **空间**：只退役已退出的 3333 独立浏览器联验中 11 份与原件相同的 JDK、MySQL、Node 副本，核对挂载、摘要、锁、租约及占用后净释放 558,166,016 字节。控制机无损归档本任务已退出的 300 件浏览器 GPU 临时缓存，逐项回读，净释放 3,334,144 字节。`gc243verified`、`verifiedarchive263` SHA-256 `139d8c88060de5af0d283f26e5cab29c9e8dce769b2518735028ba5b3914ab8a`、`a8f56f2ea557ba9a61fa71962b007cc91f0978105c8c1f5e8d430b6139191f1b`。
+
 <a id="join-api263"></a>
 ## T22-JOIN · 两位提供者分别经控制器安装，再核同一短单推荐和报价
 
