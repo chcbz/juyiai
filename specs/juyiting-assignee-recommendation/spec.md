@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[无匹配时首屏手选](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web141)：大厅普通单无匹配、有其他人选时收起明确暂不能接单者。「查看全部」仍按原顺序逐人展示，不改变报价范围、推荐或选择。已选者暂不可用或全员暂不可用时不折叠。原包已核前 50 位暂不可用、后两位在线的一次完整询价；不代表自然匹配。分工刷新已确认停接者，在[下一次新询价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web140)中排除，同键重试不改原名单。
+
 [推荐中分页询价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web134)：普通单推荐中，手选名单仍有下一页且用户未展开、未指定人选时，暂缓为部分名单自动询价。完整一页、主动展开或指定人选不等待；推荐失败或过期仍可独立询价。同一身份、事项版本和名单复用原批；名单变化按新批核对，不拼接旧价或代替确认。
 
 [首次议事签约](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api197)：预占前及本次事务结束前，按实际执行者核对同一就绪声明与连接。失效时回滚签约与预占，保留有效报价；重连须重新声明，恢复后由用户主动确认。已成交同键只查原，不要求重新在线或重复扣款。
