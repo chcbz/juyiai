@@ -11,12 +11,17 @@ import team_delivery_check as check
 
 
 class DeliveryCheckTest(unittest.TestCase):
+    properties = ['-PteamDeliveryRegression=true', '-PownedCapabilityEsPort=32451',
+                  '-PownedCapabilityEsCluster=cyf-rb-fixture-' + 'a'*32]
+
     def test_keep_existing_cases_and_scope_to_quote_task(self):
-        args = ['-PteamDeliveryRegression=true', check.TASK, '--tests', 'short', ':other:test', '--tests', 'other']
+        quote = [*self.properties, check.TASK, '--tests', 'short']
+        tail = [':other:test', '--tests', 'other']
+        args = quote + tail
         selected = check.select(args)
-        self.assertEqual(args[:4] + ['--tests', check.SUITE+'.'+check.CASE] + args[4:], selected)
+        self.assertEqual(quote + ['--tests', check.SUITE+'.'+check.CASE] + tail, selected)
         self.assertEqual(selected, check.select(selected))
-        for bad in (args[1:], args[:1], args[:2], args + [check.TASK]):
+        for bad in (args[1:], self.properties, quote[:-2], args + [check.TASK]):
             with self.assertRaises(ValueError):
                 check.select(bad)
 
@@ -25,6 +30,22 @@ class DeliveryCheckTest(unittest.TestCase):
                 patch.object(Path, 'read_text', return_value='0::/system.slice/cyf-other-api.service'):
             with self.assertRaisesRegex(ValueError, 'private API unit'):
                 check.delivery_launcher('cyf-test-api', {})
+
+    def test_management_and_discovery_cannot_share_a_launcher(self):
+        batch = 'cyf-test-api'
+        with tempfile.TemporaryDirectory() as folder, patch.object(check.node, 'BASE', Path(folder).resolve()), \
+                patch.object(check.socket, 'if_nameindex', return_value=[(1, 'lo')]), \
+                patch.object(Path, 'read_text', return_value=f'0::/system.slice/{batch}.service'):
+            base = check.node.BASE / batch / 'delivery'
+            base.mkdir(parents=True)
+            (base / 'launch').touch()
+            management = base / 'management'
+            management.touch()
+            discovery = base / 'discovery'
+            discovery.symlink_to(management)
+            with self.assertRaisesRegex(ValueError, 'separate management'):
+                check.delivery_launcher(batch, dict(CYF_SM_NODE_BIN=management, CYF_GSS_NODE_BIN=discovery,
+                    CYF_GSS_RUNTIME_TEST_SOURCE=str(check.node.SOURCE / batch / 'runtime')))
 
     def test_only_a_fresh_paired_result_counts(self):
         name = check.SUITE
@@ -49,14 +70,35 @@ class DeliveryCheckTest(unittest.TestCase):
                 with self.subTest(sample=sample), self.assertRaises(ValueError):
                     verify(*sample)
 
-    def test_plan_and_private_run_differ_only_in_execution_and_postcheck(self):
+    def builder_args(self, properties):
         batch = 'cyf-test-api'
         builder = Path(check.__file__).with_name('local_build.py')
         output = Path('/home/isp/state/cyf-local-build') / batch / 'api'
         args = [str(builder), '--task-id', 'T22-JOIN', '--batch-id', batch, '--source',
                 str(check.node.SOURCE / batch / 'api'), '--output', str(output), '--offline', '--package',
-                '--regression-arg=-PteamDeliveryRegression=true', '--regression-arg='+check.TASK,
+                *['--regression-arg='+p for p in properties], '--regression-arg='+check.TASK,
                 '--regression-arg=--tests', '--regression-arg=previous']
+        return args, output
+
+    def test_missing_or_ambiguous_inputs_never_start_a_build(self):
+        enabled, port, cluster = self.properties
+        invalid = [[enabled], [enabled, port], [enabled, cluster],
+                   [enabled, port, '-PownedCapabilityEsCluster='],
+                   [enabled, '-PownedCapabilityEsPort=localhost', cluster],
+                   [enabled, port, '-PownedCapabilityEsCluster=shared'],
+                   self.properties + [port], self.properties + [cluster],
+                   self.properties + ['-PteamDeliveryRegression=false']]
+        with patch.object(check, 'delivery_launcher') as launch, patch.object(check.subprocess, 'call') as run:
+            for properties in invalid:
+                args, _ = self.builder_args(properties)
+                for mode in ([], ['--plan-only']):
+                    with self.subTest(properties=properties, mode=mode), self.assertRaisesRegex(ValueError, 'explicit'):
+                        check.main(args + mode)
+            launch.assert_not_called()
+            run.assert_not_called()
+
+    def test_plan_and_private_run_differ_only_in_execution_and_postcheck(self):
+        args, output = self.builder_args(self.properties)
         with patch.object(check, 'delivery_launcher', return_value='/private/launch') as get, \
                 patch.object(check.subprocess, 'call', return_value=0) as run, \
                 patch.object(check, 'verify_build') as verify:
@@ -67,6 +109,8 @@ class DeliveryCheckTest(unittest.TestCase):
             verify.assert_not_called()
             self.assertEqual(0, check.main(args))
             self.assertEqual(plan[:-1], run.call_args.args[0])
+            for prop in self.properties:
+                self.assertEqual(1, plan.count('--regression-arg='+prop))
             self.assertIn('--regression-arg=previous', plan)
             self.assertIn('--regression-arg='+check.SUITE+'.'+check.CASE, plan)
             self.assertEqual('/private/launch', run.call_args.kwargs['env']['CYF_TEAM_DELIVERY_NODE_BIN'])

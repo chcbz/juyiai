@@ -25,7 +25,15 @@ CASE = 'indexedOrdinaryDualInstallBeforeTeamPreview'
 def select(regressions):
     """Extend the existing Gradle Test task, not the last task in the build."""
     args = list(regressions)
-    if '-PteamDeliveryRegression=true' not in args or args.count(TASK) != 1:
+    # Without the explicit index inputs JUnit can skip the selected case. The
+    # Java fixture still owns checks against the actual ES instance and index.
+    for key, pattern in (('-PteamDeliveryRegression', 'true'),
+                         ('-PownedCapabilityEsPort', '[0-9]+'),
+                         ('-PownedCapabilityEsCluster', 'cyf-rb-fixture-[a-f0-9]{32}')):
+        values = [a.partition('=')[2] for a in args if a.partition('=')[0] == key]
+        if len(values) != 1 or not re.fullmatch(pattern, values[0]):
+            raise ValueError(f'expected one explicit {key} for dual installation')
+    if args.count(TASK) != 1:
         raise ValueError('expected one team-enabled quote regression task')
     i = args.index(TASK) + 1
     if args[i:i+1] != ['--tests']:
@@ -49,10 +57,13 @@ def delivery_launcher(batch, env):
     launch = base / 'launch'
     if env['CYF_GSS_RUNTIME_TEST_SOURCE'] != str(runtime) or launch.resolve() != launch:
         raise ValueError('wrong delivery batch')
+    management = Path(env['CYF_SM_NODE_BIN'])
+    discovery = Path(env['CYF_GSS_NODE_BIN'])
+    if launch.samefile(management) or launch.samefile(discovery) or management.samefile(discovery):
+        raise ValueError('expected separate management, discovery and delivery launchers')
     info = launch.stat()
     if (info.st_uid != 0 or info.st_mode != (stat.S_IFREG | 0o700) or
-            launch.read_bytes() != Path(node.__file__).read_bytes() or
-            any(launch.samefile(env[key]) for key in ('CYF_SM_NODE_BIN', 'CYF_GSS_NODE_BIN'))):
+            launch.read_bytes() != Path(node.__file__).read_bytes()):
         raise ValueError('expected a dedicated delivery launcher')
     if any(os.path.lexists(base / name) for name in ('work', 'pair')):
         raise ValueError('delivery requires a fresh batch')
