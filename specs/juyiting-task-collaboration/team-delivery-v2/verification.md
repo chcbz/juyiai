@@ -2,6 +2,17 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-web150"></a>
+## T22-JOIN · 名单不可核实时，保留可用的重试操作
+
+- **现象与根因**：3332 从分工返回，撤价、清空候选后仍显示「收起候选列表」「请选择承办人」。旧逻辑用“不显示招募”推断有候选，混淆了未读完、失效与确认无人。改用同一份可选行及后页游标判断名单入口；有可选行才显示手选提示与确认区。保留加载、错误恢复和确实无人时的招募，不加字段、请求或授权。用双布局首屏等待、后页临时失败、拒绝及恢复防止回退。
+- **原型先行**：`web/prototypes/juyiting/index.html?scenario=assignee-recommendation&reset=1&shortRequest=1&partialPicker=1&recommendationState=ERROR&pageFailure=reset#detail`，`network` 对照。`proto149a` 三宽均验原页重试、撤价、恢复与触点。清单与上批同六处无关差异。日志 SHA-256 `807045e7cb10ee7009a808cb43de4a595fc4535c498cc111649f341a8547a59a`。
+- **测试**：149 批 1202/1204，旧挂载断言要求空名单仍有禁用按钮，旧静态断言绑定原表达式。失败报告 `4b1a5d80f67bf4dbf83258c5def9412f94de3e1b7b8689efc79b7190eba41155`。150 仅更新测试，招募条件和加载期不可确认仍有断言；补齐新增回归范围中未注册的弹窗测试替身。控制器 `6b6201e3`，`cyf-team22-1231-150-web` `ae7440c6e13e62a163d1e24ab34e007681a87a28` / tree `0e9db67713a2d05c289fed65ace1bd4f84e7843c`，含准备与回传约 96.8 秒。1204 项全部通过，含 148 的 1158 个用例名、44 项入口回归和两种布局新例，无跳过或待执行。原 `var-icon` 挂载警告 167 条不变。636 件核验，291 件同 145 字节。报告、清单、包、核验日志 SHA-256：`bc3959d96b5d8b17fa7882afabefa5b1857ae90c9b078d8515d842490f81d964`、`a2ad6c91ff6280b7f21cc5457ec4d2ec452aedc1a1aed768d609e94c13069ec2`、`448fb5fed1cac702652d1ef839d7207eebcb822f4802389a7d3c910336c3ecbe`、`1f3f1426eeac1a61b11a453a15776f41bc60076d30874e634b9c18f6ab8decb6`。
+- **3333 原包复验**：API 199、Runtime 181、Web 150，独立回环新单「帮我核对活动通知」，两份资料，原键找回。101 人，代理在真实成功后注入分工后页 503、403；前者保留，后者从头读，恢复原岗位 ID。返回单人，320、390、1440 宽均无空名单开关、确认、误招募或旧价，仅一个重荐入口。主动重荐后才恢复手选和新价，两次各 101 个不同报价，合计 202 份快照。首卡 538 ms、首次报价 792 ms，不表示提速。`site3333/events.json`、`site3333.log`、`check3333.log` SHA-256：`387d20ddc8e6290b7f23f42ce155ff0c1c8847be5536c24e136bce0c3c9cc80c`、`da712dfbfb6b7365d038609b51530701c1fae186c032d60ff4d5cedd27c66bcd`、`40037d3e1b7d0568922b09ae8ff2425763ff06c052529e9879d5331c5ce8a1df`。
+- **仍未通过**：两人三处技能相关预检各被真实分区门拒绝，均无匹配。`IndependentTaskQuotes.execute` 在无已确认范围和批准实验时走 `RegisteredGroupQuoteInputs.fixed`，`CandidateGroupOffers.prepare` 无组键就不读基准。即使能推荐，也须另核范围、测量配置和已发布足量基准。本批全是 1 文兜底，非技能均价。钱包 2000，零授权、零预占、零交易。无核准的独立非特权交付入口，不重跑已知失败的握手；非团队履约、分账或 FULL。
+- **报价证据复核**：Web 150 固定的 `quick-cold`、`quick-before-scope`、`quick-after-scope` 与 API 157 原始脱敏响应逐字节一致：同一纯文本单先无匹配，安装后命中一人，均为 1 文兜底；本人确认换版后该人 4 文，另一人无价。`pair-first`、`pair-both` 与 API 177 逐字节一致，双资料单从一人 7 文到两人各 7 文，分别核到 3 个样本及不同报价号。`comparew150.log` SHA-256 `d6a1b6d68505a06e4cef98b1d996a98d8b550115d49252f64b5370277dac9dee`。这不是本批原包实算。复查 `indexedOrdinaryDualInstallBeforeTeamPreview` 的 XML 及同批双人报价：177、182 走的是零准入，199 未运行这个用例。单签退款与另单团队取消不可互替；不能以套件通过认定团队通过。
+- **空间**：仅本任务退出的浏览器缓存无损归档、零块释放和干净工作区稀疏读取；worker 退役 14 份六小时以上、按同源摘要核实的独立测试 Node 副本，净回收 1,776,332,800 字节。`aux202verify.log`、`aux203verify.log` SHA-256：`d284ad054e9d1b6374de4b03c3d1d317fd5e1f98b6cb4aeece11fde2f87ba35b`、`93eab850ee8dd949c08ab443d4600ba30f0f6ec667a3012059ab664fa4a84696`。3333 后 worker 可用 53,272,244,224 字节，不足下一批原包回归余量。随后按同样边界核对另 11 个已完成批次，保留程序源、启动器、证据与审计，退役 22 份独立测试 Node 副本，净回收 2,791,378,944 字节。`aux204verify.log`、`aux205verify.log` SHA-256：`a9fc58ab191062583f722970e32a7db4c337d5b5affa5e9be4a0cd5fcd5386c1`、`31f8f15816023f0f5e39cc51aa9a537724e6b18a7943910fd82b4e37f02ce7ee`。worker 可用 56,063,623,168 字节，控制机仍须独立核验传输空间。
+
 <a id="join-web148"></a>
 ## T22-JOIN · 分工名单加载失败后，保留什么、何时重新取价
 

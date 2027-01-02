@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[名单待核实](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web150)：无可选人且无后页时不展示空名单切换。有候选才提示手选、展示确认区；临时失败可重试，未读完或失效不当作确认无人，不自动取价或招募。
+
 [共用名单核对](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web148)：分工候选临时网络故障不影响已核过的单人报价。名单被拒、分页重复或格式无法核实时，撤下同单同版旧名单、推荐与报价，不能由迟到响应恢复。保留手选，允许主动重新推荐；不视为全部停接，不代换、代签。
 
 [首次推荐读取](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web147)：概览或草稿已按当前身份读取正式详情，且直接打开该待承办事项时，本次推荐可用同一份有效详情。不得把摘要、回执或上次打开结果当作本次读取。主动重荐和版本待核仍重读，过期身份不进入。
