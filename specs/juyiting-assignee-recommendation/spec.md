@@ -1,5 +1,7 @@
 # 聚义厅智能推荐承办 R1
 
+[普通候选可用性与单人签约](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-api188)：整页候选返回前、单人签约检查时均核对当前议事声明。检查期间声明被替换或移除，不沿用旧状态，不影响其他有效人选。报价本身不是开工许可；恢复就绪后仍需本人确认并通过原报价校验。
+
 [手选后主动重荐](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web127)：部分依据、过期或失败时也保留一个重荐入口；需求保存待核时不可重荐。手选后主动重荐展开比较，同版同名单不替换选择、不重取报价或默认签约。
 
 [匹配人选暂无报价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web126)：同版推荐有依据的人选均不可报价、仅其他人有价且未手选时，保留「重新取价」，不因有价自动选择未匹配者。重取不重发推荐、不替换手选、不代签。
