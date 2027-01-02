@@ -2,6 +2,15 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-api267"></a>
+## T22-JOIN · 普通短单两位本人先注册，安装命令只认对应连接的签收
+
+- **现象和根因**：[266](verification.md#join-api266) 的安装结果来自 Runtime，但测试手工登记空目录，以内存队列代替服务器派发，直接调用签收服务；即使真实连接在安装前未注册，也可能通过。此为联验证据缺口，不是原包安装 403 的根因。
+- **改动和复验**：两位外部用户各自的 Node 先以空目录注册，核对注册前不可投递、注册后可投递及能力索引。实际调度经 `SkillManagedSessionAdapter` 向对应连接投递 PREPARE、ACTIVATE。四份原生 ACK 通过 `AgentWebSocketHandler`，逐份查库 `PENDING → RECEIVED`，重放仍是 `RECEIVED`。第二人两次命令都先让第一人代签，均 `SKILL_DELIVERY_FENCED`，保持待签，本人随后可签。原连接刷新目录获确认后才发布实测配置，未重建会话。仅改联验，连接、初始身份绑定和发布权限仍有测试适配；不是原包网络实测。
+- **结果与边界**：同一无附件短单匹配由 0 到 2，v0 各 1 文兜底，明确确认范围后 v1 各 4 文（三样本）。各自安装 50 文，发单人只签一人，验收重放只扣一次 4 文，团队入账 0。[成果读写隔离](verification.md#join-api266) 沿用。管理命令签收不代表团队执行准入，未重试[原包安装拒绝](verification.md#join-web160)或[沙箱握手失败](verification.md#join-api182)。仍须完整本人安装环境与非特权离线执行器，另验双人同单、测试分账与真实受信计量；未关闭 28 项或同版 FULL。
+- **构建**：主仓 `d8f7eb52`，指定 worker `cyf-team22-1231-267-api` `44e2830c82f8b75b153568d6f0f59aa535f46d7c` / tree `0637c8b67979985699899940dac940ef06d5219d`。29 份 XML 与前批逐名比对 358 项全过、零跳过，分层、锁、fresh JAR、5 次隔离管理进程及独占 ES 退出已核。含准备与回传 403.1 秒，超过 300 秒热目标，联验类 186.495 秒，短单 41.113 秒。JAR、包、构建证据、联验 XML、`audit267.log` SHA-256：`7666995b088cb7eb375fe1398f984ee6f0b231dd757bd770ac9c9592007d8c52`、`72f604154dd1e802c4bb31b0df3791174d24834bf97a9f6cd2336f9dc31fd681`、`a050e2f1c8afa9016e2d569880b0bbc8a60b2157c16e2cc135c628f2d2562d09`、`1426e927854d3b13f2478b2ffd758c3dd98e8901ca080c962ae29f1d2ef8544b`、`b5916c307cc9dbc84e160424453e6f342dd5c21053d14d8381e877746763b51a`。
+- **空间**：核对 3328、3327 退出、工具来源、摘要、挂载、锁和占用，仅退役重复工具 22 件，净释放 1,116,332,032 字节，保留原件、JAR、库与记录。控制机无损归档 119、120 批浏览器静态副本 660 件和 600 件已退出浏览器 GPU 缓存，回读一致，净释放 41,525,248 字节。`gc249verified`、`gc250verified`、`privateassets234verify`、`privateassets235verify` SHA-256：`757fc00ba97e962c90f7a432aa85482f5fad9fd0e915117e74bace8018cede6c`、`29160cf280864d8754f98eee410cd5f0f17db089fce95a0c3703916599c93105`、`976b6cf5b1d34525ed75fe5b3c50106769749d0d33c6fa8a3fec65ec58271ab7`、`cf6e39d270b3a9cb765815fcb50be47ffc9fa124f978426392274127ffcbf565`。`gpuarchive267`、`267c`、`267d` 的 `.intent` SHA-256：`76db6a18defad0d6f0d3a6f6c8394a8e3c01f35548c216f42cf2c3f622992cdf`、`9f7f92821ea318eb90b14b9c6a79313cbf0fa63bb1571be62cce2665fe540947`、`5a38698bb4263abe54ae35bdff271be670a18b96cd0dac8980d0feaeb0fad235`。
+
 <a id="join-api266"></a>
 ## T22-JOIN · 同一普通短单验收前后按发单人成果目录读取固定版
 
