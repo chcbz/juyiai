@@ -2,6 +2,14 @@
 
 **结论：隔离候选，未发布。** 未在 2026-12-28 08:00 前完成开发和全量灰度验收。下表为专题分支实测，不代表在共享灰度站或生产完成部署。[28 项放量前复验清单](release-gaps.md)逐项区分已覆盖行为和仍缺的验证。原工作区未被专题覆盖；精确版本见 [integration.yaml](integration.yaml)，设计基线不是最新集成提交。日志在本次隔离工作区 `cyf-team22/evidence/`，不同批次覆盖重叠，不合并计算通过数。
 
+<a id="join-api201"></a>
+## T22-JOIN · 同一句无附件需求，分开验证双人推荐与按范围实算
+
+- 只改联验。200 批用同一事务数据源的 `PositionSkillStore` 和正式分类替换岗位服务替身，双人安装用例通过，但另 17 项在建单前均由 [预检](grey-preflight.sql) 报 `agent_position_state` 不可见。建表误放在有安装节点的分支。201 批将同一份 DDL 移到普通新单共用初始化，保留所有预检，逐名复验原 17 项通过。未改生产建库或路由。
+- `indexedShortOrderAcrossTwoOwnerInstalls`：独占回环 MySQL、Redis 与 ES；合成账号、测试钱包、发布授权与连接夹具。另发一句“读书会通知：本周六下午两点在二楼集合。”，无附件。三次读取同一单、同两位外部人选。未安装时无匹配，各 1 文兜底。两人各自经 SM-C1、非特权 Runtime 技能进程安装并自然入索引，分别核到所有者锁记录，无岗位授权；两笔技能购买各 50 文，非事项报价。发布测试基准后，两人均有推荐依据，但未确认范围仍为版本 0，各 1 文兜底。
+- 模拟发单人明确确认范围后版本 1，两人分别按 3 样本 `GROUP_MEAN` 报 4 文，报价号独立。旧版新键 409，原键仍查回原结果。无事项执行授权、预占或扣费。三阶段脱敏响应 SHA-256 依次为 `76bacd034a77c348f1b8e83e2c92a5409a1284651e3f865e9efdf33b308026bf`、`ed4570d5e98e14fa79faad259a2d738eafec7137680a3f8673cb49d65d012044`、`0473ece72d2d65bb8d4ae8ed12ab4f596033e496e90f40214a3ef788f6cf3e2f`。不是原包浏览器验收，不能解释为最小灰度已开放安装或用户无需确认。未运行团队握手、组队交付或测试分账，仍待 [182](verification.md#join-api182)、[184](verification.md#join-api184)、[198](verification.md#join-api198) 及 28 项、同版 FULL。
+- 控制器 `9d829a24`，`cyf-team22-1231-201-api`，API `f9718a79b8e7a0f39da70de6f3c85edb84c7422d` / tree `a5dd7e2c6900774cb87ee52d8cb6595cbf121131`。定向 26 份 XML，302 项通过，零失败、错误或跳过；不是 199 批全部用例。五次隔离技能进程及 ES 退出，锁、分层、fresh JAR 和证据回传已核，共 297.6 秒。联验 XML、JAR、包、构建证据 SHA-256：`bf03b647bc00f0a2f4cee9886ecd0c33583240348a5ae52da60af3d823825dae`、`1391efc09ea5c13067741c9b0649a0b6b1387e259dd12cb395a26cf833e2d762`、`c0fa47e125df0d65751ad746fbb77eadf3e341ea9af612944ffcc741dac50ab2`、`0212078ea75f513ed2fb308170fad7df1098bbf6efbbbfcd379671141fe8b474`。
+
 <a id="join-install3336"></a>
 ## T22-JOIN · 普通技能首次安装的结构预检
 

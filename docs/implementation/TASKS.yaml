@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T19:13:38+08:00",
+    "updated_at": "2027-01-02T19:35:32+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "e7af2873cef8a940b91f54ba7672cf3f077db4ea",
-          "tree_sha": "c10af5e5da438fcc2194f71a81b6a7b06fdfb5f9"
+          "commit_sha": "9d829a24790126ff9718283c78e4e94e2a576262",
+          "tree_sha": "b00f567c11f8ae516454bdf4ac2c4f986e0b95a6"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "3336 普通安装归属锁及 SM-C1 七表缺失和恢复已核，三检恢复零行；仍须完整本人安装环境和非特权交付入口，核同单履约及另单取消。"
+        "next_action": "API 201：双用户真实归属锁、同一短单自然推荐与分组实算定向 302 项通过。复验原包本人安装和非特权准入后再验同单执行交付分账、另单取消。"
       },
       "T22-GREY": {
         "owner": null,
