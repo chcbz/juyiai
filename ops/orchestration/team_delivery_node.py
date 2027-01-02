@@ -56,12 +56,23 @@ os.execve(base+'/node', ['node', base+'/runtime/'+entry],
 '''
 
 
+def check_private_root(work):
+    info = work.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and stat.S_IMODE(info.st_mode) == 0o700)
+
+
 def launch(base, batch, job, binding):
     unit = 'cyf-delivery-' + hashlib.sha256(batch.encode()).hexdigest()[:16]
     work = base / 'work'
-    work.mkdir(mode=0o700, exist_ok=True)
-    info = work.lstat()
-    require(stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and stat.S_IMODE(info.st_mode) == 0o700)
+    pin = base / 'pair'
+    if pin.exists():
+        # A new empty root must not silently replace a provider's private journal.
+        for index in range(len(job['sessions'])):
+            require(stat.S_ISDIR((work / f'runtime{index}').lstat().st_mode))
+    else:
+        require(job['announceOnly'])
+        work.mkdir(mode=0o700)
+    check_private_root(work)
     properties = ['DynamicUser=yes', 'PrivateNetwork=yes', 'JoinsNamespaceOf='+batch+'.service',
                   'BindsTo='+batch+'.service', 'ProtectHome=yes', 'PrivateDevices=yes',
                   'NoNewPrivileges=yes', 'MemoryMax=1200M', 'MemorySwapMax=0',
@@ -70,8 +81,6 @@ def launch(base, batch, job, binding):
                *('--property='+p for p in properties), '/usr/bin/python3', '-I', '-c', CHILD,
                str(base), str(os.stat('/proc/self/ns/net').st_ino), ENTRY]
     job = dict(job, root=str(work))
-    pin = base / 'pair'
-    require(pin.exists() or (job['announceOnly'] and not any(work.iterdir())))
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as child:
         uid = int(child.stdout.readline())
         require(61184 <= uid <= 65519)

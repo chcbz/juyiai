@@ -4,7 +4,6 @@ import io
 import json
 import sys
 import tempfile
-from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -51,11 +50,10 @@ class TeamDeliveryNodeTest(unittest.TestCase):
                 patch.object(node.subprocess, 'Popen') as start, patch.object(node.sys, 'stdout'):
             base = Path(directory)
             work = base / 'work'
-            work.mkdir(mode=0o700)
             child = start.return_value.__enter__.return_value
             child.communicate.return_value = (b'', None)
             child.stdout.readline.return_value = b'62000\n'
-            with patch.object(Path, 'lstat', return_value=SimpleNamespace(st_uid=0, st_mode=0o40700)):
+            with patch.object(node, 'check_private_root'):
                 def poll(announce, binding='first'):
                     return node.launch(base, self.batch, dict(self.job, announceOnly=announce), binding)
                 with self.assertRaises(ValueError):
@@ -65,8 +63,16 @@ class TeamDeliveryNodeTest(unittest.TestCase):
                 self.assertEqual(1, poll(True))
                 self.assertFalse((base / 'pair').exists())
                 chown.assert_called_with(work, 0, 0)
+                with self.assertRaises(FileExistsError):
+                    poll(True)
+                # Only a fresh run may try a new announcement after failure.
+                base = base / 'fresh'
+                base.mkdir()
+                work = base / 'work'
                 child.returncode = 0
                 self.assertEqual(0, poll(True))
+                for index in (0, 1):
+                    (work / f'runtime{index}').mkdir()
                 self.assertEqual(0, poll(False))
                 payload = child.communicate.call_args.args[0]
                 self.assertEqual(b'1', payload[:1])
@@ -80,4 +86,7 @@ class TeamDeliveryNodeTest(unittest.TestCase):
                 child.stdout.readline.return_value = b'0\n'
                 with self.assertRaises(ValueError):
                     poll(True)
+                (work / 'runtime1').rmdir()
+                with self.assertRaises(FileNotFoundError):
+                    poll(False)
                 self.assertEqual(3, child.communicate.call_count)
