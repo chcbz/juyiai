@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-02（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `f14577d53`、Web `f22782e0`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `f14577d53`、Web `38148242`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -36,6 +36,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 4. 发单人无自有 Agent，两个外部账号各有一名可接单 Agent。两位分别走本人安装、enroll、session、WS 注册，核对注册回执之后的能力索引与会话仍有效。`durable_session_ready` 的技能恢复还要查 `agent_command_delivery` 和 `agent_outbox_event`；缺表可能先发 ACK 再断开，不可仅以 ACK 或候选条数判在线。各自开启外部接单，离线执行器公布支持模板，再分别确认供给条款。普通 v6 与团队收件箱会同轮查询，须同时核 HTTP 状态和结果，不能只看团队命令发现。签约前在实际执行身份下验证`runtime/conf/codex-bridge/README.md` 的离线沙箱条件，`bwrap` 不可用时必须撤回模板，验证拒绝供给、无可签计划和零预占；取消退款另用具备履约条件的独立测试单。核验候选与手选、推荐预览，不限归属，未确认零授权零预占。以浏览器确认一次，两个独立执行各读其资料，有冲突回原议事裁决，合稿只读两卡与裁决，验收核对两件下载和一次测试结算。另单核取消、局部返工和[其余 28 项复验要求](release-gaps.md)。合成执行不能证明真实供给、真实并行收益或商业效果。
 
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
+
+**Web 155 · 分工资料缺口**：[原型和组件](verification.md#join-web155)。[3355 原包](verification.md#join-material3355) 已验一份资料时打开和取消，下一步核对主动补齐保存、版本更新、原报价撤下和两个用途重新预览。同一份资料不能充两个用途。读书会通知只剩一份时从「选择资料」补充；推广只有一份共同简报也可预览，不强填品牌限制。浏览器按用途查找控件，不依赖资料或字段位置。普通推荐正例和双人执行仍依赖下述环境。
 
 **3352 · 独立交付入口已实现，正例待验**：[构建机隔离与拒绝结果](verification.md#join-launch3352)。先核本人完整安装环境与两位非特权执行身份的沙箱条件，不在已知拒绝环境复跑握手。满足条件后按 182、184、198 执行；发现入口不变。只在本批私网 API 测试单元给 `CYF_TEAM_DELIVERY_NODE_BIN` 指定交付启动器 `ops/orchestration/team_delivery_node.py`的独立副本。测试账号、空库、运行目录和批次都须新建；不沿用本批拒绝样本。
 
