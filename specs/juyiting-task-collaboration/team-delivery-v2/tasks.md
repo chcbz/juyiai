@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-02（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `b40c6f9d8`、Web `a2135fe2`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-02 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `b40c6f9d8`、Web `fc2c0097`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-02 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -38,6 +38,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **普通推荐正例的供给预检（119、124、126 批）**：提供者本人在独立回环测试登录，分别核对 `GET /economy/capabilities`、`GET /agent/skill-products`、`GET /agent/{本人AgentId}/skills` 的业务响应；记录拒绝发生的层次。最小灰度三者都被固定分区路由拒绝。现行技能安装、包下载及结果提交共用 SM-C1 管理授权，不是旧订单结果服务。101–106 批已修命令准入和技能版本写锁的固定租户问题，不能据此推断灰度路由已开放。不可改用租户 0、写库补安装/授权/回执或扩大路由。需原许可范围内可走通完整安装生命周期的独立环境；否则只验负例。通过后再在同一新单核对已审批的当前商品版本、本人有效权益及安装、启用状态、真实会话目录、可引用用途、索引节点调度与自然可见性。推荐不等于能力可定价：再单独核验规格绑定、已确认范围与批准基准；不匹配、默认价及实算分开记录。
 
 **双人履约专验（3360）**：[计划与证据边界](verification.md#join-paired3360)。先满足上面的独立本人安装与非特权沙箱条件。另起全新批次，按`ops/orchestration/README.md` 的「SSH 构建服务器」专验说明在原 `local_build.py` 前加入 `team_delivery_check.py`，计划与执行用相同参数。必须使用本批独占常驻 ES 的端口和集群，缺端口会跳过双安装用例。不要照搬 204 批的退出计数：在其原筛选集上追加双安装，另有两次独立管理进程和一次发现，核对全部退出并独立收集交付证据。测试单元与原包浏览器各自验收，不复用 260 的工作区或计划。
+
+**Web 158 · 编辑冲突**：[原包 3365](verification.md#join-web158) 已验另一端换版、撤旧价、首次重读失败及主动恢复。补齐资料后仍无匹配，仅有单人兜底价，团队明确未准入。本人安装环境具备后复验同一新单两位有效供给及冲突恢复，不复用旧单或旧报价。
 
 **Web 157 · 双匹配**：[API 204 报文四宽回放](verification.md#join-web157)。原包就绪后复验收起时显示选中人的匹配能力、展开时逐人能力与固定价、完整原理由不重复。重荐不代表新报价；实签须核对所选人和当前报价号。
 
