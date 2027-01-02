@@ -22,7 +22,7 @@
 
 [手选后主动重荐](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web127)：部分依据、过期或失败时也保留一个重荐入口；需求保存待核时不可重荐。手选后主动重荐展开比较，同版同名单不替换选择、不重取报价或默认签约。
 
-[匹配人选暂无报价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web126)：同版推荐有依据的人选均不可报价、仅其他人有价且未手选时，保留「重新取价」，不因有价自动选择未匹配者。重取不重发推荐、不替换手选、不代签。
+[匹配人选暂无报价](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web126)：同版推荐有依据的人选均不可报价、仅其他人有价且未手选时，保留「重新取价」，不因有价自动选择未匹配者。重取不重发推荐、不替换手选、不代签。也可[直接重荐](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web146)，包括手选无价匹配者时。未手选且重荐后有价者获得依据时，按其本人报价参与默认选择；同版同名单不自动重新取价。
 
 [分工无价与单人价分开](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web125)：只有当前已有可确认的单人报价，且团队预览明确无合格组合时，才允许直接回看。保持原人选与报价，不自动刷新、改派、预占或签约。
 
