@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T19:57:57+08:00",
+    "updated_at": "2027-01-02T20:15:20+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "a79475d6b06c49d09d7060bceb17150c25188965",
-          "tree_sha": "2647666b9a04f79de0417b4493b46d67b8f904ae"
+          "commit_sha": "1c5484a070006e5a2c30d0397d1b7715c5f0bbf0",
+          "tree_sha": "070adf87e90fd3bac1d3fb79b377253c04d3cbf1"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web 152 报价冲突换版只核对不重发，定向 1210 项通过；复验独立本人安装和非特权团队准入后继续同单验收、测试分账和另单取消。"
+        "next_action": "3344 原包分阶段复核、3345 首读失败后主动核对通过，均为兜底价。待独立本人安装和非特权交付条件，核同单双人签约到验收与测试分账、另单取消；本人收益尚缺对外读取契约。"
       },
       "T22-GREY": {
         "owner": null,
