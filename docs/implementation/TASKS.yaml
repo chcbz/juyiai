@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T21:56:48+08:00",
+    "updated_at": "2027-01-02T22:14:14+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "381482422414ce8ff9d3cb2fab1db86db028fc7f",
-          "tree_sha": "8f008dcef1d1a75e401085967549f3474d2744a2"
+          "commit_sha": "b40c6f9d86beea4eba0819e3f2977c26bcbf8952",
+          "tree_sha": "e8cf7572241397acc02a745661103db7b59da7dd"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "3356 原包已验补齐资料保存、重荐和预览拒绝。先核独立环境两人本人安装与非特权沙箱，再验同一新单实算、团队履约、查账与另单退款。未发布。"
+        "next_action": "API 204 定向 357 项通过，短单两人实算后仅单人履约，另验账本一结一退与本人 HTTP。原包待完整本人安装环境和两位非特权沙箱就绪，再跑同单推荐组队、交付验收、双方查账及另单取消。未发布。"
       },
       "T22-GREY": {
         "owner": null,

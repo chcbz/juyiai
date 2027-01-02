@@ -3,7 +3,7 @@
 <a id="server-handoff"></a>
 ## 服务器接续 · 2027-01-02（北京时间）
 
-**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `f14577d53`、Web `38148242`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-01 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
+**从这里开始，不从旧排程重做。** 集成任务 `T22-JOIN`，服务器接续起点主仓 `72481fc6`，最新候选以本分支主仓 gitlink 为准。四仓独立分支 `feature/team22-int`。主仓 gitlink 与 [integration.yaml](integration.yaml) 的 `pinned_revisions` 固定 API `b40c6f9d8`、Web `38148242`、Runtime `e772028`。`root_base_commit` 是设计基线，不是要检出的版本。2027-01-02 北京时间接续核对的四个远端 develop 与 `source_observations` 一致；接续前重新核对，不能以其替代候选。
 
 ### 1. 在新目录取得候选并核对
 
@@ -40,6 +40,8 @@ python3 -B ops/orchestration/jyt_regression_close.py --case JYT-ASSIGN-01
 **Web 155 · 分工资料缺口**：[原型和组件](verification.md#join-web155)。[3355 原包](verification.md#join-material3355) 已验一份资料时打开和取消；[3356](verification.md#join-material3356) 已验主动补齐、保存、旧价撤下和两用途重新预览，未找到合格组合。下轮先核两位本人安装、非特权沙箱与独立交付入口，再对照供给就绪时同单重荐、实算、预览及签约；不要把预览 HTTP 200 当成有方案。同一份资料不能充两个用途。读书会通知只剩一份时从「选择资料」补充；推广只有一份共同简报也可预览，不强填品牌限制。浏览器按用途查找控件，不依赖资料或字段位置。普通推荐正例和双人执行仍依赖下述环境。
 
 **3352 · 独立交付入口已实现，正例待验**：[构建机隔离与拒绝结果](verification.md#join-launch3352)。先核本人完整安装环境与两位非特权执行身份的沙箱条件，不在已知拒绝环境复跑握手。满足条件后按 182、184、198 执行；发现入口不变。只在本批私网 API 测试单元给 `CYF_TEAM_DELIVERY_NODE_BIN` 指定交付启动器 `ops/orchestration/team_delivery_node.py`的独立副本。测试账号、空库、运行目录和批次都须新建；不沿用本批拒绝样本。
+
+**API 204 · 同单查账**：[隔离实测与未跑分支](verification.md#join-api204)。按 182、184、198 的前提跑双安装履约；本版 `indexedOrdinaryDualInstallBeforeTeamPreview` 在交付待验时要求双方本人读空，验收后读到各一笔，第二单预占与取消重放后整份入账数据不变。各阶段互查和代查均应拒绝。原包另核两位本人页面；不得用已过的单选交付或存储结算替代。
 
 **API 203、Web 154**：[两位提供者本人查账](verification.md#join-api203) 已覆盖真实回环 HTTP 和共享报文的组件测试。先按第 2 节解决本人安装、非特权隔离与受控执行入口，再验同一普通单推荐组队、签约、交付和验收。两位在显式启用供给的独立开发页分别展开「最近入账」，核对各自一份净额、互查拒绝及另单取消不新增；不可打开生产开关或把存储结算当作履约。继续核对 28 项与同版 FULL。
 
