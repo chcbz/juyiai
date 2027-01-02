@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T23:22:11+08:00",
+    "updated_at": "2027-01-02T23:36:06+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "fc2c009767374b8f5e148a62d022248303220a5f",
-          "tree_sha": "bab3ad6d79b5b68d65bd5ff0bb5e7cbddc9763eb"
+          "commit_sha": "c88b5ac8aa9cf6ef0a8f41f0560606d125d18630",
+          "tree_sha": "287e61b171ff853c68f1a84579c5a03882f0ed99"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web 158 原包已验换版撤价、重读失败及主动恢复。核对未决保存查原；待本人安装和非特权执行环境就绪，复验双人准入、履约、验收和测试分账。"
+        "next_action": "Web 159 原包已验保存回执丢失、他端换版后原键查原撤价及主动恢复。待完整独立本人安装、非特权离线执行和受信计量就绪，复验同单双人准入、交付验收、本人测试分账与另单退款；28 项及同版 FULL 未过。"
       },
       "T22-GREY": {
         "owner": null,

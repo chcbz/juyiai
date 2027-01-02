@@ -34,7 +34,7 @@
 
 [推荐与报价同时失效](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web153)：已有取价提示时，承办人行提供「重新推荐」，不重复解释同一次变化。名单未核实仍要说明；重荐与取价继续独立。
 
-[编辑冲突换版](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web158)：首次保存明确因换版或不再可编辑被拒，保留输入供复制，撤下旧人选、旧价及确认入口。本人主动重荐后先核对详情，换版时不得沿用滞后版本；读取失败不恢复旧价。未决写入的重试被拒不能证明原写入失败。
+[编辑冲突换版](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web158)：首次保存明确因换版或不再可编辑被拒，保留输入供复制，撤下旧人选、旧价及确认入口。本人主动重荐后先核对详情，换版时不得沿用滞后版本；读取失败不恢复旧价。未决写入的重试被拒不能证明原写入失败。[查原结果过时](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web159)：本人按原键查询，收到与本次查询对应的 `409 REQUIREMENT_CHANGED` 后停止重试，保留输入供复制并撤价，不宣称保存成功或失败。权限、查无结果、不可编辑及网络异常仍保留原操作。
 
 [报价冲突换版](../juyiting-task-collaboration/team-delivery-v2/verification.md#join-web152)：取价冲突后只核对事项，核对失败允许重读。读回新版撤旧价，不以改选或重新推荐代替主动取价。此规则不改变当前页面明确保存范围后的正常取价。
 
