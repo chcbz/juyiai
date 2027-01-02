@@ -3,7 +3,7 @@ schema_version: 4
 runtime_ledger_json: |
   {
     "schema_version": 2,
-    "updated_at": "2027-01-02T22:42:12+08:00",
+    "updated_at": "2027-01-02T22:55:45+08:00",
     "critical_path": [
       "JUYIAI-OPEN-SOURCE-MIGRATION",
       "DIRWAKE-1217",
@@ -1254,12 +1254,12 @@ runtime_ledger_json: |
           "mode": "writer"
         },
         "exact_sha_tree": {
-          "commit_sha": "a2135fe25f2791366e514f9420264310e369e8aa",
-          "tree_sha": "d6641d75f65e857ed570677a255419df5c6099a4"
+          "commit_sha": "fc1f910233b2deaa26071254a8bcb6150710d47c",
+          "tree_sha": "23ec489153a6a9b0912de73ac41daca37b025601"
         },
         "current_gate": "targeted_verification",
         "blocker": null,
-        "next_action": "Web 157 四宽回放双人匹配、原文确认与换人报价，未实签。优先在独立本人安装和非特权执行条件就绪后验原包同一普通单推荐实算、组队、签约交付验收、本人测试入账与另单退款；仍需 28 项及同版 FULL。"
+        "next_action": "双人履约专验入口已核计划、三启动器及误报拒绝。独立环境具备本人安装、非特权沙箱后，用新批次私网索引验同一普通单双人准入、推荐签约、交付验收及本人测试入账，另单取消；原包、28 项及同版 FULL 未过。"
       },
       "T22-GREY": {
         "owner": null,
